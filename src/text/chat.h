@@ -53,6 +53,7 @@ struct ChatDialect {
     std::string_view turn_open;
     std::string_view turn_close;
     std::string_view text_channel;
+    std::string_view thinking_recipient;
     std::string_view thinking_channel;
     std::string_view tool_json_channel;
     std::string_view tool_text_channel;

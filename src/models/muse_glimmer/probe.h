@@ -5,5 +5,6 @@
 namespace seppia::models::muse_glimmer {
 
 const Family& family() noexcept;
+const text::ChatDialect& chat_dialect() noexcept;
 
 }

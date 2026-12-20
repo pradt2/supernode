@@ -184,6 +184,7 @@ target_link_libraries(seppia_model_inkling2_host PUBLIC seppia_core_host seppia_
 target_link_libraries(seppia_model_inkling2_host PRIVATE nlohmann_json::nlohmann_json)
 
 seppia_static_library(seppia_model_muse_glimmer_host
+  src/models/muse_glimmer/prompt_format.cpp
   src/models/muse_glimmer/probe.cpp
 )
 target_link_libraries(seppia_model_muse_glimmer_host PUBLIC seppia_core_host seppia_text)

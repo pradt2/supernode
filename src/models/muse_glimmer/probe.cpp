@@ -1,6 +1,7 @@
 #include "models/muse_glimmer/probe.h"
 
 #include "models/common/probe_helpers.h"
+#include "models/muse_glimmer/prompt_format.h"
 
 namespace seppia::models::muse_glimmer {
 namespace {
@@ -32,6 +33,7 @@ const Family& family() noexcept {
         .matches_arch = &matches_arch,
         .default_config = &default_config,
         .parse_gguf = &parse_gguf,
+        .chat_dialect = &chat_dialect,
     };
     return k_family;
 }

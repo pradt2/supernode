@@ -803,7 +803,8 @@ RenderedPrompt ChatFormat::render(const Json& messages, const Json& tools, const
             prompt.prefill_ids =
                 thinking_off ? no_thinking_prefill() : std::vector<int32_t>{data_->think_open_id};
         }
-    } else if (!py::truthy(options.enable_thinking) && !options.force_tool_call) {
+    } else if (!d.add_generation_prompt && !py::truthy(options.enable_thinking) &&
+               !options.force_tool_call) {
         prompt.text += d.turn_open;
         prompt.text += d.text_channel;
         prompt.prefill_ids = no_thinking_prefill();
@@ -974,6 +975,10 @@ std::string StreamParser::detok_flush() {
 }
 
 void StreamParser::begin_body(Kind kind) {
+    if (kind == Kind::text && !fmt_->dialect.thinking_recipient.empty() &&
+        header_.find(fmt_->dialect.thinking_recipient) != std::string::npos) {
+        kind = Kind::thinking;
+    }
     state_ = State::body;
     kind_ = kind;
     in_think_tag_ = false;
