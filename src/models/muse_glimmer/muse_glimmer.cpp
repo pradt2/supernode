@@ -845,13 +845,13 @@ SpecStats MuseGlimmerRuntime::run_spec_decode(
         const int drafted =
             max_draft > 0
                 ? download_draft_tokens(proposal, max_draft, &host_count,
-                                        static_cast<int32_t*>(token_stage_.data()), stream_.get())
+                                        reinterpret_cast<int32_t*>(token_stage_.data()), stream_.get())
                 : 0;
         const int width = drafted + 1;
         std::array<int32_t, 9> batch_tokens{};
         batch_tokens[0] = anchor;
         if (drafted > 0) {
-            std::copy_n(static_cast<const int32_t*>(token_stage_.data()), drafted,
+            std::copy_n(reinterpret_cast<const int32_t*>(token_stage_.data()), drafted,
                         batch_tokens.data() + 1);
         }
 
