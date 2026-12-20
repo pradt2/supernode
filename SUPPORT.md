@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Evidence baseline:** `7956358`
+**Updated:** 2026-12-20 · **Evidence baseline:** `58f99f5`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Results up to 5% slower count as `pass*`; investigate the gap later if budget permits. More than 5% slower does not pass. Source presence or compilation alone does not pass this gate.
 
@@ -11,7 +11,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; two current-revision reruns averaged 462.4 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Pass*: 1.4% below reference; revisit if future budget permits |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
 | Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL PPL is 2.8124 vs NInfer 2.8105; automatic no-draft Hamlet runs measured 188.0 and 187.9 wall tok/s vs NInfer's best 185.4. Matched k8v4 comparison: Supernode no-draft 187.9 vs NInfer no-draft 144.8 | Q4_K_XL passed; other quant families pending. Explicit DSpark remains slower than no-draft |
-| Qwen 3.8 Flash Next | No Supernode backend yet | ISTA-DAS IQ3_S: Adamant 206.5, Strata 148.8, NInfer 103.2 weighted wall tok/s; all passed Hamlet structure checks | Not passed |
+| Qwen 3.8 Flash Next | Qwen4Exp metadata/config detection and Q5_1 GGUF expert decoding are present; model-specific 2560×640, 512-expert top-10 execution and file-backed expert streaming are missing | Unsloth Q4_K_XL parses, but load fails on the 4090: the 18 GiB VRAM plan needs 56.3 GiB pinned RAM and only 45.8 GiB is available. ISTA-DAS IQ3_S references: Adamant 206.5, Strata 148.8, NInfer 103.2 weighted wall tok/s; Hamlet structure passed. [Load record](benchmark/results/qwen38-q4kxl-supernode-load-20261220.json) | Not passed |
 
 ## Quant inventory
 
@@ -20,7 +20,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 | Qwen4 | Pending | Pending | Pending | Unsloth UD-Q2_K_XL and UD-Q4_K_XL GGUF |
 | Muse Glimmer 1.5 | Pending | Pending | Pending | INT4 Q4_K GGUF and DFlash2 drafter |
 | Inkling 2 Mini | Pending | Pending | Pending | UD-Q4_K_XL GGUF; Unsloth Q8_0 DSpark GGUF |
-| Qwen 3.8 Flash Next | Pending | Pending | IQ3_S identified | ISTA-DAS GSQ-RCO IQ3_S, two shards |
+| Qwen 3.8 Flash Next | Pending | Pending | IQ3_S identified | Unsloth UD-Q4_K_XL (103.7 GiB GGUF tensors), shared Q8 MTP, 26.8 GiB PLE table; ISTA-DAS GSQ-RCO IQ3_S |
 
 ## Framework candidates
 
@@ -92,6 +92,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 |---|---|---|
 | Base Seppia-derived CUDA `sm89` build | Passed | Commit `e5289c4`; full build completed on workstation |
 | Base CPU suite | 37/37 passed | Commit `e5289c4`; `ctest -L cpu` |
+| GGUF Q5_1 expert block | Passed | Commit `58f99f5`; Q5_1 storage sizing/decode CPU check and `test_models_qwen4` on workstation |
 | Muse GGUF family/config registry | Passed | Commit `4228323`; built and ran `test_models_registry` from a GitHub clone on workstation |
 | Native Muse CUDA build | Passed | Commit `a78d7d3`; clean clone at `/opt/inference-lab/supernode`, `sm89` Release build |
 | Muse Q4_K model load and generation smoke | Passed | 262144 context; short arithmetic prompt returned `4`; model uses its embedded chat template |
@@ -100,6 +101,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
 | Supernode Qwen4 UD-Q4_K_XL benchmark | Pass* | Two current-revision reruns averaged 462.4 tok/s vs 469.0 tok/s for same-day Seppia v0.6.3 (1.4% below); revisit the gap if future budget permits |
 | Strata Qwen 3.8 IQ3_S rerun | Measured; structure passed | 148.8 weighted wall tok/s at 262144 context with MTP4 adaptive speculation; [result](benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json) |
+| Unsloth Qwen 3.8 Q4_K_XL load | Blocked before inference | Q5_1 GGUF types parse and the model begins loading. The existing per-layer GPU residency plan fails: at 18 GiB VRAM it needs 56.3 GiB pinned host RAM, above the 45.8 GiB available; a smaller offload target leaves too many full layers on GPU and hits CUDA OOM |
 | NInfer Qwen 3.8 IQ3_S rerun | Measured; structure passed | 103.2 weighted wall tok/s with adaptive MTP4 and a 40 GiB host expert cap; [result](benchmark/results/qwen38-iq3s-ninfer-all-4090-hamlet-20261220.json) |
 | Adamant Qwen 3.8 IQ3_S rerun | Measured; structure passed | 206.5 weighted wall tok/s with its IQ3_S pack, MTP6, INT8 KV and suffix draft; [result](benchmark/results/qwen38-iq3s-adamant-4090-hamlet-20261220.json) |
 | Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
@@ -118,5 +120,5 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 ## Next gates
 
 1. Compare Inkling DSpark proposal logits and recurrent state with NInfer; keep automatic drafting off unless a fix beats Supernode's no-draft baseline.
-2. Recheck Adamant's Qwen 3.8 speed and quality, then port the best scheduling and expert-cache path into a standalone Supernode backend; resume Muse optimization. Revisit Qwen4's 1.4% gap if future budget permits.
+2. Add Qwen 3.8's 2560×640, top-10 MoE path and a file-backed expert tier so Q4_K_XL can run within this node's RAM/VRAM; then measure quality and speed against Adamant on the same quant. Revisit Qwen4's 1.4% gap if future budget permits.
 3. Inventory Q2–Q6 files per source and model, then run load, quality, and comparative checks before marking compatibility.

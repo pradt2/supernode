@@ -1,0 +1,37 @@
+{
+  "status": "blocked_before_inference",
+  "date": "2026-12-20",
+  "supernode_revision": "58f99f5",
+  "hardware": "workstation-01, RTX 4090 23.57 GiB, 62 GiB system RAM",
+  "model": "Unsloth/Qwen3.8-Flash-Next-GGUF UD-Q4_K_XL",
+  "model_revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+  "model_files": {
+    "main_gguf_tensor_bytes_gib": 103.68,
+    "expert_tensor_bytes_gib": 71.73,
+    "ple_table_bytes_gib": 26.82,
+    "external_mtp_bytes_gib": 2.59
+  },
+  "checks": {
+    "qwen38_metadata_probe": "passed",
+    "q5_1_gguf_expert_parse": "passed",
+    "test_models_qwen4": "passed",
+    "sm89_build": "passed"
+  },
+  "attempts": [
+    {
+      "command": "seppia ppl MODEL --ctx 2048 --window 2048 --stride 1024 --max-tokens 48 --vram-budget 18gb --moe-host-mb 40960 --drafter none --no-vision",
+      "result": "CUDA_ERROR_OUT_OF_MEMORY while allocating expert tensors; reached qwen4 moe-host planning (10/48 layers in pinned host RAM)"
+    },
+    {
+      "command": "seppia ppl MODEL --ctx 2048 --window 2048 --stride 1024 --max-tokens 48 --vram-budget 12gb --moe-host-mb 40960 --drafter none --no-vision",
+      "result": "CUDA_ERROR_OUT_OF_MEMORY while allocating expert tensors"
+    },
+    {
+      "command": "seppia ppl MODEL --ctx 2048 --window 2048 --stride 1024 --max-tokens 48 --vram-budget 18gb --moe-host-mb 55gb --drafter none --no-vision",
+      "result": "residency plan rejected: needs 56320.0 MiB pinned host RAM; 46915.6 MiB available"
+    }
+  ],
+  "diagnosis": "The current loader chooses whole MoE layers for pinned RAM and allocates every unbacked layer in VRAM. Q4_K_XL needs more expert bytes than this node can keep in those two tiers, so the model needs file-backed expert streaming and a per-expert cache before inference can start.",
+  "quality": "not measured",
+  "decode_tok_s": null
+}
