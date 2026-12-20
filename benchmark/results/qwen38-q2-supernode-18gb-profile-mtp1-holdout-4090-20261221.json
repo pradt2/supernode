@@ -1,0 +1,66 @@
+{
+  "label": "qwen38-q2-istadas-supernode-18gb-profile-mtp1-holdout-4090-20261221",
+  "runtime": "Supernode source b01f7f3, CUDA sm89",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "settings": {
+    "context": 4096,
+    "kv": "bf16",
+    "profile": "route-profile seed, 18 GiB requested VRAM budget, 16 GiB pinned host target",
+    "drafting": "shared Q8 MTP width 1",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off"
+  },
+  "rows": [
+    {
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.926891645998694,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound disillusionment and betrayal following King Hamlet’s death. He views her hasty marriage to his uncle Claudius as a violation of marital fidelity and a betrayal of her late husband. This emotional rift fuels his intense criticism of her actions and his broader contempt for the corruption within the Danish court. Ultimately, Hamlet’s anger toward Gertrude complicates his mission for revenge, as he struggles to reconcile",
+      "prefill_seconds": 0.692,
+      "engine_decode_seconds": 1.223,
+      "accepted_draft_tokens_per_round": 0.7
+    },
+    {
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.2808327499660663,
+      "text": "Hamlet stages the \"Mousetrap\" play to test Claudius's conscience by mirroring the king's alleged murder of his brother. When Claudius reacts with visible agitation and abruptly leaves the performance, Hamlet interprets this guilt-ridden behavior as concrete proof of the king's crime. This reaction solidifies Hamlet's conviction that Claudius is indeed responsible for the murder, transforming his initial uncertainty into a firm belief. Consequently, Hamlet's confidence in Claudius",
+      "prefill_seconds": 0.223,
+      "engine_decode_seconds": 1.057,
+      "accepted_draft_tokens_per_round": 0.73
+    },
+    {
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.232795772026293,
+      "text": "The Ghost’s revelation of his murder by Claudius transforms Hamlet’s vague sense of duty into a specific, personal mandate for vengeance. By explicitly naming the culprit and demanding retribution, the supernatural figure provides Hamlet with the moral justification to act, framing revenge as a sacred obligation rather than a mere impulse. However, the Ghost’s insistence on sparing his mother introduces a complex moral constraint that complicates Hamlet’s understanding of how to execute this justice. Ultimately, the Ghost’s",
+      "prefill_seconds": 0.176,
+      "engine_decode_seconds": 1.056,
+      "accepted_draft_tokens_per_round": 0.67
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 4.440520167991053,
+    "api_wall_tokens_per_second": 64.85726651485851,
+    "engine_decode_seconds": 3.3360000000000003,
+    "engine_decode_tokens_per_second": 85.43165467625899,
+    "moe_cache_slots_per_layer": 253,
+    "moe_cache_vram_gib": 15.75,
+    "accepted_draft_tokens_per_round": [
+      0.7,
+      0.73,
+      0.67
+    ],
+    "engine_decode_scored_tokens": 285,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "note": "The 18 GiB --vram-budget request did not increase the MoE GPU cache because --moe-host-mb 16gb held the cache at 253 slots/layer (15.75 GiB). The request therefore checks 16 GiB cache stability; it is not evidence for a larger cache."
+}

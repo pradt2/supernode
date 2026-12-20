@@ -1,0 +1,141 @@
+{
+  "label": "qwen38-q2-istadas-profiled-holdout-framework-update-4090-20261221",
+  "hardware": "workstation-01 / RTX 4090",
+  "model_file": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "shared_workload": {
+    "context": 4096,
+    "prompts": 3,
+    "completion_tokens_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "api_cached_prompt_tokens": 0
+  },
+  "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)",
+  "runs": {
+    "supernode_mtp1": {
+      "runtime": "Supernode source commit 6611536 (lab checkout b01f7f3; documentation-only commits since build)",
+      "settings": {
+        "model": "qwen38-q2-istadas",
+        "draft": "mtp width 1",
+        "expert_profile": "qwen38-q2-istadas-moe-route-trace-hamlet-4090-20261220.csv",
+        "context": 4096,
+        "kv": "bf16",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 4.326654801028781,
+        "api_wall_tokens_per_second": 66.56412707838862,
+        "engine_decode_seconds": 3.321,
+        "engine_decode_tokens_per_second": 85.81752484191509,
+        "engine_decode_scored_tokens": 285,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      },
+      "evidence": "qwen38-q2-mtp1-profile-holdout-4090-20261221.json"
+    },
+    "supernode_no_draft": {
+      "runtime": "Supernode source commit 6611536 (lab checkout b01f7f3; documentation-only commits since build)",
+      "settings": {
+        "model": "qwen38-q2-istadas",
+        "draft": "none",
+        "expert_profile": "qwen38-q2-istadas-moe-route-trace-hamlet-4090-20261220.csv",
+        "context": 4096,
+        "kv": "bf16",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 4.361497676989529,
+        "api_wall_tokens_per_second": 66.03236349739122,
+        "engine_decode_seconds": 3.542,
+        "engine_decode_tokens_per_second": 80.46301524562395,
+        "engine_decode_scored_tokens": 285,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      },
+      "evidence": "qwen38-q2-nodraft-profile-holdout-4090-20261221.json"
+    },
+    "supernode_18gb_requested_mtp1": {
+      "runtime": "Supernode source b01f7f3, CUDA sm89",
+      "settings": {
+        "context": 4096,
+        "kv": "bf16",
+        "profile": "route-profile seed, 18 GiB requested VRAM budget, 16 GiB pinned host target",
+        "drafting": "shared Q8 MTP width 1",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 4.440520167991053,
+        "api_wall_tokens_per_second": 64.85726651485851,
+        "engine_decode_seconds": 3.3360000000000003,
+        "engine_decode_tokens_per_second": 85.43165467625899,
+        "moe_cache_slots_per_layer": 253,
+        "moe_cache_vram_gib": 15.75,
+        "accepted_draft_tokens_per_round": [
+          0.7,
+          0.73,
+          0.67
+        ],
+        "engine_decode_scored_tokens": 285,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      },
+      "evidence": "qwen38-q2-supernode-18gb-profile-mtp1-holdout-4090-20261221.json"
+    },
+    "strata_reference": {
+      "runtime": "Strata Control 0.2.28 / engine 0.1.73 (component selected by installed model config)",
+      "settings": {
+        "context": 4096,
+        "kv": "fp16",
+        "profile": "q2_0-4k, spec=4 with suffix speculation, prompt-cache-spread",
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 2.590531120018568,
+        "api_wall_tokens_per_second": 111.17411320576443,
+        "engine_decode_seconds": 2.2604,
+        "engine_decode_tokens_per_second": 126.0838789594762,
+        "drafted_tokens": 14,
+        "accepted_draft_tokens": 3,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      },
+      "evidence": "qwen38-q2-strata-control028-engine0173-profile-holdout-4090-20261221.json"
+    }
+  },
+  "comparison": {
+    "supernode_mtp1_vs_strata_api_wall_percent_slower": 40.12623518283459,
+    "supernode_mtp1_vs_strata_engine_decode_percent_slower": 31.9361638060825,
+    "supernode_mtp1_vs_no_draft_api_wall_percent_faster": 0.8053075080652159,
+    "supernode_mtp1_vs_no_draft_engine_decode_percent_faster": 6.654622101776564,
+    "compatibility_gate": "not passed: over the 5% pass* threshold"
+  },
+  "notes": [
+    "The candidate and reference serve the same exact ISTA-DAS Q2_0 shard pair. All six responses per run hit the 96-token cap; this is a throughput comparison, not output parity or a quality check.",
+    "Supernode MTP1 improves engine decode rate by about 6.7% over its no-draft run, but API wall throughput by less than 1%.",
+    "Strata used fp16 KV and its spec=4 suffix path; Supernode used bf16 KV, a trace-seeded expert cache, and the shared Q8 MTP sidecar at width 1. Strata accepted 3 of 14 proposed draft tokens.",
+    "Requesting an 18 GiB VRAM budget with the same 16 GiB MoE host target retained 253 cached expert slots/layer (15.75 GiB), so that run did not test a larger GPU cache."
+  ]
+}

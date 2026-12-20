@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "model": "qwen38-q2-istadas",
+    "draft": "none",
+    "expert_profile": "qwen38-q2-istadas-moe-route-trace-hamlet-4090-20261220.csv",
+    "context": 4096,
+    "kv": "bf16",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off"
+  },
+  "rows": [
+    {
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "completion_tokens": 96,
+      "wall_seconds": 1.757060406031087,
+      "text": "Hamlet’s relationship with Gertrude is defined by profound disillusionment following her hasty remarriage to his uncle, which he interprets as a betrayal of his late father. He views her actions as a moral failure that corrupts the integrity of the royal household and deepens his sense of existential despair. Despite his intense anger, Hamlet remains emotionally entangled with her, seeking both condemnation and validation in their interactions. Ultimately, his inability to fully reconcile his grief with his",
+      "engine_decode_seconds": 1.247,
+      "accepted_draft_tokens_per_round": 0.0,
+      "engine_decode_rate_formula": "completion_tokens - 1 / engine_decode_seconds"
+    },
+    {
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "completion_tokens": 96,
+      "wall_seconds": 1.3106692169676535,
+      "text": "Hamlet stages the \"Mousetrap\" play to observe Claudius’s reaction to a scene mirroring the alleged murder of King Hamlet. When Claudius abruptly leaves the performance, Hamlet interprets this guilty behavior as irrefutable proof of his uncle’s crime. This public display of guilt solidifies Hamlet’s certainty that Claudius is indeed the murderer. Consequently, Hamlet’s hesitation to act is removed, and he is emboldened to pursue his quest",
+      "engine_decode_seconds": 1.146,
+      "accepted_draft_tokens_per_round": 0.0,
+      "engine_decode_rate_formula": "completion_tokens - 1 / engine_decode_seconds"
+    },
+    {
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "completion_tokens": 96,
+      "wall_seconds": 1.2937680539907888,
+      "text": "The Ghost’s revelation of murder fundamentally transforms Hamlet’s vague sense of injustice into a specific, divine mandate for vengeance against Claudius. By explicitly identifying the crime as \"regicide,\" the Ghost elevates the act of revenge from a personal grievance to a sacred duty that restores moral order. However, the Ghost’s demand for immediate action creates a tension with Hamlet’s philosophical nature, forcing him to balance the impulse for swift retribution with his need for proof and ethical justification",
+      "engine_decode_seconds": 1.149,
+      "accepted_draft_tokens_per_round": 0.0,
+      "engine_decode_rate_formula": "completion_tokens - 1 / engine_decode_seconds"
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 4.361497676989529,
+    "api_wall_tokens_per_second": 66.03236349739122,
+    "engine_decode_seconds": 3.542,
+    "engine_decode_tokens_per_second": 80.46301524562395,
+    "engine_decode_scored_tokens": 285,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "note": "Matched three independent Hamlet profile-holdout prompts, 4096 context, BF16 KV, temperature 0.6, top_p 0.95, top_k 40, seed 42, reasoning off, and a 96-token cap. Engine decode times are recorded separately from API wall time. This is a throughput holdout, not output parity.",
+  "runtime": "Supernode source commit 6611536 (lab checkout b01f7f3; documentation-only commits since build)",
+  "label": "qwen38-q2-nodraft-profile-holdout-4090-20261221"
+}

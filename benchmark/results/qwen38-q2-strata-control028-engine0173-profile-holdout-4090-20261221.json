@@ -1,0 +1,89 @@
+{
+  "label": "qwen38-q2-istadas-strata-control028-engine0173-profile-holdout-4090-20261221",
+  "runtime": "Strata Control 0.2.28 / engine 0.1.73 (component selected by installed model config)",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "settings": {
+    "context": 4096,
+    "kv": "fp16",
+    "profile": "q2_0-4k, spec=4 with suffix speculation, prompt-cache-spread",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off"
+  },
+  "rows": [
+    {
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8958599020261317,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 31,
+        "prompt_ms": 112.3,
+        "prompt_per_token_ms": 3.623,
+        "prompt_per_second": 276.0,
+        "predicted_n": 96,
+        "predicted_ms": 777.6,
+        "predicted_per_token_ms": 8.1,
+        "predicted_per_second": 123.5,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      },
+      "text": "Hamlet’s relationship with Gertrude is defined by profound betrayal following her hasty marriage to his uncle Claudius, which shatters the son’s perception of maternal loyalty. His intense disgust and anger toward her quick remarriage reveal a deep emotional rift that fuels his broader existential crisis. Despite this resentment, Hamlet ultimately seeks reconciliation during the closet scene, where he attempts to redeem her moral character rather than destroy her. This complex dynamic highlights how familial love persists alongside grief and disappointment"
+    },
+    {
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8556704460061155,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 34,
+        "prompt_ms": 113.9,
+        "prompt_per_token_ms": 3.35,
+        "prompt_per_second": 298.5,
+        "predicted_n": 96,
+        "predicted_ms": 739.2,
+        "predicted_per_token_ms": 7.7,
+        "predicted_per_second": 129.9,
+        "draft_n": 10,
+        "draft_n_accepted": 3
+      },
+      "text": "Hamlet uses the play-within-the-play, known as \"The Mousetrap,\" as a crucial test to verify the Ghost's claims about Claudius' guilt. By staging a reenactment of his father's murder, Hamlet observes Claudius' immediate and visceral reaction to the scene. The King's visible distress and subsequent exit from the performance provide Hamlet with tangible evidence that confirms his suspicions. Consequently, this moment solidifies Hamlet's confidence in Claudius'"
+    },
+    {
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8390007719863206,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 28,
+        "prompt_ms": 93.8,
+        "prompt_per_token_ms": 3.35,
+        "prompt_per_second": 298.5,
+        "predicted_n": 96,
+        "predicted_ms": 743.6,
+        "predicted_per_token_ms": 7.746,
+        "predicted_per_second": 129.1,
+        "draft_n": 4,
+        "draft_n_accepted": 0
+      },
+      "text": "The Ghost’s revelation of King Hamlet’s murder transforms Hamlet’s vague sense of duty into a specific, urgent command to exact retribution. By revealing the crime was committed by Claudius through poisoning, the spirit provides Hamlet with both the motive and the target for his revenge. This supernatural intervention forces Hamlet to question the nature of truth and justice, as he must verify the Ghost’s claims before acting on them. Ultimately, the Ghost’s influence deepens Hamlet’s"
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 2.590531120018568,
+    "api_wall_tokens_per_second": 111.17411320576443,
+    "engine_decode_seconds": 2.2604,
+    "engine_decode_tokens_per_second": 126.0838789594762,
+    "drafted_tokens": 14,
+    "accepted_draft_tokens": 3,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "note": "Matched the three Qwen38 profile holdout prompts and Supernode sampling/context/cap. Strata uses fp16 KV and its configured spec=4 suffix path; Supernode used BF16 KV and either no draft or shared-Q8 MTP1. Throughput is normalized by generated output tokens; the 96-token cap truncated every response."
+}
