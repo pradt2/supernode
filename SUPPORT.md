@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Evidence baseline:** `c068d1c`
+**Updated:** 2026-12-20 · **Evidence baseline:** `6611536`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Results up to 5% slower count as `pass*`; investigate the gap later if budget permits. More than 5% slower does not pass. Source presence or compilation alone does not pass this gate.
 
@@ -125,8 +125,9 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Dense GGUF Q2_0 and Q3_K blocks | Loader, synthetic kernels and real-tensor parity passed | Commits `b041d11`–`c0ba663`; Qwen PLE key/table, Q3_K embedding rows and Q5_K output-head rows pass on workstation |
 | Qwen38-shaped Q2_0 MoE expert path | Targeted regression passed | Commits `3ff6daf`–`a23d268`; M=1 and M=4 Q2_0 expert up/down comparisons pass after `72fd268` fixed adjacent pair ordering |
 | Qwen38 Q2_0 expert kernel throughput | Measured; simple load coalescing not useful | `SEPPIA_MOE_BENCH=1` measures the model shape; grouping Q2 bytes changed M=1 up/down from 16.03/14.62 μs to 16.02/14.61 μs, so the trial was reverted. [record](benchmark/results/qwen38-q2-istadas-expert-kernel-4090-20261220.json) |
-| Qwen38 Q2_0 route profiling and ranked cache seed | Built and exercised on RTX 4090 | `SEPPIA_MOE_ROUTE_TRACE` exports per-layer counts; `SEPPIA_MOE_EXPERT_PROFILE` seeds each layer's available slots by those counts. Cache seeding ran through a three-prompt holdout; [evidence](benchmark/results/qwen38-q2-istadas-cache-profile-holdout-4090-20261220.json) |
+| Qwen38 Q2_0 route profiling and ranked cache seed | Built and exercised on RTX 4090 | `SEPPIA_MOE_ROUTE_TRACE` exports per-layer counts; `--moe-profile PATH` seeds each layer's available slots by those counts. Cache seeding ran through a three-prompt holdout; [evidence](benchmark/results/qwen38-q2-istadas-cache-profile-holdout-4090-20261220.json) |
 | MoE cache CUDA regression | Passed | `build/sm89/test_kernels_moe_cache` passed on workstation-01 after the cache profile changes |
+| Qwen38 `--moe-profile` serve option | Passed | Loaded the trace-derived CSV, started Q2_0 and generated 32 tokens; [smoke record](benchmark/results/qwen38-q2-istadas-cli-profile-smoke-20261220.json) |
 | Muse GGUF family/config registry | Passed | Commit `4228323`; built and ran `test_models_registry` from a GitHub clone on workstation |
 | Native Muse CUDA build | Passed | Commit `a78d7d3`; clean clone at `/opt/inference-lab/supernode`, `sm89` Release build |
 | Muse Q4_K model load and generation smoke | Passed | 262144 context; short arithmetic prompt returned `4`; model uses its embedded chat template |

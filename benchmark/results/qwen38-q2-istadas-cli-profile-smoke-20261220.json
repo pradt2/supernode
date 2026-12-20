@@ -1,0 +1,20 @@
+{
+  "label": "qwen38-q2-istadas-cli-profile-smoke-4090-20261220",
+  "hardware": "workstation-01 / RTX 4090",
+  "source_commit": "6611536",
+  "model_file": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "profile_file": "/tmp/qwen38-q2-multitrace-profile.csv",
+  "launch_options": ["--ctx 4096", "--quant kv=bf16", "--drafter none", "--vram-budget 16gb", "--moe-host-mb 16gb", "--moe-profile /tmp/qwen38-q2-multitrace-profile.csv"],
+  "startup": "Profile loaded; 253 of 512 experts cached per layer across 48 layers.",
+  "request": {
+    "prompt_tokens": 22,
+    "completion_tokens": 32,
+    "finish_reason": "length",
+    "engine_decode_seconds": 0.432,
+    "engine_decode_tok_s": 71.7,
+    "cache_hit_percent": 90.9,
+    "cache_hits": 17438,
+    "cache_misses": 1737
+  },
+  "result": "CLI profile selection and generation smoke passed. The 32-token cap truncated the answer; this is not quality or speed-comparison evidence."
+}
