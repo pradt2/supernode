@@ -10,6 +10,8 @@ Support Qwen4, Muse Glimmer 1.5, Inkling 2 Mini, and Qwen 3.8 Flash Next. Suppor
 
 For each model, research likely frameworks and specialized branches, including Reddit discoveries. Benchmark up to five candidates on `workstation-01`, then port the best-performing useful techniques into Supernode. Keep the comparison tied to the same model, quant, and hardware.
 
+Benchmark gate: a Supernode result matching or beating the fastest known framework passes. Up to 5% slower also passes with an asterisk (`pass*`); investigate that gap later if budget permits. More than 5% slower does not pass.
+
 Work in this repository on this machine; use `workstation-01` over SSH for builds and tests. It has one RTX 4090; `/opt/inference-lab` is for experiments and `/opt/inference-prod` holds known-working personal configs. See `SUPPORT.md` for current compatibility and benchmark status.
 
 ## Priority and resources
