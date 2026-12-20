@@ -42,6 +42,9 @@ struct SamplingParams {
     float min_p = 0.0f;
 };
 
+// Apply a model's final logit cap and store the result with BF16 rounding.
+void softcap_logits(float* logits, int count, float cap, Stream stream);
+
 struct PenaltyParams {
     float presence = 0.0f;
     float frequency = 0.0f;

@@ -32,6 +32,7 @@ inline constexpr int k_block_layers = 6;
 inline constexpr int k_vocab_padded = 201024;
 inline constexpr int k_vocab_unpadded = 200058;
 inline constexpr int k_logits_stride = math::align_up(k_vocab_unpadded, 16);
+inline constexpr float k_final_logit_softcap = 30.0f;
 inline constexpr int k_num_taps = 4;
 inline constexpr int32_t k_image_placeholder_token_id = 200054;
 inline constexpr float k_default_spec_threshold = 0.8f;

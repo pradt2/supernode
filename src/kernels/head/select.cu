@@ -15,6 +15,14 @@ constexpr int k_res_per = 4;
 constexpr int k_res_span = k_res_threads * k_res_per;
 static_assert(k_res_span == k_residual_span);
 
+__global__ void softcap_logits_kernel(float* logits, int count, float cap, float inv_cap) {
+    const int i = static_cast<int>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < count) {
+        const float capped = cap * tanhf(logits[i] * inv_cap);
+        logits[i] = round_bf16(capped);
+    }
+}
+
 __host__ __device__ __forceinline__ int residual_blocks(int vocab) {
     return (vocab + k_res_span - 1) / k_res_span;
 }
@@ -340,6 +348,15 @@ residual_fallback_kernel(const float* __restrict__ p, int vocab, const float* __
 }
 
 }  // namespace
+
+void softcap_logits(float* logits, int count, float cap, Stream stream) {
+    if (count <= 0 || cap <= 0.0f) return;
+    SEPPIA_CHECK(logits != nullptr, "head::softcap_logits: null logits");
+    const float inv_cap = 1.0f / cap;
+    softcap_logits_kernel<<<static_cast<unsigned>((count + 255) / 256), 256, 0, stream>>>(
+        logits, count, cap, inv_cap);
+    CUDA_CHECK(cudaGetLastError());
+}
 
 namespace detail {
 

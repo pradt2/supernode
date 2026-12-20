@@ -695,6 +695,8 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
     if (emit_last_logits) {
         dense::head(xf.data + static_cast<std::size_t>(t_len - 1) * k_hidden, 1, weights_->unembed,
                     scratch_->checkpoint_logits_dev, cfg_.facts, no_pdl_paths, c.stream);
+        kernels::head::softcap_logits(scratch_->checkpoint_logits_dev, k_vocab_unpadded,
+                                      k_final_logit_softcap, c.stream);
     }
 }
 
