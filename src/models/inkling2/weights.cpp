@@ -703,17 +703,25 @@ Layer load_layer_impl(Loader& ld, int l, const weights::Policy& policy) {
                 ld.is_gguf() && info.shape[0] == k_conv_k && info.shape[1] == k_kv_dim;
             const bool safetensors_channel_rows =
                 !ld.is_gguf() && info.shape[0] == k_kv_dim && info.shape[1] == k_conv_k;
-            if (gguf_channel_rows || safetensors_channel_rows) {
-                std::vector<float> transposed(values.size());
+            const bool source_channel_major = gguf_channel_rows || safetensors_channel_rows;
+            const bool gguf_tap_rows =
+                ld.is_gguf() && info.shape[0] == k_kv_dim && info.shape[1] == k_conv_k;
+            const bool safetensors_tap_rows =
+                !ld.is_gguf() && info.shape[0] == k_conv_k && info.shape[1] == k_kv_dim;
+            SEPPIA_CHECK(source_channel_major || gguf_tap_rows || safetensors_tap_rows,
+                         "weights: Inkling full convolution layout mismatch");
+            // The full-attention kernel numbers taps from current token to oldest history.
+            std::vector<float> kernel_order(values.size());
+            for (int tap = 0; tap < k_conv_k; ++tap) {
+                const int source_tap = k_conv_k - 1 - tap;
                 for (int c = 0; c < k_kv_dim; ++c) {
-                    for (int tap = 0; tap < k_conv_k; ++tap) {
-                        transposed[static_cast<std::size_t>(tap) * k_kv_dim + c] =
-                            values[static_cast<std::size_t>(c) * k_conv_k + tap];
-                    }
+                    const std::size_t src = source_channel_major
+                                                ? static_cast<std::size_t>(c) * k_conv_k + source_tap
+                                                : static_cast<std::size_t>(source_tap) * k_kv_dim + c;
+                    kernel_order[static_cast<std::size_t>(tap) * k_kv_dim + c] = values[src];
                 }
-                values = std::move(transposed);
             }
-            return ld.upload_f32(values);
+            return ld.upload_f32(kernel_order);
         };
         layer.k_static = load_full_conv(TensorRole::attn_k_sconv_static);
         layer.v_static = load_full_conv(TensorRole::attn_v_sconv_static);
