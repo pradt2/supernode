@@ -1,0 +1,105 @@
+{
+  "label": "qwen38-q2-istadas-q2_0-short-matched-4090-20261220",
+  "hardware": "workstation-01 / RTX 4090",
+  "model_file": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "common_settings": {
+    "context": 4096,
+    "drafting": "off (Strata reports 0 accepted / 0 drafted)",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "max_tokens": 128,
+    "prompt_tokens_each": 74,
+    "prompt_markers": [
+      "stone",
+      "lantern",
+      "silver"
+    ],
+    "api_cached_prompt_tokens": 0
+  },
+  "supernode": {
+    "source_commit": "a23d268 (Q2_0 expert fix 72fd268)",
+    "kv": "bf16",
+    "dense": "int8 default",
+    "moe_cache": "253/512 slots per layer; 15.75 GiB VRAM cache, 32.02 GiB pinned host",
+    "moe_cache_hit_rate_percent": 89.3,
+    "runs": 3,
+    "prompt_tokens_each": 74,
+    "completion_tokens": [
+      90,
+      95,
+      84
+    ],
+    "api_wall_seconds": [
+      1.203878,
+      1.203074,
+      1.071412
+    ],
+    "api_wall_tok_s_weighted": 77.33521786164468,
+    "engine_decode_seconds": [
+      1.025,
+      1.029,
+      0.893
+    ],
+    "engine_decode_tok_s_weighted": 91.27926705123855,
+    "cached_prompt_tokens": [
+      0,
+      0,
+      0
+    ],
+    "quality_passed_all": true,
+    "responses": [
+      "Hamlet’s grief hardens into a cold stone within his chest, blocking the flow of any genuine action. He gazes at the marble tomb of his father, searching for a truth that remains buried beneath layers of silence. The weight of this unyielding burden prevents him from striking the decisive blow against his uncle. Thus, the young prince remains trapped in a prison of his own making, unable to break the solid wall of indecision.",
+      "The lantern’s glow flickered against the damp stone of the castle, casting long shadows that mirrored Hamlet’s inner turmoil. He held the light like a fragile promise, illuminating the ghosts of his past while remaining blind to the present danger. The beam revealed the poison in his mother’s cup, but it could not dispel the darkness gathering in his own heart. Ultimately, the lantern extinguished, leaving the prince to stumble through the night without a guiding flame.",
+      "The silver moon hangs low over the castle battlements, casting a pale light on the grieving prince. Hamlet stands alone in the cold air, his thoughts turning like a tarnished coin in his mind. He weighs the ghost’s command against the weight of his own conscience, seeking truth in the shadows. The silver gleam of his sword offers a promise of vengeance, yet his hesitation keeps the blade sheathed."
+    ]
+  },
+  "reference": {
+    "runtime": "Strata engine 0.1.73 via Strata control 0.1.75.2",
+    "kv": "fp16",
+    "expert_profile": "13,893 of 24,576 ranked expert slots resident; adaptive cache enabled",
+    "moe_cache_hit_rate_percent_per_run": [
+      89.8,
+      95.3,
+      96.6
+    ],
+    "runs": 3,
+    "prompt_tokens_each": 74,
+    "completion_tokens": [
+      95,
+      97,
+      90
+    ],
+    "api_wall_seconds": [
+      1.165457,
+      1.10622,
+      1.042924
+    ],
+    "api_wall_tok_s_weighted": 85.07810554258381,
+    "engine_decode_seconds": [
+      0.792,
+      0.758,
+      0.696
+    ],
+    "engine_decode_tok_s_weighted": 125.55654496883348,
+    "cached_prompt_tokens": [
+      0,
+      0,
+      0
+    ],
+    "quality_passed_all": true,
+    "responses": [
+      "Hamlet stands as a figure carved from the cold stone of grief, unable to move despite the weight pressing upon his shoulders. His indecision is like a boulder blocking the path to action, trapping him within the walls of his own hesitation. The ghost’s demand acts as a chisel striking against this hardened resolve, trying to force a change in his frozen demeanor. Ultimately, he remains trapped in this stony silence until the final act shatters the barrier completely.",
+      "A solitary lantern flickers in the dim corridors of Elsinore, casting long shadows that mirror Hamlet’s internal turmoil. The prince holds this fragile light as a metaphor for his search for truth amidst the encroaching darkness of betrayal. Each wavering beam reveals another layer of deception within the royal court, illuminating faces he cannot yet trust. Ultimately, the lantern’s glow is insufficient to dispel the gloom of his impending tragedy, leaving him alone in the night.",
+      "The silver moonlight casts a pale glow over the castle’s ancient stone walls, illuminating the ghost that haunts young Hamlet. His grief for his father turns into a cold, metallic resolve as he navigates the treacherous court of Denmark. Every spoken word seems to shimmer with hidden meaning, reflecting the uncertain truth behind royal appearances. In the end, the tragedy leaves a residue of tarnished honor and broken bonds in its wake."
+    ]
+  },
+  "comparison": {
+    "api_wall_gap_percent_slower": 9.100916894609997,
+    "engine_decode_gap_percent_slower": 27.300271703162487,
+    "compatibility_gate": "not passed: API wall speed is more than 5% below reference"
+  },
+  "note": "Same three 74-token prompt variants and sampling settings; each request had zero prefix-cache hits. This is a short workload and the generated token counts differ, so use weighted throughput as provisional evidence. The 128-token cap did not truncate any response."
+}

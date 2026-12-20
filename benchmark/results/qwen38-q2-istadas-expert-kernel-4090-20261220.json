@@ -1,0 +1,30 @@
+{
+  "label": "qwen38-q2-istadas-expert-kernel-bench",
+  "hardware": "workstation-01 / RTX 4090 (sm89)",
+  "shape": {
+    "hidden": 2560,
+    "inter": 640,
+    "experts": 512,
+    "top_k": 10,
+    "format": "Q2_0",
+    "gate_up_layout": "split"
+  },
+  "command": "SEPPIA_MOE_BENCH=1 build/sm89/test_kernels_moe_experts",
+  "baseline_run_source": "e1558c9 (benchmark harness, original decoder)",
+  "decoder_coalescing_trial_source": "db36868 (reverted by ccdd369)",
+  "results_us": {
+    "baseline": {
+      "up_m1": 16.03,
+      "down_m1": 14.62,
+      "up_m8": 95.68,
+      "down_m8": 97.19
+    },
+    "coalesced_decode_trial": {
+      "up_m1": 16.02,
+      "down_m1": 14.61,
+      "up_m8": 95.68,
+      "down_m8": 97.07
+    }
+  },
+  "conclusion": "The Q2_0 row-load coalescing trial changed measured latency by less than 0.2%, within this microbenchmark's run-to-run precision; the source change was reverted."
+}
