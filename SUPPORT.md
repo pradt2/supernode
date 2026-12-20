@@ -10,7 +10,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 |---|---|---|---|
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; three exact-setting runs averaged 460.7 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.8% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
-| Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL perplexity matches NInfer; automatic no-draft Hamlet quality passes at 188.0 wall tok/s. DSpark7 taps now match configured visit inputs; latest quality run measured 134.9/137.1/138.3 wall tok/s and 0.05–0.08 accepted tokens/round | Not passed for DSpark; automatic no-draft remains the faster Supernode path |
+| Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL perplexity matches NInfer; automatic no-draft Hamlet quality passes at 188.0 wall tok/s. DSpark7 taps now match configured visit inputs; latest quality run measured 134.9/137.1/138.3 wall tok/s and 0.05–0.08 accepted tokens/round | Pending matched-cache comparison for Q4_K_XL; DSpark itself is slower than no-draft |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
 
 ## Quant inventory
