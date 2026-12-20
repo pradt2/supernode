@@ -1421,6 +1421,9 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
     const int proposal_steps = tree_mode ? k_gamma : max_tokens_;
     kd::topk_candidates(base_, proposal_steps, short_head_.rows, short_map_, cand_val_, cand_idx_,
                         cand_row_, topk_ws_, stream, enable_pdl_, seg_short_ + 1);
+    CUDA_CHECK(cudaMemsetAsync(state_, 0, std::size_t(kd::k_rank) *
+                                         (fp32_markov_ ? sizeof(float) : sizeof(uint16_t)),
+                               stream));
     const auto* w1_anchor = static_cast<const uint16_t*>(w1_host_.device_ptr());
     if (fp32_markov_) {
         kd::markov_pre_f32(static_cast<const float*>(rnn_w_), final_hidden_f32_ + k_hidden,
