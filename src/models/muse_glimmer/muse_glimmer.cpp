@@ -4,7 +4,6 @@
 #include "core/cuda/uploader.h"
 #include "core/host/check.h"
 #include "core/host/checkpoint.h"
-#include "core/host/os.h"
 #include "kernels/dense/dense.h"
 #include "kernels/norm/norm.h"
 #include "models/common/registry.h"
@@ -225,7 +224,7 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, Stream stream,
     uploader.drain();
     cuda::sync_setup(stream);
 
-    const uint64_t path_hash = static_cast<uint64_t>(std::hash<std::string>{}(os::path_utf8(path)));
+    const uint64_t path_hash = static_cast<uint64_t>(std::hash<std::string>{}(path.string()));
     out->hash = path_hash ^ static_cast<uint64_t>(std::filesystem::file_size(path));
     return out;
 }
@@ -241,7 +240,7 @@ MuseGlimmerRuntime::MuseGlimmerRuntime(const RuntimeConfig& cfg, edit::Plan edit
     if (edit_plan_.is_active()) {
         throw std::invalid_argument("muse-glimmer: model editing is not implemented");
     }
-    if (cfg_.model.hidden == 0) cfg_.model = ModelConfig::muse_glimmer15();
+    if (cfg_.model.hidden == 0) cfg_.model = ModelConfig::muse_glimmer_1_5_30b();
     if (cfg_.max_ctx_tokens < 16 || cfg_.max_ctx_tokens > cfg_.cap_ctx_tokens) {
         throw std::invalid_argument("muse-glimmer: max context is outside its configured cap");
     }
@@ -328,7 +327,7 @@ void MuseGlimmerRuntime::upload_tokens(std::span<const int32_t> tokens) {
     SEPPIA_CHECK(token_ids_dev_ && token_stage_ && tokens.size() <= static_cast<std::size_t>(k_max_chunk),
                  "muse-glimmer: token upload exceeds prefill workspace");
     if (token_copy_pending_) {
-        cuda::sync_download(token_copy_done_);
+        token_copy_done_.sync();
         token_copy_pending_ = false;
     }
     const std::size_t bytes = tokens.size_bytes();
