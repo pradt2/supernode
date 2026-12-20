@@ -662,7 +662,32 @@ Layer load_layer_impl(Loader& ld, int l, const weights::Policy& policy) {
 
     layer.q_scale = ld.f32(TensorRole::attn_q_scale, l, k_q_heads * k_head_dim);
     layer.r_scale = ld.f32(TensorRole::attn_r_scale, l, k_q_heads * k_d_rel);
-    layer.rel_proj = ld.f32(TensorRole::attn_rel_proj, l, k_d_rel * k_rel_extent);
+    const checkpoint::TensorInfo& rel_proj_info =
+        ld.require_role(TensorRole::attn_rel_proj, l);
+    std::vector<float> rel_proj = ld.host_f32(TensorRole::attn_rel_proj, l);
+    SEPPIA_CHECK(rel_proj_info.shape.size() == 2 &&
+                     static_cast<std::size_t>(rel_proj_info.shape[0]) *
+                             static_cast<std::size_t>(rel_proj_info.shape[1]) ==
+                         rel_proj.size() &&
+                     rel_proj.size() == static_cast<std::size_t>(k_d_rel) * k_rel_extent,
+                 "weights: Inkling relative-bias projection shape mismatch");
+    const bool gguf_rel_extent_rows =
+        ld.is_gguf() && rel_proj_info.shape[0] == k_d_rel &&
+        rel_proj_info.shape[1] == k_rel_extent;
+    const bool safetensors_rel_extent_rows =
+        !ld.is_gguf() && rel_proj_info.shape[0] == k_rel_extent &&
+        rel_proj_info.shape[1] == k_d_rel;
+    if (gguf_rel_extent_rows || safetensors_rel_extent_rows) {
+        std::vector<float> transposed(rel_proj.size());
+        for (int d = 0; d < k_rel_extent; ++d) {
+            for (int j = 0; j < k_d_rel; ++j) {
+                transposed[static_cast<std::size_t>(j) * k_rel_extent + d] =
+                    rel_proj[static_cast<std::size_t>(d) * k_d_rel + j];
+            }
+        }
+        rel_proj = std::move(transposed);
+    }
+    layer.rel_proj = ld.upload_f32(rel_proj);
 
     if (layer.full) {
         layer.k_static = ld.f32(TensorRole::attn_k_sconv_static, l, k_conv_k * k_kv_dim);
