@@ -197,9 +197,9 @@ class Inkling2Runtime final : public ModelRuntime {
                             const Layer& layer, const ResidualBlocks& rb, const BlockTables* bt,
                             const float* part, const float* y2, float* hid, const float* base,
                             const float* write, const edit::Visit& prev_mlp_edit, bool msgs,
-                            bool record_taps, int& tap, uint16_t* taps, float* msgs_buf,
-                            float* y, const nn::Workspace& blas_ws, const gpu::Paths& paths,
-                            const gpu::Paths& no_pdl_paths);
+                            bool record_taps, int& tap, uint16_t* taps, float* taps_f32,
+                            float* msgs_buf, float* y, const nn::Workspace& blas_ws,
+                            const gpu::Paths& paths, const gpu::Paths& no_pdl_paths);
     void prefill_visit_moe(nn::Ctx& c, int v, int t_len, const Layer& layer, const BlockTables* bt,
                            const float* hid, bool boundary, bool msgs, const float* msgs_buf,
                            const float* y, float* part, float* y2, const nn::Workspace& blas_ws,
