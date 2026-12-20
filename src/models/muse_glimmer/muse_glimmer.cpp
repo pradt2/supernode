@@ -276,7 +276,8 @@ void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
                  "muse-glimmer: fitted context is out of range");
     cfg_.max_ctx_tokens = fitted_ctx_tokens;
 
-    scratch_ = cuda::DeviceBuffer(std::size_t{256} << 20);
+    // Prefill's dense fallback dequantizes the largest Q4_K FFN matrix to BF16.
+    scratch_ = cuda::DeviceBuffer(std::size_t{1} << 30);
     const std::size_t attn_need = kernels::attn::muse_attention_scratch_bytes(
         k_max_chunk, 1, k_q_heads, k_head_dim);
     attention_scratch_ = cuda::DeviceBuffer(attn_need);
