@@ -606,7 +606,8 @@ weights::Dense load_stacked_dense(const checkpoint::Bundle& bundle,
         std::size_t total_bytes = 0;
         for (const auto* t : entries) {
             SEPPIA_CHECK(t->storage == weights::Storage::q4_k,
-                         "dflash2: Q4_K draft format requires Q4_K source tensors");
+                         "dflash2: Q4_K draft format expected Q4_K at " + t->name +
+                             ", got storage " + std::to_string(static_cast<int>(t->storage)));
             total_bytes += t->bytes;
         }
         void* dst = heap.alloc(total_bytes, 256);
