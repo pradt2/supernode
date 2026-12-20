@@ -26,6 +26,8 @@ constexpr int k_h = seppia::models::inkling2::k_hidden;
 
 weights::Storage storage_of(weights::DenseFormat fmt) {
     switch (fmt) {
+        case weights::DenseFormat::q2_0: return weights::Storage::q2_0;
+        case weights::DenseFormat::q3_k: return weights::Storage::q3_k;
         case weights::DenseFormat::q8_0: return weights::Storage::q8_0;
         case weights::DenseFormat::q4_k: return weights::Storage::q4_k;
         case weights::DenseFormat::q5_k: return weights::Storage::q5_k;
@@ -197,7 +199,23 @@ DenseMat make_dense(Rng& rng, int rows, int cols, weights::DenseFormat fmt, doub
         std::vector<float> tmp(static_cast<std::size_t>(cols));
         for (int r = 0; r < rows; ++r) {
             uint8_t* rp = raw.data() + static_cast<std::size_t>(r) * row_bytes;
-            if (fmt == weights::DenseFormat::q8_0) {
+            if (fmt == weights::DenseFormat::q2_0) {
+                for (int b = 0; b < cols / kq::k_qk_q2_0; ++b) {
+                    kq::BlockQ2_0 blk{};
+                    blk.d = f32_to_f16(static_cast<float>(sd / 32.0 * rng.uniform(0.5, 1.5)));
+                    for (uint8_t& q : blk.qs) q = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    std::memcpy(rp + b * sizeof(blk), &blk, sizeof(blk));
+                }
+            } else if (fmt == weights::DenseFormat::q3_k) {
+                for (int b = 0; b < cols / kq::k_qk_q3_k; ++b) {
+                    kq::BlockQ3_K blk{};
+                    blk.d = f32_to_f16(static_cast<float>(sd / 64.0 * rng.uniform(0.5, 1.5)));
+                    for (uint8_t& h : blk.hmask) h = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    for (uint8_t& q : blk.qs) q = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    for (uint8_t& s : blk.scales) s = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    std::memcpy(rp + b * sizeof(blk), &blk, sizeof(blk));
+                }
+            } else if (fmt == weights::DenseFormat::q8_0) {
                 for (int b = 0; b < cols / 32; ++b) {
                     kq::BlockQ8_0 blk{};
                     blk.d = f32_to_f16(static_cast<float>(sd / 64.0 * rng.uniform(0.5, 1.5)));
@@ -244,7 +262,19 @@ DenseMat make_dense(Rng& rng, int rows, int cols, weights::DenseFormat fmt, doub
                     std::memcpy(rp + b * sizeof(blk), &blk, sizeof(blk));
                 }
             }
-            model::dequant_row_f32(st, rp, cols, tmp.data());
+            if (fmt == weights::DenseFormat::q2_0) {
+                for (int b = 0; b < cols / kq::k_qk_q2_0; ++b) {
+                    const auto blk = kq::load_block_unaligned<kq::BlockQ2_0>(rp, b);
+                    kq::dequant_block(blk, tmp.data() + b * kq::k_qk_q2_0);
+                }
+            } else if (fmt == weights::DenseFormat::q3_k) {
+                for (int b = 0; b < cols / kq::k_qk_q3_k; ++b) {
+                    const auto blk = kq::load_block_unaligned<kq::BlockQ3_K>(rp, b);
+                    kq::dequant_block(blk, tmp.data() + b * kq::k_qk_q3_k);
+                }
+            } else {
+                model::dequant_row_f32(st, rp, cols, tmp.data());
+            }
             for (int k = 0; k < cols; ++k) {
                 m.ref_vals[static_cast<std::size_t>(r) * cols + k] = tmp[k];
             }
@@ -1592,6 +1622,12 @@ int main() {
         }
         Rng rng(20261201);
         bool ok = true;
+
+        for (auto fmt : {weights::DenseFormat::q2_0, weights::DenseFormat::q3_k}) {
+            ok &= test_proj(ctx, rng, 1, fmt, false, true);
+            ok &= test_proj(ctx, rng, 3, fmt, true, false);
+            ok &= test_gemv(ctx, rng, 2, 256, k_h, fmt);
+        }
 
         for (auto fmt : {weights::DenseFormat::bf16, weights::DenseFormat::fp8,
                          weights::DenseFormat::int8, weights::DenseFormat::int4,
