@@ -22,6 +22,9 @@ ap.add_argument("--windows", default="4K,8K,16K,32K,224K,512K")
 ap.add_argument("--short-only", action="store_true")
 ap.add_argument("--label", default="")
 ap.add_argument("--temperature", type=float, default=0.0, help="0 (default): greedy, repeatable; 1: as most models are served (speculative decoding accepts less)")
+ap.add_argument("--top-p", type=float, default=None, help="nucleus sampling cutoff (omit to use the server default)")
+ap.add_argument("--top-k", type=int, default=None, help="top-k sampling cutoff (omit to use the server default)")
+ap.add_argument("--seed", type=int, default=None, help="fixed request seed (omit to use the server default)")
 ap.add_argument("--repeat", type=int, default=3, help="runs of each long window up to 32K; mean and standard deviation are reported")
 ap.add_argument("--repeat-long", type=int, default=1, help="runs of the 224K and 512K windows (each costs 30 s to minutes)")
 ap.add_argument("--limit", type=int, default=0, help="first N prompts of each short set (smoke test); 0 = all")
@@ -42,8 +45,16 @@ def load_rows(name):
 
 
 def ask(messages, max_tokens):
-    body = json.dumps({"model": MODEL, "messages": messages, "max_tokens": max_tokens, "temperature": args.temperature, "stream": True,
-                       "stream_options": {"include_usage": True}}).encode()
+    payload = {"model": MODEL, "messages": messages, "max_tokens": max_tokens,
+               "temperature": args.temperature, "stream": True,
+               "stream_options": {"include_usage": True}}
+    if args.top_p is not None:
+        payload["top_p"] = args.top_p
+    if args.top_k is not None:
+        payload["top_k"] = args.top_k
+    if args.seed is not None:
+        payload["seed"] = args.seed
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(f"{URL}/chat/completions", body, {"Content-Type": "application/json"})
     t0, first, last, text, usage = time.time(), None, None, "", {}
     with urllib.request.urlopen(req, timeout=3600) as r:
@@ -95,7 +106,10 @@ MODEL = (info.get("data") or [{}])[0].get("id", "default")
 max_len = max((m.get("max_model_len") or 0) for m in info.get("data", [{}])) or None
 long_row = load_rows("long.jsonl")[0]
 res = {"bench": "llm-serving-bench v3.3", "dataset": f"{DATASET}@{REVISION}", "label": args.label, "url": URL, "server": info,
-       "date": time.strftime("%Y-%m-%d %H:%M"), "short": {}, "long": {}}
+       "date": time.strftime("%Y-%m-%d %H:%M"),
+       "run_settings": {"temperature": args.temperature, "top_p": args.top_p,
+                        "top_k": args.top_k, "seed": args.seed},
+       "short": {}, "long": {}}
 
 ask([{"role": "user", "content": "Say hi."}], 8)
 probe = ask([{"role": "user", "content": long_prompt(long_row, 12_000)}], 8)
