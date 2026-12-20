@@ -453,7 +453,12 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
     SEPPIA_CHECK(taps_out == nullptr || (num_taps_ > 0 && tap_slot_.size() == k_layers),
                  "muse-glimmer: invalid tap output buffer");
     struct StageEvents { cudaEvent_t start = nullptr; cudaEvent_t stop = nullptr; };
-    const bool profile = tokens == 1 && emit_logits && std::getenv("SEPPIA_MUSE_PROFILE") != nullptr;
+    static bool verify_profile_done = false;
+    const bool profile_decode = tokens == 1 && std::getenv("SEPPIA_MUSE_PROFILE") != nullptr;
+    const bool profile_verify = tokens > 1 && !verify_profile_done &&
+                                std::getenv("SEPPIA_MUSE_PROFILE_VERIFY") != nullptr;
+    if (profile_verify) verify_profile_done = true;
+    const bool profile = emit_logits && (profile_decode || profile_verify);
     std::vector<std::array<StageEvents, 6>> profile_events;
     cudaEvent_t head_start = nullptr;
     cudaEvent_t head_stop = nullptr;
@@ -630,8 +635,8 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
         }
         float head_ms = 0.0f;
         CUDA_CHECK(cudaEventElapsedTime(&head_ms, head_start, head_stop));
-        std::fprintf(stderr, "[muse-profile] decode_ms qkvg=%.3f attention=%.3f attn_out_norm=%.3f ffn_gate_up=%.3f ffn_down=%.3f residual=%.3f lm_head=%.3f\n",
-                     totals[0], totals[1], totals[2], totals[3], totals[4], totals[5], head_ms);
+        std::fprintf(stderr, "[muse-profile] rows=%d decode_ms qkvg=%.3f attention=%.3f attn_out_norm=%.3f ffn_gate_up=%.3f ffn_down=%.3f residual=%.3f lm_head=%.3f\n",
+                     tokens, totals[0], totals[1], totals[2], totals[3], totals[4], totals[5], head_ms);
         for (auto& layer_events : profile_events) {
             for (auto& event : layer_events) {
                 (void)cudaEventDestroy(event.start);
