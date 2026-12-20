@@ -496,12 +496,71 @@ bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
     return check_dp4a_parity("real Q5_K output head GEMV", selected, ref);
 }
 
+bool test_real_ple_table(const char* path, const GpuContext& ctx) {
+    gguf::File file(path);
+    const gguf::TensorInfo& tensor = file.require("per_layer_token_embd.weight");
+    if (tensor.storage != weights::Storage::iq4_nl || tensor.ne.size() != 2 ||
+        tensor.ne[0] <= 0 || tensor.ne[1] <= 0 || tensor.ne[0] % kq::k_qk_iq4_nl != 0) {
+        std::printf("FAIL real IQ4_NL PLE table: unexpected storage or shape in %s\n", path);
+        return false;
+    }
+
+    const int cols = static_cast<int>(tensor.ne[0]);
+    const int table_rows = static_cast<int>(tensor.ne[1]);
+    const auto row_bytes_opt = weights::storage_bytes(tensor.storage, cols);
+    if (!row_bytes_opt.has_value() || tensor.bytes != static_cast<std::size_t>(table_rows) *
+                                                        *row_bytes_opt) {
+        std::printf("FAIL real IQ4_NL PLE table: row byte size mismatch in %s\n", path);
+        return false;
+    }
+
+    std::vector<int> source_rows{0, 1, 123, 10000, table_rows / 2, table_rows - 1};
+    source_rows.erase(std::remove_if(source_rows.begin(), source_rows.end(),
+                                     [&](int row) { return row >= table_rows; }),
+                      source_rows.end());
+    std::sort(source_rows.begin(), source_rows.end());
+    source_rows.erase(std::unique(source_rows.begin(), source_rows.end()), source_rows.end());
+    std::vector<uint8_t> raw(source_rows.size() * *row_bytes_opt);
+    for (std::size_t i = 0; i < source_rows.size(); ++i) {
+        std::memcpy(raw.data() + i * *row_bytes_opt,
+                    tensor.data + static_cast<std::size_t>(source_rows[i]) * *row_bytes_opt,
+                    *row_bytes_opt);
+    }
+
+    DeviceArray<uint8_t> d_raw(raw);
+    DeviceArray<uint16_t> out(source_rows.size() * static_cast<std::size_t>(cols));
+    const weights::Dense table{d_raw.get(), nullptr, nullptr, nullptr,
+                               static_cast<int>(source_rows.size()), cols, 0,
+                               weights::DenseFormat::iq4_nl};
+    dense::dequant_rows(table, out.get(), ctx.stream.get());
+    ctx.sync();
+
+    const auto got = bf16_download(out);
+    std::vector<double> ref(got.size()), rnd(got.size());
+    std::vector<float> row_f32(static_cast<std::size_t>(cols));
+    for (std::size_t i = 0; i < source_rows.size(); ++i) {
+        const uint8_t* src = raw.data() + i * *row_bytes_opt;
+        model::dequant_row_f32(weights::Storage::iq4_nl, src, cols, row_f32.data());
+        for (int k = 0; k < cols; ++k) {
+            const std::size_t dst = i * static_cast<std::size_t>(cols) +
+                                    static_cast<std::size_t>(k);
+            ref[dst] = row_f32[static_cast<std::size_t>(k)];
+            rnd[dst] = rbf(row_f32[static_cast<std::size_t>(k)]);
+        }
+    }
+    std::printf("real IQ4_NL PLE table: rows=%d cols=%d selected=%zu\n", table_rows, cols,
+                source_rows.size());
+    return OracleCheck{"real IQ4_NL PLE table dequant", 1.0 / 128.0, 1e-5, 0.01}(got, ref,
+                                                                                 &rnd);
+}
+
 bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
     const char* path = std::getenv("SEPPIA_TEST_Q2_PLE_GGUF");
     if (path == nullptr || path[0] == '\0') return true;
 
     const bool q3_ok = test_real_q3_token_embedding(path, ctx);
     const bool q5_ok = test_real_q5_output_head(path, ctx);
+    const bool ple_table_ok = test_real_ple_table(path, ctx);
     constexpr int rows = 10240;
     constexpr int cols = 2560;
     constexpr std::size_t row_bytes = (cols / kq::k_qk_q2_0) * sizeof(kq::BlockQ2_0);
@@ -542,7 +601,7 @@ bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
         ref[r] = sum;
         rnd[r] = rbf(sum);
     }
-    return q3_ok && q5_ok &&
+    return q3_ok && q5_ok && ple_table_ok &&
            OracleCheck{"real Q2_0 PLE key BF16 GEMV", 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
 }
 
