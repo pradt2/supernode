@@ -8,7 +8,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 
 | Model | Supernode implementation | Runtime evidence | Compatibility |
 |---|---|---|---|
-| Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; three exact-setting runs averaged 460.7 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.8% below reference |
+| Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; two current-revision reruns averaged 462.4 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.4% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
 | Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL perplexity matches NInfer; automatic no-draft Hamlet quality passes at 188.0 wall tok/s. DSpark7 taps now match configured visit inputs; latest quality run measured 134.9/137.1/138.3 wall tok/s and 0.05–0.08 accepted tokens/round | Pending matched-cache comparison for Q4_K_XL; DSpark itself is slower than no-draft |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
@@ -52,8 +52,9 @@ Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.1
 |---|---|---|---|---:|
 | Seppia | `v0.6.3` | Unsloth UD-Q4_K_XL; official Qwen4 DFlash2 | RTX 4090, 262144 context, FP8 KV, INT8 draft weights, 7 draft tokens, T=1, top-p 0.95, top-k 20, seed 42; 80-prompt suite | 469.0 tok/s (same-day rerun; historical run 473.6) |
 | Supernode | `05726cb` | Same target and DFlash2 files | Same workload and settings; three runs | 460.3, 460.8, 461.0 tok/s; mean 460.7 |
+| Supernode | `e8260da` | Same target and DFlash2 files | Same workload and settings; two reruns | 457.7, 467.1 tok/s; mean 462.4 |
 
-Supernode was 1.8% below the direct Seppia rerun. Detailed metrics are in [`benchmark/results/qwen4-q4kxl-4090-short-code.json`](benchmark/results/qwen4-q4kxl-4090-short-code.json). This quant is loaded and serving, but has not passed the speed gate.
+The two current-revision reruns varied by 9.4 tok/s and averaged 1.4% below the direct Seppia rerun, so the Qwen4 speed gate remains open. Detailed metrics are in [`benchmark/results/qwen4-q4kxl-4090-short-code.json`](benchmark/results/qwen4-q4kxl-4090-short-code.json), [`benchmark/results/qwen4-q4kxl-e8260da-short-code-4090.json`](benchmark/results/qwen4-q4kxl-e8260da-short-code-4090.json), and [`benchmark/results/qwen4-q4kxl-e8260da-rerun2-short-code-4090.json`](benchmark/results/qwen4-q4kxl-e8260da-rerun2-short-code-4090.json).
 
 ## Inkling 2 Mini Q4_K_XL investigation
 
@@ -87,7 +88,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Muse plain decode baseline | Captured | First 8 prompts × 3 seeds, 262144 context; 43.7 tok/s weighted, BF16 KV, no drafter |
 | Muse DFlash2 full-block smoke and sampling benchmark | Ran; no speedup | Greedy output matched plain decode on the short smoke; first 8 prompts × 3 seeds, 42.3 tok/s weighted, 1.63 accepted drafts/round |
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
-| Supernode Qwen4 UD-Q4_K_XL benchmark | Loaded and measured; below reference | Three runs at 460.7 tok/s mean vs 469.0 tok/s for same-day Seppia v0.6.3; exact settings recorded above |
+| Supernode Qwen4 UD-Q4_K_XL benchmark | Loaded and measured; below reference | Two current-revision reruns averaged 462.4 tok/s vs 469.0 tok/s for same-day Seppia v0.6.3; exact settings recorded above |
 | Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
 | Inkling target PPL | Passed | 2.8124 vs NInfer 2.8105 on the same 2,723 tokens; [result](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json) |
 | Supernode Inkling Hamlet generation | Passed quality; speed gate pending | Auto no-draft: 188.0 wall tok/s; explicit DSpark7: 151.5 wall tok/s and low acceptance |
