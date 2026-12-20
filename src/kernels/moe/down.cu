@@ -871,7 +871,7 @@ void down_impl(const uint16_t* act_bf16, int m, const int32_t* idx, const float*
     });
 }
 
-template <ExpertFormat k_fmt, bool Tree>
+template <ExpertFormat k_fmt, bool Tree, int kH = 0, int kI = 0, int kTopK = 0>
 __global__ void __launch_bounds__(256, 1)
 moe_down_runtime_kernel(const uint16_t* __restrict__ act, const int32_t* __restrict__ idx,
                         const float* __restrict__ wts, const uint8_t* __restrict__ w,
@@ -879,6 +879,9 @@ moe_down_runtime_kernel(const uint16_t* __restrict__ act, const int32_t* __restr
                         int hidden, int inter, int top_k, const float* __restrict__ conv_w,
                         float* __restrict__ conv_state, float* __restrict__ out,
                         float* __restrict__ conv_hist, const uint8_t* __restrict__ tree_mask) {
+    const int hidden_dim = kH > 0 ? kH : hidden;
+    const int inter_dim = kI > 0 ? kI : inter;
+    const int top_k_dim = kTopK > 0 ? kTopK : top_k;
     __shared__ float sbuf[k_max_m][8];
     const int tid = static_cast<int>(threadIdx.x);
     const int lane = tid & 31;
@@ -887,22 +890,23 @@ moe_down_runtime_kernel(const uint16_t* __restrict__ act, const int32_t* __restr
     const int ch = tile * 8 + warp;
 
     pdl_wait();
-    if (ch < hidden) {
-        const std::size_t rb = expert_row_bytes(k_fmt, inter);
-        const int n_chunks = inter >> 5;
+    if (ch < hidden_dim) {
+        const std::size_t rb = expert_row_bytes(k_fmt, inter_dim);
+        const int n_chunks = inter_dim >> 5;
         for (int mi = 0; mi < m; ++mi) {
             float acc = 0.0f;
-            for (int k = 0; k < top_k; ++k) {
-                const int sl = mi * top_k + k;
+            for (int k = 0; k < top_k_dim; ++k) {
+                const int sl = mi * top_k_dim + k;
                 const int e = pdl_load_dep_i32(idx + sl);
                 const float wk = pdl_load_dep_f32(wts + sl);
-                const std::size_t row = static_cast<std::size_t>(e) * hidden + ch;
-                const uint16_t* a_row = act + static_cast<std::size_t>(sl) * inter;
+                const std::size_t row = static_cast<std::size_t>(e) * hidden_dim + ch;
+                const uint16_t* a_row = act + static_cast<std::size_t>(sl) * inter_dim;
                 float partial = 0.0f;
                 for (int chunk = lane; chunk < n_chunks; chunk += 32) {
                     uint32_t wv[16];
                     uint32_t xv[16];
-                    decode_row_chunk32<k_fmt>(w + row * rb, ws, wfactor, e, row, inter, chunk, wv);
+                    decode_row_chunk32<k_fmt>(w + row * rb, ws, wfactor, e, row, inter_dim,
+                                              chunk, wv);
                     load_x_chunk<true>(a_row + chunk * 32, xv);
                     partial += dot_bf16x2_16(wv, xv);
                 }
@@ -915,7 +919,7 @@ moe_down_runtime_kernel(const uint16_t* __restrict__ act, const int32_t* __restr
     __syncthreads();
     pdl_trigger();
     apply_down_epilogue<8, Tree, 0>(tile, m, sbuf, conv_w, conv_state, out, conv_hist, tree_mask,
-                                    hidden);
+                                    hidden_dim);
 }
 
 void down_runtime(const uint16_t* act_bf16, int m, const int32_t* idx, const float* wts,
@@ -927,6 +931,19 @@ void down_runtime(const uint16_t* act_bf16, int m, const int32_t* idx, const flo
     const bool use_tree = tree_mask != nullptr && m > 1;
     const uint8_t* active_tree_mask = use_tree ? tree_mask : nullptr;
     const dim3 grid(static_cast<unsigned>(math::ceil_div(shape.hidden, 8)));
+    // Qwen 3.8 uses top-k 10, outside the existing compile-time top-k 8 kernels.
+    // Keep its dimensions constant while retaining the general routing and row layout.
+    if (shape.matches(2560, 640, 512, 10) && fmt == ExpertFormat::q2_0) {
+        dispatch_bool(use_tree, [&](auto tree_c) {
+            CUDA_CHECK(pdl_launch(
+                moe_down_runtime_kernel<ExpertFormat::q2_0,
+                                        std::decay_t<decltype(tree_c)>::value, 2560, 640, 10>,
+                grid, dim3(256), 0, stream, policy.pdl, act_bf16, idx, wts, w, expert.w2_scale,
+                expert.w2_factor, m, shape.hidden, shape.inter, shape.top_k, conv_w, conv_state,
+                out_f32, conv_hist_f32, active_tree_mask));
+        });
+        return;
+    }
     dispatch_expert_format(fmt, [&](auto fmt_tag) {
         dispatch_bool(use_tree, [&](auto tree_c) {
             CUDA_CHECK(pdl_launch(

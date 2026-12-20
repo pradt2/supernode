@@ -636,29 +636,34 @@ __global__ void dequant_chunk32_kernel(const uint8_t* __restrict__ codes,
     }
 }
 
-template <ExpertFormat k_fmt, bool k_split, bool k_softcap>
+template <ExpertFormat k_fmt, bool k_split, bool k_softcap, int kH = 0, int kI = 0,
+          int kTopK = 0>
 __global__ void __launch_bounds__(256, 1)
 moe_up_runtime_kernel(const uint16_t* __restrict__ x, const int32_t* __restrict__ idx,
                       const uint8_t* __restrict__ w, const void* __restrict__ ws,
                       const float* __restrict__ wfactor, int hidden, int inter, int top_k,
                       uint16_t* __restrict__ out) {
+    const int hidden_dim = kH > 0 ? kH : hidden;
+    const int inter_dim = kI > 0 ? kI : inter;
+    const int top_k_dim = kTopK > 0 ? kTopK : top_k;
     const int tid = static_cast<int>(threadIdx.x);
     const int lane = tid & 31;
     const int warp = tid >> 5;
     const int col = static_cast<int>(blockIdx.x) * 8 + warp;
-    if (col >= inter) return;
+    if (col >= inter_dim) return;
 
     pdl_wait();
     const int slot = static_cast<int>(blockIdx.y);
-    const int tok = slot / top_k;
+    const int tok = slot / top_k_dim;
     const int e = pdl_load_dep_i32(idx + slot);
-    const std::size_t rb = expert_row_bytes(k_fmt, hidden);
-    const std::size_t ebase = static_cast<std::size_t>(e) * (2 * static_cast<std::size_t>(inter));
+    const std::size_t rb = expert_row_bytes(k_fmt, hidden_dim);
+    const std::size_t ebase =
+        static_cast<std::size_t>(e) * (2 * static_cast<std::size_t>(inter_dim));
     const std::size_t row_g = k_split ? (ebase + col) : (ebase + 2 * static_cast<std::size_t>(col));
     const std::size_t row_u =
-        k_split ? (ebase + inter + col) : (ebase + 2 * static_cast<std::size_t>(col) + 1);
-    const uint16_t* x_row = x + static_cast<std::size_t>(tok) * hidden;
-    const int n_chunks = hidden >> 5;
+        k_split ? (ebase + inter_dim + col) : (ebase + 2 * static_cast<std::size_t>(col) + 1);
+    const uint16_t* x_row = x + static_cast<std::size_t>(tok) * hidden_dim;
+    const int n_chunks = hidden_dim >> 5;
 
     float acc_g = 0.0f;
     float acc_u = 0.0f;
@@ -666,15 +671,15 @@ moe_up_runtime_kernel(const uint16_t* __restrict__ x, const int32_t* __restrict_
         uint32_t xv[16];
         uint32_t wv[16];
         load_x_chunk<true>(x_row + chunk * 32, xv);
-        decode_row_chunk32<k_fmt>(w + row_g * rb, ws, wfactor, e, row_g, hidden, chunk, wv);
+        decode_row_chunk32<k_fmt>(w + row_g * rb, ws, wfactor, e, row_g, hidden_dim, chunk, wv);
         acc_g += dot_bf16x2_16(wv, xv);
-        decode_row_chunk32<k_fmt>(w + row_u * rb, ws, wfactor, e, row_u, hidden, chunk, wv);
+        decode_row_chunk32<k_fmt>(w + row_u * rb, ws, wfactor, e, row_u, hidden_dim, chunk, wv);
         acc_u += dot_bf16x2_16(wv, xv);
     }
     const float gate = warp_reduce_sum(acc_g);
     const float up = warp_reduce_sum(acc_u);
     if (lane == 0) {
-        out[static_cast<std::size_t>(slot) * inter + col] =
+        out[static_cast<std::size_t>(slot) * inter_dim + col] =
             f32_to_bf16_bits(swiglu_act<k_softcap>(gate, up));
     }
     pdl_trigger();
@@ -688,6 +693,16 @@ void up_runtime(const uint16_t* x_bf16, int m, const int32_t* idx, const Expert&
     const bool split = expert.gate_up == GateUpLayout::split;
     const dim3 grid(static_cast<unsigned>(math::ceil_div(shape.inter, 8)),
                     static_cast<unsigned>(m * shape.top_k));
+    // Qwen 3.8 uses top-k 10, outside the existing compile-time top-k 8 kernels.
+    // Keep its dimensions constant while retaining the general routing and row layout.
+    if (shape.matches(2560, 640, 512, 10) && fmt == ExpertFormat::q2_0 && split &&
+        !shape.softcap_act) {
+        CUDA_CHECK(pdl_launch(
+            moe_up_runtime_kernel<ExpertFormat::q2_0, true, false, 2560, 640, 10>, grid,
+            dim3(256), 0, stream, policy.pdl, x_bf16, idx, w, expert.w13_scale,
+            expert.w13_factor, shape.hidden, shape.inter, shape.top_k, out_bf16));
+        return;
+    }
     dispatch_expert_format(fmt, [&](auto fmt_tag) {
         dispatch_bool(split, [&](auto split_c) {
             dispatch_bool(shape.softcap_act, [&](auto soft_c) {
