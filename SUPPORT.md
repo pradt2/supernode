@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Evidence baseline:** `1ba36b8`
+**Updated:** 2026-12-20 · **Evidence baseline:** `833e2da`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Source presence or compilation alone does not pass this gate.
 
@@ -10,7 +10,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 |---|---|---|---|
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; three exact-setting runs averaged 460.7 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.8% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
-| Inkling 2 Mini | Seppia-derived backend in `src/models/inkling2`; mainline Unsloth GGUF tensor map added | Q4_K_XL loads, but Supernode fails the quality gate. Its 74-token Hamlet prompt matches llama.cpp tokenization. Fastest screened candidate: NInfer-all at 187.3 weighted decode tok/s with DSpark; it used rk4v4 KV while other candidates used FP16/Q8 | Not passed |
+| Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL perplexity matches NInfer; automatic no-draft Hamlet quality passes at 188.0 wall tok/s. Explicit DSpark passes quality at 151.5 tok/s with low acceptance | Pending matched cache comparison with NInfer at 185.4 wall tok/s using rk4v4 |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
 
 ## Quant inventory
@@ -19,7 +19,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 |---|---|---|---|---|
 | Qwen4 | Pending | Pending | Pending | Unsloth UD-Q2_K_XL and UD-Q4_K_XL GGUF |
 | Muse Glimmer 1.5 | Pending | Pending | Pending | INT4 Q4_K GGUF and DFlash2 drafter |
-| Inkling 2 Mini | Pending | Pending | Pending | UD-Q4_K_XL GGUF and DFlash2 mix |
+| Inkling 2 Mini | Pending | Pending | Pending | UD-Q4_K_XL GGUF; Unsloth Q8_0 DSpark GGUF |
 | Qwen 3.8 Flash Next | Pending | Pending | IQ3_S identified | ISTA-DAS GSQ-RCO IQ3_S, two shards |
 
 ## Framework candidates
@@ -30,7 +30,7 @@ At most five candidates are tracked per model. The lab already has some older re
 |---|---|---|---|
 | Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Seppia v0.6.3 rerun: 469.0 tok/s; Supernode Q4_K_XL three-run mean: 460.7 tok/s on matching 80-prompt short+code suite | Seppia remains the current Q4_K_XL reference |
 | Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo, stock, Meta, and Supernode measured; Supernode remains slower | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
-| Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp mainline and Unsloth build, [NInfer-all](https://github.com/iamwavecut/ninfer-all) | Strata 0.1.83: 114.8 weighted decode tok/s; llama.cpp `7b923e60a`: 103.2 without drafting, 116.7 with DSpark; RustingStrata 1.8.6: 108.1 plain, 109.2 with n-gram draft; Unsloth b12588: 30.7; NInfer-all `06df21e774fd`: 187.3 with DSpark7. All produced structurally valid answers | NInfer-all is the fastest screened run; its rk4v4 KV setting differs from the FP16/Q8 settings above |
+| Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp mainline and Unsloth build, [NInfer-all](https://github.com/iamwavecut/ninfer-all) | Strata 0.1.83: 114.8 weighted decode tok/s; llama.cpp `7b923e60a`: 103.2 without drafting, 116.7 with DSpark; RustingStrata 1.8.6: 108.1 plain, 109.2 with n-gram draft; Unsloth b12588: 30.7; NInfer-all `06df21e774fd`: 185.4 wall tok/s with DSpark7 | NInfer-all is the fastest external reference. Supernode auto no-draft k8v4 reached 188.0 wall tok/s; cache formats differ |
 | Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Historical lab files for Seppia, Strata, Adamant; controlled rerun pending | Strata is the first candidate to reproduce |
 
 ## Muse Glimmer comparison
@@ -65,13 +65,11 @@ Supernode was 1.8% below the direct Seppia rerun. Detailed metrics are in [`benc
 | RustingStrata | 1.8.6 | RTX 4090, context 262144, FP16 KV, no drafter, T=0.6, top-p 0.95, seed 42 | 108.4 | 108.7 | 107.8 | Coherent; exact requested paragraph and sentence counts |
 | RustingStrata | 1.8.6 | Same settings, n-gram draft max 16 | 126.6 | 113.9 | 105.7 | Coherent; exact requested paragraph and sentence counts |
 | Unsloth llama.cpp | `b12588-mix-c0c3de8` | RTX 4090, context 262144, Q8 KV, CPU/GPU auto fit | 30.8 | 30.6 | 30.7 | Coherent; exact requested paragraph and sentence counts; old GGUF layout |
-| NInfer-all | `06df21e774fd` | Mainline UD-Q4_K_XL target converted to `.ninfer`, rk4v4 KV, DSpark7, context 262144 | 167.9 | 198.8 | 186.9 | Coherent; exact requested paragraph and sentence counts |
-| Supernode | `89d0462` | Same model/workload; context 262144, FP8 KV, no drafter | 184–191 wall tok/s |  |  | Invalid: all turns hit token limits with empty answer text |
-| Supernode | `1ba36b8` | Same workload, context 262144, FP8 KV, no drafter; final logit softcap 30 | 186.2 wall | 187.3 wall | 183.6 wall | Invalid: all turns hit token limits in reasoning and fail requested structure |
+| NInfer-all | `06df21e774fd` | Mainline UD-Q4_K_XL target converted to `.ninfer`, rk4v4 KV, DSpark7, context 262144 | 167.9 decode | 198.8 decode | 186.9 decode | Coherent; exact requested paragraph and sentence counts |
+| Supernode, automatic | `833e2da` | Same target; context 262144, k8v4 KV; automatic profile resolves to no drafter | 180.2 wall | 189.5 wall | 188.8 wall | All three exact paragraph/sentence checks pass |
+| Supernode, DSpark | `9e32087` | Same target and k8v4 KV; DSpark7 using the Unsloth Q8_0 GGUF | 150.6 wall | 155.1 wall | 150.4 wall | All three checks pass; 0.11–0.14 accepted tokens/round |
 
-Strata's weighted rate was 114.8 decode tok/s (113.3 wall tok/s). Llama.cpp's DSpark run was 116.7 decode tok/s (113.0 wall tok/s); its no-draft run was 103.2 decode tok/s. RustingStrata plain and n-gram rates were 108.1 and 109.2 decode tok/s. The Unsloth build produced valid text but averaged 30.7 decode tok/s with automatic CPU/GPU fit. NInfer-all averaged 187.3 decode tok/s with DSpark7 and rk4v4 KV; that cache format differs from the FP16/Q8 candidate settings, so this is the current lead, not a fully matched cache comparison. Supernode's apparent rates are excluded because it did not produce usable text. Its rendered prompt is 74 tokens and matches llama.cpp token-for-token, including Inkling's thinking-channel prefill; tokenizer or prompt formatting is therefore not the cause of the current failure for this prompt. Results: [Strata](benchmark/results/inkling2-q4kxl-strata-4090-hamlet-20261220.json), [llama.cpp with DSpark](benchmark/results/inkling2-q4kxl-llama-mainline-dspark-4090-hamlet-20261220.json), [llama.cpp plain decode](benchmark/results/inkling2-q4kxl-llama-mainline-4090-hamlet-20261220.json), [RustingStrata plain](benchmark/results/inkling2-q4kxl-rustingstrata-4090-hamlet-20261220.json), [RustingStrata n-gram](benchmark/results/inkling2-q4kxl-rustingstrata-ngram-4090-hamlet-20261220.json), [Unsloth build](benchmark/results/inkling2-q4kxl-unsloth-b12588-4090-hamlet-20261220.json), [NInfer-all](benchmark/results/inkling2-q4kxl-ninfer-all-4090-hamlet-20261220.json), [prior invalid Supernode run](benchmark/results/inkling2-q4kxl-supernode-fp8-nodraft-invalid-20261220.json), and [softcap Supernode run](benchmark/results/inkling2-q4kxl-supernode-softcap-4090-hamlet-20261220.json).
-
-For diagnosis, NInfer-all scored the same 2723-token corpus at perplexity 2.810 (mean NLL 1.033), while Supernode at `dc14aec` scored 304.493 (mean NLL 5.719). Both tokenize the corpus to the same FNV-1a token-ID digest `19094e4e612a12b1`. Multiplying direct GGUF expert multipliers by 64 worsened PPL to 2,191,804, so that normalization was reverted. Supernode now applies Inkling's cap-30 final logit softcap with BF16 rounding, matching NInfer's output rule, but PPL increased to 509.799 and generation remained invalid. This confirms that the cap is not the main correctness fix. Compare [NInfer PPL](benchmark/results/inkling2-q4kxl-ninfer-ppl-20261220.json), [uncapped-factor Supernode PPL](benchmark/results/inkling2-q4kxl-supernode-direct-factor-ppl-20261220.json), and [softcap Supernode PPL](benchmark/results/inkling2-q4kxl-supernode-softcap-ppl-20261220.json).
+Supernode's fixed-corpus PPL is 2.8124 (mean NLL 1.0341) against NInfer's 2.8105 (1.0334); both use the same 2,723 target tokens and token-ID digest `19094e4e612a12b1`. This closes the target quality mismatch. The DSpark port loads and produces valid text, but its low acceptance makes decode slower than plain Supernode. Switching from k8v4 to FP8 KV did not help (152.7 wall tok/s). Automatic Inkling startup now leaves the drafter off, which retains the measured plain decode speed. NInfer's cache is rk4v4; Supernode's runs used k8v4 or FP8. Results: [NInfer Hamlet](benchmark/results/inkling2-q4kxl-ninfer-all-4090-hamlet-20261220.json), [Supernode automatic](benchmark/results/inkling2-q4kxl-supernode-833e2da-auto-k8v4-4090-hamlet-20261220.json), [Supernode DSpark k8v4](benchmark/results/inkling2-q4kxl-supernode-9e32087-dspark-k8v4-4090-hamlet-20261220.json), [Supernode DSpark FP8](benchmark/results/inkling2-q4kxl-supernode-9e32087-dspark-fp8-4090-hamlet-20261220.json), and [Supernode PPL](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json).
 
 ## Build and test evidence
 
@@ -87,17 +85,18 @@ For diagnosis, NInfer-all scored the same 2723-token corpus at perplexity 2.810 
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
 | Supernode Qwen4 UD-Q4_K_XL benchmark | Loaded and measured; below reference | Three runs at 460.7 tok/s mean vs 469.0 tok/s for same-day Seppia v0.6.3; exact settings recorded above |
 | Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
-| Inkling final-logit softcap | Compiled and measured; correctness still failing | Revision `1ba36b8`, cap 30 with BF16 rounding applied after prefill/decode heads; same-corpus PPL 509.799 vs 304.493 without the cap and 2.810 in NInfer |
-| Supernode Inkling Hamlet generation | Failed quality gate | Three turns yielded empty parsed answer text and reached token limits; raw apparent speed excluded |
+| Inkling target PPL | Passed | 2.8124 vs NInfer 2.8105 on the same 2,723 tokens; [result](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json) |
+| Supernode Inkling Hamlet generation | Passed quality; speed gate pending | Auto no-draft: 188.0 wall tok/s; explicit DSpark7: 151.5 wall tok/s and low acceptance |
 | Strata Inkling Q4_K_XL rerun | Measured | RTX 4090, FP16 KV + DFlash2, coherent answers, 114.8 weighted decode tok/s |
 | RustingStrata Inkling Q4_K_XL | Measured | RTX 4090, 108.1 tok/s plain and 109.2 with n-gram draft; both structurally valid |
 | Unsloth llama.cpp Inkling Q4_K_XL | Measured | Old-layout target and Q8 KV; structurally valid at 30.7 tok/s with automatic CPU/GPU fit |
 | Mainline llama.cpp Inkling candidate | Measured | CUDA `sm89`, exact Q4_K_XL; 103.2 decode tok/s plain and 116.7 with DSpark DFlash2; prose quality and requested structure passed |
+| Inkling DSpark acceptance/performance | Pending | Trace proposal logits and recurrent state against NInfer; current draft path regresses throughput |
 | Model quality and compatibility checks | Pending | Required per model/quant |
 | Supernode comparison against fastest candidate | Pending | Required per model/quant |
 
 ## Next gates
 
-1. Use teacher-forced layer or activation comparisons to isolate Inkling's large NLL gap; the final logit cap is implemented but does not restore quality.
+1. Match the Inkling DSpark acceptance rate and speed, then compare with NInfer using matched cache settings.
 2. Close the Qwen4 Q4_K_XL gap and reproduce the fastest Qwen 3.8 Flash Next and Muse Glimmer candidates with recorded revisions/settings.
 3. Inventory Q2–Q6 files per source and model, then run load, quality, and comparative checks before marking compatibility.

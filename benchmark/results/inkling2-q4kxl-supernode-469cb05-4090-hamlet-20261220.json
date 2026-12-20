@@ -1,0 +1,119 @@
+{
+  "label": "supernode-inkling-469cb05",
+  "base_url": "http://127.0.0.1:8194",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false,
+    "kv_dtype": "fp8",
+    "drafter": "none"
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who learns that the world’s appearances can conceal a rotting truth. His hesitation is not mere weakness, but a tormented attempt to weigh revenge against conscience, love, and the possibility that everything may be illusion. In his soliloquies he turns inward, asking whether life is a burden or a gift, whether death is an end or a doorway, and whether an action performed too late can still be meaningful. Yet the play’s force comes from the pressure of that question: grief, duty, and doubt collide until the hero’s inward maze becomes a mirror for all who must choose in uncertainty.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 440,
+        "total_tokens": 514,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 292
+        }
+      },
+      "timings": {},
+      "wall_seconds": 2.460110600979533,
+      "wall_tokens_per_second": 178.85374739851406
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s tragedy begins when the certainty of the old world collapses into doubt. He sees the court as a place where loyalty is worn like costume and grief is disguised as decorum. His mourning is not simple sorrow, but a search for the meaning of a death that seems both personal and political. In that search, the prince becomes less a figure of heroic action than a witness to the cost of knowing too much.\n\nThe play keeps returning to the problem of action, especially when Hamlet cannot move from thought to deed. His delay is often read as indecision, but it is also a form of moral suspicion toward revenge. He asks whether killing Claudius would cleanse the world or only repeat the corruption it contains. That hesitation gives the tragedy its uneasy tension between reason and desire, duty and fear.\n\nLove complicates Hamlet’s grief because his affection for Ophelia is entangled with betrayal, desire, and public shame. Her suffering shows that private emotion can be crushed by a court that treats feeling as a threat. At the same time, Hamlet’s language of death and decay suggests that the human world is already unsound before any revenge is taken. By the end, the tragedy is not only about one prince’s choices but about the ruin of a whole order that cannot survive its own lies.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 245,
+        "completion_tokens": 848,
+        "total_tokens": 1093,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 545
+        }
+      },
+      "timings": {},
+      "wall_seconds": 4.4321629669866525,
+      "wall_tokens_per_second": 191.32870481442154
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a figure of suspended judgment, standing between grief and action. He does not merely mourn his father, but questions the meaning of all inherited order. His mind moves from private sorrow to public suspicion, as if the court itself were a riddle. That inward movement gives his tragedy its moral weight.\n\nThe ghost gives him a task, but it also gives him a test. The command to avenge the father forces Hamlet to confront the limits of certainty. He must decide whether the dead can speak clearly, whether the living can be trusted, and whether revenge can be clean. The ghost becomes less a simple summons than a pressure on his conscience.\n\nClaudius appears as a ruler who has mistaken appearance for power. His court is polished, but the polish hides guilt, fear, and a need to be seen as innocent. Hamlet’s suspicion grows because every ceremony seems to rehearse a lie. The tragedy is therefore political as much as personal.\n\nHamlet’s language is rich with decay, rot, and corruption, as though the world itself were already ill. He speaks of the theater of life, where roles are worn and then discarded. That language turns private despair into a wider vision of human weakness. The effect is both comic and frightening, because it makes ordinary speech feel untrustworthy.\n\nHis delay is often misread as weakness, but it also reveals a refusal to act without judgment. He wants certainty before he commits violence, yet certainty is precisely what the world withholds. That conflict makes his indecision tragic rather than merely comic. He is caught between the need to act and the fear that action may be corrupted.\n\nThe play repeatedly asks whether thought can save or betray the self. Hamlet’s reflections are not escape from the world, but a way of testing it. He uses language to probe motives, to expose hypocrisy, and to protect himself from being swallowed by grief. Thought becomes both weapon and burden.\n\nOphelia’s suffering shows how private emotion can be crushed by public pressure. She is caught between love, duty, and the rumors that surround her. Her madness turns the court’s silence into a spectacle of ruin. Hamlet’s feelings toward her are entangled with shame, desire, and the fear of being used.\n\nGertrude’s position is more complicated than simple guilt. She is both a mother and a queen, caught in a marriage that changes the family’s moral center. Her speech can sound gentle while carrying a deeper uncertainty about loyalty. The tragedy depends on the difficulty of separating love from error.\n\nPolonius represents a world where reputation is treated as more important than truth. His advice is practical, but it often misses the emotional wound at the center of the play. He sees Hamlet as a problem to be managed rather than a person to be understood. That misunderstanding deepens the distance between the court and the prince.\n\nThe theater motif makes the play a meditation on performance and reality. Characters speak in roles, and Hamlet’s own grief becomes a kind of mask. The question is whether any action can be genuine once it has been staged by fear, desire, or revenge. The play suggests that performance is not always a lie, but it can become one when it replaces feeling.\n\nDeath is the play’s deepest subject, and it appears as both release and threat. Hamlet contemplates dying, but he also resists the idea that death can settle the questions that remain. The body’s decay mirrors the court’s moral decay, while the mind’s struggle shows that death cannot erase meaning. The final reckoning is therefore about what survives when life, love, and loyalty are all tested.\n\nBy the end, Hamlet’s tragedy becomes a study of choices made under uncertainty. He is not simply a hero who fails, but a thinker who is consumed by the burden of judgment. The play leaves the viewer with a hard lesson: grief, revenge, love, and duty can all become entangled. That entanglement is what gives Hamlet his lasting power.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 571,
+        "completion_tokens": 3467,
+        "total_tokens": 4038,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2563
+        }
+      },
+      "timings": {},
+      "wall_seconds": 18.365124573989306,
+      "wall_tokens_per_second": 188.78173061294362
+    }
+  ],
+  "provenance": {
+    "framework": "Supernode",
+    "revision": "469cb05",
+    "target_model": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "device": "RTX 4090",
+    "workload": "benchmark/inkling_hamlet.py; three turns in one conversation; temperature 0.6; top_p 0.95; seed 42",
+    "weighted_wall_tokens_per_second": 188.26167181889528,
+    "all_quality_checks_passed": true
+  }
+}

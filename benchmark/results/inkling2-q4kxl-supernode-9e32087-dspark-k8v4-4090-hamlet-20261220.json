@@ -1,0 +1,120 @@
+{
+  "label": "supernode-9e32087-dspark-q8",
+  "base_url": "http://127.0.0.1:8194",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who inherits not only a throne but also a wound: his father’s death, his mother’s quick remarriage, and the suspicion that truth is less a thing possessed than a thing endangered. His delay is often mistaken for weakness, yet it becomes a moral pause in which grief, doubt, and duty collide. Through soliloquies and disguised questions, he tests the world for signs of conscience, asking whether action is nobler than thought or whether thought is the last refuge of a heart afraid to move. In the end, Hamlet becomes both mirror and ordeal, a figure who cannot settle into either action or inaction, and whose tragedy reveals how deeply a single mind can suffer when meaning is denied.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 526,
+        "total_tokens": 600,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 357
+        }
+      },
+      "timings": {},
+      "wall_seconds": 3.493266904959455,
+      "wall_tokens_per_second": 150.57538238868267
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet moves through Denmark as a mind at war with itself. He sees the court dressed in ceremony, but he hears beneath the ceremony a silence that feels like complicity. His grief is not simple mourning; it is a searching of memory, a refusal to accept that love can be replaced so easily. In that refusal, he becomes a figure who questions whether the self can survive the loss of certainty.\n\nThe Ghost gives him a command, but the command arrives wrapped in doubt and terror. To obey it means to risk everything, while to refuse it means to let injustice stand. Hamlet’s hesitation is therefore not mere cowardice but a collision between conscience and fear. He must decide whether duty can be performed without becoming the very thing he hates.\n\nBy the end, Hamlet’s intelligence has not saved him from the world’s cruelty. The duel, the deaths, and the revelations turn private doubt into public ruin. Yet his final words preserve a question that outlives the tragedy: what remains when honor, love, and truth are all compromised? He leaves behind not a tidy answer but a warning that a mind can be both the instrument of truth and the instrument of its destruction.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 266,
+        "completion_tokens": 829,
+        "total_tokens": 1095,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 561
+        }
+      },
+      "timings": {},
+      "wall_seconds": 5.344206483045127,
+      "wall_tokens_per_second": 155.12125188838812
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is often read as a tragic hero because his mind cannot settle into a single course. He inherits a throne, a grief, and a command that feels both urgent and impossible. His intelligence makes him see the court’s masks, but it also isolates him from the people around him. In that isolation, his suffering becomes a measure of how much a life can be shaped by doubt.\n\nThe Ghost gives him a mission, but the mission is charged with fear. It asks him to avenge his father, yet it also forces him to confront the violence hidden in the world. Hamlet cannot simply act, because action would risk becoming a repetition of the crime he hates. His hesitation is therefore a moral struggle, not a simple flaw.\n\nHamlet’s relationship with his mother is one of the play’s most painful tensions. She has mourned and remarried, and he reads that change as a betrayal of love. Yet his anger is complicated by love, because he cannot deny how much she once meant to him. The result is a grief that is both personal and political, entangled with the fate of the kingdom.\n\nHamlet’s soliloquies reveal a consciousness that questions life, death, and the meaning of action. He asks whether existence is worth enduring when truth is uncertain and grief is unbearable. These moments are not only private confession but also a public challenge to the world’s values. They show that thought can be both a refuge and a burden.\n\nPolonius represents the world of appearances, where truth is hidden behind speech and status. His advice is often practical, but it is also clumsy and self-serving. Hamlet’s suspicion of him reflects a deeper distrust of the court’s performance of order. In this contrast, the play shows how language can protect power while concealing corruption.\n\nOphelia is caught between love, duty, and the pressure of a court that controls women’s speech. Hamlet’s treatment of her changes from tenderness to cruelty, and that shift reveals the instability of his own feelings. Her madness becomes a sign of how the play’s pressures can break a person’s mind. She is both a victim of the court and a witness to the cost of its demands.\n\nRosencrantz and Guildenstern enter as friends, but they also serve as instruments of surveillance. Their loyalty is real enough, yet it is mixed with obedience to the court’s interests. Hamlet tests them, and their responses show how easily friendship can become political. Their fate suggests that even intimacy can be absorbed by the machinery of power.\n\nThe play’s language moves between wit, irony, and despair, making it difficult to settle into a single tone. Hamlet’s jokes can be sharp, but they often conceal a deeper wound. His irony lets him survive situations where direct speech would be too dangerous. The result is a style that is both playful and devastating.\n\nHamlet’s delay is one of the play’s most debated features. Some readers see it as weakness, but it can also be read as a form of moral caution. He must decide whether to act before he is sure of what he is doing. That uncertainty gives his tragedy its force, because hesitation becomes a test of conscience.\n\nThe play’s violence is never clean or simple. Death enters as both a threat and a release, and Hamlet is caught between the desire to survive and the need to act. The duel becomes a stage where private questions become public catastrophe. In that moment, the personal and the political collapse into one another.\n\nHamlet’s final moments show that intelligence does not guarantee survival. He is surrounded by consequences that his mind cannot fully control. Yet his last words preserve a sense of meaning, even as the world around him fails. The play ends with a sense of loss, but also with a question that remains alive.\n\nHamlet remains a figure of enduring significance because he embodies the conflict between thought and action. He asks what it means to live when truth is uncertain and power is corrupt. His tragedy is not only personal but also philosophical, showing how a mind can be shaped by doubt. In that sense, Hamlet is a warning that the cost of seeing clearly can be the loss of peace.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 557,
+        "completion_tokens": 2264,
+        "total_tokens": 2821,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1343
+        }
+      },
+      "timings": {},
+      "wall_seconds": 15.055420399003197,
+      "wall_tokens_per_second": 150.3777337330213
+    }
+  ],
+  "provenance": {
+    "framework": "Supernode",
+    "revision": "9e32087",
+    "target_model": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "device": "RTX 4090",
+    "context": 262144,
+    "kv_cache": "k8v4",
+    "sampling": "temperature 0.6, top_p 0.95, seed 42",
+    "weighted_wall_tokens_per_second": 151.46763017746727,
+    "all_quality_checks_passed": true,
+    "command_drafter": "dspark, 7 draft tokens"
+  }
+}

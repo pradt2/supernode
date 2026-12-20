@@ -1,0 +1,120 @@
+{
+  "label": "supernode-9e32087-dspark-fp8",
+  "base_url": "http://127.0.0.1:8194",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince whose mind moves faster than his courage, turning grief into a labyrinth of thought. He watches Denmark rot with a king’s deceit, a mother’s compromise, and a court that trades honor for appetite. His famous hesitation is not mere weakness but a fevered search for certainty in a world where appearances betray every intention. In the end, his choice is between vengeance and conscience, and Shakespeare lets the tragedy turn on the price of seeing too clearly.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 368,
+        "total_tokens": 442,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 253
+        }
+      },
+      "timings": {},
+      "wall_seconds": 2.4639597599743865,
+      "wall_tokens_per_second": 149.35308846270502
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is often read as a victim of grief, but the play is sharper than that comforting verdict. His wound is not only the loss of his father but the collapse of every certainty that once organized a life. He hears the ghost as an instruction, yet he keeps translating that command into doubt, delay, and self-questioning. In that translation, Shakespeare turns a personal tragedy into a study of how a mind survives when truth arrives as an accusation.\n\nThe court around him is a mirror of moral disorder, where devotion is performed and suspicion is mistaken for loyalty. Claudius rules by appetite, Gertrude by desire and fear, and the courtiers by a flattery that protects them from seeing what they do. Hamlet’s wit cuts through that performance, but his humor also isolates him, because laughter cannot repair the breach between speech and action. Even his madness is legible as a form of perception, a way of forcing truth to enter a world that refuses to hear it.\n\nHis relationship with Ophelia gives the tragedy its most painful human pressure, since love becomes entangled with betrayal, grief, and spectacle. He cannot simply declare his sorrow, because every declaration risks exposing him to the court’s judgment and to his own fear of being misunderstood. By the end, the duel turns private doubt into public consequence, as revenge, honor, and error converge in a single fatal exchange. Hamlet’s final significance lies in that collision: he shows that the cost of understanding can be higher than the cost of ignorance.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 212,
+        "completion_tokens": 919,
+        "total_tokens": 1131,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 567
+        }
+      },
+      "timings": {},
+      "wall_seconds": 5.959171119029634,
+      "wall_tokens_per_second": 154.21607831755736
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince burdened by grief, duty, and doubt. His father’s death opens a wound that will not close with mourning. The ghost gives him a command, but the command arrives as an accusation. He must decide whether to act, wait, or remain trapped inside his own mind.\n\nHis delay is often misread as weakness, yet it is also a form of perception. He weighs truth against madness, vengeance against conscience, and honor against fear. Every hesitation asks whether the ghost can be trusted or whether the mind has invented an enemy. That question turns a family tragedy into a crisis of knowledge.\n\nDenmark appears orderly from the outside, yet it is hollow at the center. Claudius rules by appetite, Gertrude by desire and fear, and the courtiers by flattery. Their performances conceal the rot beneath their ceremonies. Hamlet’s suspicion becomes a way of seeing what the court cannot admit.\n\nThe ghost is the play’s most charged image, a voice from the past that refuses to remain silent. It speaks with authority, but that authority is unstable and morally dangerous. Hamlet hears not only a command but also a warning about the dangers of obedience. The ghost forces him to confront the difference between revelation and instruction.\n\nHamlet’s wit is sharp, but it can also wound the people closest to him. His irony exposes false pride, false loyalty, and false love. At the same time, that irony keeps him from saying plainly what he feels. The result is a language that reveals truth while making intimacy difficult.\n\nOphelia is caught between love, loyalty, and the pressures of court life. Hamlet’s words and silences become part of the collapse around her. Her suffering shows how private grief is absorbed into public power. The tragedy is not only Hamlet’s but also the price paid by those around him.\n\nPolonius represents a world of ceremony, surveillance, and false certainty. His advice sounds practical, yet it often masks fear and self-protection. He sees Hamlet as a problem to be managed rather than a mind to be understood. That misreading helps drive the tragedy toward its fatal climax.\n\nLaertes enters as a figure of rage, honor, and revenge. His anger is more direct than Hamlet’s hesitation, but it is no less tragic. He mistakes action for truth and grief for purpose. His confrontation with Hamlet shows how revenge can become a machine of destruction.\n\nThe play’s language is layered with metaphor, theater, and self-questioning. Hamlet performs in many ways, disguising his state while revealing it. His soliloquies turn inward, exposing the gap between thought and action. The language itself becomes a battlefield where feeling is tested.\n\nHamlet’s relationship with death is central to the tragedy. He confronts mortality not as a distant fact but as an intimate threat. His thoughts about dying are both philosophical and personal. Death gives his hesitation a weight that ordinary doubt cannot carry.\n\nThe duel is the point where private doubt becomes public consequence. Revenge, honor, and error converge in a single fatal exchange. Each character’s desire for recognition or justice is finally tested by death. The outcome shows that the play’s questions cannot be answered cleanly.\n\nHamlet remains a figure of enduring significance because he embodies the cost of seeing too clearly. His tragedy asks what a person owes to truth when truth endangers others. He is neither a simple hero nor a simple failure, but a complex moral problem. That complexity keeps his story alive as a mirror for every age.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 587,
+        "completion_tokens": 2064,
+        "total_tokens": 2651,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1261
+        }
+      },
+      "timings": {},
+      "wall_seconds": 13.528943002980668,
+      "wall_tokens_per_second": 152.56180764049813
+    }
+  ],
+  "provenance": {
+    "framework": "Supernode",
+    "revision": "9e32087",
+    "target_model": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "device": "RTX 4090",
+    "context": 262144,
+    "kv_cache": "fp8",
+    "sampling": "temperature 0.6, top_p 0.95, seed 42",
+    "weighted_wall_tokens_per_second": 152.6507253034553,
+    "all_quality_checks_passed": true,
+    "command_drafter": "dspark, 7 draft tokens"
+  }
+}

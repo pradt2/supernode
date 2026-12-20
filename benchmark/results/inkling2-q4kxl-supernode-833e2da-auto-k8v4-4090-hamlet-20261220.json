@@ -1,0 +1,120 @@
+{
+  "label": "supernode-833e2da-auto",
+  "base_url": "http://127.0.0.1:8194",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who watches a court rot beneath a polished surface, and his grief makes the ordinary world feel both familiar and false. His delay is not mere weakness but a form of thought, as if every revenge must first be weighed against conscience, theater, and the possibility of being wrong. When he speaks of the world as an unweeded garden, he turns personal loss into a wider meditation on decay, illusion, and the human need to make meaning from ruin. Yet the play keeps refusing a simple verdict, leaving Hamlet neither hero nor fool but a mind torn between action and judgment.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 74,
+        "completion_tokens": 471,
+        "total_tokens": 545,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 334
+        }
+      },
+      "timings": {},
+      "wall_seconds": 2.6140531150158495,
+      "wall_tokens_per_second": 180.1799654698846
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s delay is often misread as hesitation, but it is better understood as a tormented attempt to distinguish righteous revenge from mere appetite. He stands before a skull, a ghost, and a mirror of his own uncertainty, and each object forces him to ask what kind of justice can survive within a corrupt court. His soliloquies turn private grief into public philosophy, showing that the Dane’s mourning is not only for a father but for the order that death has exposed as hollow. In that sense, his indecision is a moral discipline, though one that repeatedly threatens to become paralysis.\n\nThe play’s theater is not decoration but a test of truth, for Hamlet stages events, listens to performance, and suspects that every face may be a mask. The players, the ghost, and the courtiers all blur the boundary between reality and illusion, making action seem as fragile as speech. When Hamlet asks whether the world is a stage, he is not merely describing the spectacle of life but questioning whether identity can be fixed outside performance. His suspicion of appearance becomes a crisis of selfhood, because to act is also to become something other than the private mind that feels the need to act.\n\nDeath gives the play its final pressure, turning political betrayal into a question of meaning and mortality. Hamlet’s enemies may believe they have gained power, yet the wreckage of the court reveals that ambition and love can both be consumed by the same hunger. His final words and the deaths around him suggest that no single revenge can restore innocence, only make the cost of corruption visible. The play therefore leaves Hamlet as a figure who cannot escape the world he tries to judge, nor the uncertainty that makes judgment necessary.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 234,
+        "completion_tokens": 1095,
+        "total_tokens": 1329,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 706
+        }
+      },
+      "timings": {},
+      "wall_seconds": 5.777607307012659,
+      "wall_tokens_per_second": 189.5248226148785
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who receives grief as a command and must translate it into action. His melancholy is not simple sadness but a searching mind that refuses to settle. He sees the court as a theater where loyalty and appetite wear the same mask. In that pressure he becomes both observer and actor, unable to remain outside the world.\n\nThe ghost gives him a task that is urgent and unsettling. It speaks of a wrong done in darkness, which makes revenge seem both sacred and suspect. Hamlet must decide whether to obey the voice or test it against reason. That choice turns private grief into a public crisis of faith and justice.\n\nHis famous delay has often been treated as weakness, but it is also a form of suspicion. He wants to know whether the world is staged, whether appearances deceive, and whether his own judgment can be trusted. The play makes him hesitate because action carries risk and meaning at once. His hesitation is therefore not a pause from thought but a way of thought under pressure.\n\nThe players and the theater become a mirror for Hamlet’s fear of being false. He watches performance and asks whether the audience can tell the difference between feeling and acting. The scene of the murder shows that theater can expose truth without fully controlling it. Hamlet’s response reveals his belief that life is both script and improvisation.\n\nGertrude is both mother and symbol, a figure of love and corruption. Her marriage to Claudius is a political act and a private betrayal. Hamlet’s anger toward her is entangled with grief, desire, and moral disgust. He cannot separate her from the world that has made her both vulnerable and complicit.\n\nClaudius is a king who rules through appearance, ceremony, and control. His guilt is hidden beneath public order, which makes his power both convincing and fragile. Hamlet’s suspicion of him is not only political but psychological, because Claudius also represents the temptation to live safely. The conflict between them is a struggle over truth, power, and the cost of staying in power.\n\nOphelia becomes a figure of innocence caught in a web of obedience, desire, and fear. Her madness turns private distress into a language that is both poetic and broken. Hamlet’s treatment of her shows how love can become entangled with judgment and grief. Her decline makes visible how quickly personal feeling can be crushed by public forces.\n\nLaertes represents the force of revenge and the need to restore honor. His anger is more direct than Hamlet’s, yet it is also more destructive. Hamlet’s delay and Laertes’ speed show two different responses to the same wound. Both are shaped by loss, but they lead toward different kinds of resolution.\n\nThe skull scene gives Hamlet a confrontation with mortality that cannot be postponed. It forces him to ask whether life is worth the pain of enduring it. The image of decay turns personal loss into a universal question about time and death. Hamlet’s reaction shows that thought can become a way of surviving what cannot be escaped.\n\nThe play’s language moves between poetry and violence, between beauty and ruin. Hamlet’s speeches often sound like philosophy, but they are also acts of resistance. He uses words to test the world and to make his own uncertainty visible. That mixture of language and action gives the tragedy its tension and its force.\n\nThe political world of Denmark is unstable because loyalty is always mixed with self-interest. Hamlet sees that public order can hide private corruption and that private grief can become political. His position as a prince makes him both part of the system and its critic. He cannot escape the court, yet he is forced to judge it from within.\n\nIn the end, Hamlet’s revenge does not restore innocence or certainty. The deaths around him show that the court cannot be cleansed by a single act. His final position is not that of a victorious hero but of a mind that has seen too much. The play leaves him as a figure who must live with uncertainty, even after action.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 646,
+        "completion_tokens": 2974,
+        "total_tokens": 3620,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2079
+        }
+      },
+      "timings": {},
+      "wall_seconds": 15.751512771006674,
+      "wall_tokens_per_second": 188.8072620855916
+    }
+  ],
+  "provenance": {
+    "framework": "Supernode",
+    "revision": "833e2da",
+    "target_model": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "device": "RTX 4090",
+    "context": 262144,
+    "kv_cache": "k8v4",
+    "sampling": "temperature 0.6, top_p 0.95, seed 42",
+    "weighted_wall_tokens_per_second": 188.04487561352119,
+    "all_quality_checks_passed": true,
+    "drafter": "auto; resolved to none by the Inkling-specific default policy"
+  }
+}
