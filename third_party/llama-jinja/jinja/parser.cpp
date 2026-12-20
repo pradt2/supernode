@@ -419,9 +419,18 @@ private:
                 ++current;
                 negate = true;
             }
+            const bool bare_test_argument =
+                is_identifier("sameas") || is_identifier("eq") || is_identifier("equalto") ||
+                is_identifier("ge") || is_identifier("gt") || is_identifier("greaterthan") ||
+                is_identifier("lt") || is_identifier("lessthan") || is_identifier("ne") ||
+                is_identifier("in");
             auto test_id = parse_primary_expression();
-            // FIXME: tests can also be expressed like this: if x is eq 3
             if (is(token::open_paren)) test_id = parse_call_expression(std::move(test_id));
+            else if (bare_test_argument) {
+                statements args;
+                args.push_back(parse_primary_expression());
+                test_id = mk_stmt<call_expression>(start_pos, std::move(test_id), std::move(args));
+            }
             operand =
                 mk_stmt<test_expression>(start_pos, std::move(operand), negate, std::move(test_id));
         }
