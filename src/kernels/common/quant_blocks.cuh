@@ -29,6 +29,12 @@ struct BlockQ4_0 {
 };
 static_assert(sizeof(BlockQ4_0) == 18);
 
+struct BlockQ2_0 {
+    uint16_t d;
+    uint8_t qs[16];
+};
+static_assert(sizeof(BlockQ2_0) == 18);
+
 struct BlockQ5_0 {
     uint16_t d;
     uint8_t qh[4];
@@ -195,6 +201,14 @@ SEPPIA_HD void dequant_block(const BlockQ4_0& blk, float* out) {
     for (int j = 0; j < 16; ++j) {
         out[j] = static_cast<float>(static_cast<int>(blk.qs[j] & 0x0Fu) - 8) * d;
         out[j + 16] = static_cast<float>(static_cast<int>(blk.qs[j] >> 4) - 8) * d;
+    }
+}
+
+SEPPIA_HD void dequant_block(const BlockQ2_0& blk, float* out) {
+    const float d = quant_f16_to_f32(blk.d);
+    for (int j = 0; j < 64; ++j) {
+        const uint8_t q = static_cast<uint8_t>((blk.qs[j / 4] >> ((j % 4) * 2)) & 0x03u);
+        out[j] = static_cast<float>(static_cast<int>(q) - 1) * d;
     }
 }
 

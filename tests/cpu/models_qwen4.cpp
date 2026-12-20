@@ -38,6 +38,25 @@ void test_q5_1_block_decode() {
     SEPPIA_TEST_CHECK(weights::storage_bytes(weights::Storage::q5_1, 32) == 24);
 }
 
+void test_q2_0_block_decode() {
+    kernels::BlockQ2_0 block{};
+    block.d = 0x3C00;
+    block.qs[0] = 0b11100100;
+    block.qs[8] = 0b00011011;
+
+    std::array<float, 64> values{};
+    kernels::dequant_block(block, values.data());
+    SEPPIA_TEST_CHECK(values[0] == -1.0f);
+    SEPPIA_TEST_CHECK(values[1] == 0.0f);
+    SEPPIA_TEST_CHECK(values[2] == 1.0f);
+    SEPPIA_TEST_CHECK(values[3] == 2.0f);
+    SEPPIA_TEST_CHECK(values[32] == 2.0f);
+    SEPPIA_TEST_CHECK(values[33] == 1.0f);
+    SEPPIA_TEST_CHECK(values[34] == 0.0f);
+    SEPPIA_TEST_CHECK(values[35] == -1.0f);
+    SEPPIA_TEST_CHECK(weights::storage_bytes(weights::Storage::q2_0, 64) == 18);
+}
+
 void write_synthetic_qwen4_gguf(const std::filesystem::path& path) {
     test::GgufWriter w;
     w.header(0, 27);
@@ -395,6 +414,7 @@ void test_ple_host_table_gather_and_pretouch() {
 }  // namespace
 
 int main() {
+    test_q2_0_block_decode();
     test_q5_1_block_decode();
     test_classify_and_detect();
     test_layer_pattern();
