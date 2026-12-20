@@ -11,13 +11,13 @@ namespace seppia::kernels::draft {
 namespace {
 
 constexpr int k_topk_threads = 256;
-constexpr int k_gather_threads = k_candidates;
+constexpr int k_gather_threads = 1024;
 constexpr int k_pre_cols = k_rnn_in - 2 * k_rank;
 constexpr int k_pre_chunks = k_pre_cols / 8;
 constexpr int k_pre_per_lane = k_pre_chunks / 32;
 constexpr int k_pre_threads = 128;
 
-static_assert(k_candidates == 1024 && k_topk_slices == 32);
+static_assert((k_candidates & (k_candidates - 1)) == 0 && k_topk_slices == 32);
 static_assert(k_pre_chunks % 32 == 0);
 
 __device__ __forceinline__ float tanh_approx(float x) {
@@ -329,19 +329,21 @@ __global__ void __launch_bounds__(k_gather_threads)
     }
     __syncthreads();
     const int n_gt = pre_gt[k_topk_slices];
-    const bool above = tid < n_gt;
-    const int* pre = above ? pre_gt : pre_tie;
-    const int j = above ? tid : tid - n_gt;
-    int s = 0;
+    for (int out = tid; out < k_candidates; out += blockDim.x) {
+        const bool above = out < n_gt;
+        const int* pre = above ? pre_gt : pre_tie;
+        const int j = above ? out : out - n_gt;
+        int s = 0;
 #pragma unroll
-    for (int step = k_topk_slices / 2; step > 0; step >>= 1) {
-        if (pre[s + step] <= j) s += step;
+        for (int step = k_topk_slices / 2; step > 0; step >>= 1) {
+            if (pre[s + step] <= j) s += step;
+        }
+        const TopkItem item = above ? w.above[s][j - pre[s]] : w.ties[s][j - pre[s]];
+        const std::size_t at = std::size_t(blockIdx.x) * k_candidates + out;
+        cand_val[at] = item.val;
+        cand_idx[at] = row_to_token != nullptr ? row_to_token[item.idx] : item.idx;
+        cand_row[at] = item.idx;
     }
-    const TopkItem item = above ? w.above[s][j - pre[s]] : w.ties[s][j - pre[s]];
-    const std::size_t at = std::size_t(blockIdx.x) * k_candidates + tid;
-    cand_val[at] = item.val;
-    cand_idx[at] = row_to_token != nullptr ? row_to_token[item.idx] : item.idx;
-    cand_row[at] = item.idx;
 }
 
 __global__ void __launch_bounds__(k_pre_threads)
@@ -690,7 +692,7 @@ __global__ void __launch_bounds__(256)
     }
 }
 
-__global__ void __launch_bounds__(k_candidates)
+__global__ void __launch_bounds__(256)
     markov_finish_kernel(const int32_t* cand_idx, const float* cand_logits, const uint64_t* picks,
                          int32_t* prev_cand, float* draft_logits, int logits_stride_elems,
                          int32_t* tokens, float* confidences, float* qstats, Params* p) {
@@ -699,23 +701,43 @@ __global__ void __launch_bounds__(k_candidates)
     pdl_wait();
     const int i = blockIdx.x;
     const int t = threadIdx.x;
-    const int at = i * k_candidates + t;
+    constexpr int k_per = k_candidates / 256;
     float* row = draft_logits + std::size_t(i) * logits_stride_elems;
-    row[prev_cand[at]] = -INFINITY;
+    float lv[k_per];
+    float max_l = -INFINITY;
+    for (int m = 0; m < k_per; ++m) {
+        const int at = i * k_candidates + m * 256 + t;
+        row[prev_cand[at]] = -INFINITY;
+    }
     __syncthreads();
-    const int c = cand_idx[at];
-    const float l = cand_logits[at];
-    row[c] = l;
-    prev_cand[at] = c;
-    const float m = block_reduce_max(l, scratch);
-    const float s = block_reduce_sum(expf(l - m), scratch);
+    float sum_e = 0.0f;
+    for (int m = 0; m < k_per; ++m) {
+        const int at = i * k_candidates + m * 256 + t;
+        const int c = cand_idx[at];
+        const float l = cand_logits[at];
+        row[c] = l;
+        prev_cand[at] = c;
+        lv[m] = l;
+        max_l = fmaxf(max_l, l);
+    }
+    const float m_all = block_reduce_max(max_l, scratch);
+    for (int m = 0; m < k_per; ++m) sum_e += expf(lv[m] - m_all);
+    const float s = block_reduce_sum(sum_e, scratch);
     const float temp = p->temperature;
     float qm = 0.0f;
     float qs = 0.0f;
     if (temp > 0.0f) {
-        const float x = __fdiv_rn(l, temp);
-        qm = block_reduce_max(x, scratch);
-        qs = block_reduce_sum(expf(__fsub_rn(x, qm)), scratch);
+        float qmax = -INFINITY;
+        float qsum = 0.0f;
+        for (int m = 0; m < k_per; ++m) {
+            const float x = __fdiv_rn(lv[m], temp);
+            qmax = fmaxf(qmax, x);
+        }
+        qm = block_reduce_max(qmax, scratch);
+        for (int m = 0; m < k_per; ++m) {
+            qsum += expf(__fsub_rn(__fdiv_rn(lv[m], temp), qm));
+        }
+        qs = block_reduce_sum(qsum, scratch);
     }
     if (t == 0) {
         confidences[i] = 1.0f / s;
@@ -1438,7 +1460,7 @@ __global__ void __launch_bounds__(32)
 void topk_candidates(const float* base_f32, int rows, int cols, const int32_t* row_to_token,
                      float* cand_val, int32_t* cand_idx, int32_t* cand_row, void* topk_state,
                      Stream stream, bool enable_pdl, const int32_t* active_cols_dev) {
-    SEPPIA_CHECK(cols >= k_candidates, "draft::topk_candidates: cols must be >= 1024");
+    SEPPIA_CHECK(cols >= k_candidates, "draft::topk_candidates: cols must be >= candidate count");
     if (rows <= 0) return;
     SEPPIA_CHECK(base_f32 != nullptr && cand_val != nullptr && cand_idx != nullptr &&
                      cand_row != nullptr && topk_state != nullptr,
@@ -1525,7 +1547,7 @@ void markov_finish(const int32_t* cand_idx, const float* cand_logits, const uint
                      prev_cand != nullptr && tokens != nullptr && confidences != nullptr &&
                      qstats != nullptr && p != nullptr,
                  "draft::markov_finish: null pointer");
-    launch_pdl(markov_finish_kernel, dim3(k_gamma), dim3(k_candidates), stream, enable_pdl,
+    launch_pdl(markov_finish_kernel, dim3(k_gamma), dim3(256), stream, enable_pdl,
                cand_idx, cand_logits, picks, prev_cand, draft_logits, logits_stride_elems, tokens,
                confidences, qstats, p);
 }
