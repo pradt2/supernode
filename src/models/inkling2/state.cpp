@@ -134,26 +134,26 @@ void fill_block_tables(std::vector<const float*>& host_pool, const float** dev_p
         } else if (l < 7) {
             out.attn_blocks_dev[vu] = push({rb.b0});
             out.attn_nblocks[vu] = 1;
-            out.mlp_blocks_dev[vu] = boundary ? push({rb.b0, visit_hid}) : out.attn_blocks_dev[vu];
+            out.mlp_blocks_dev[vu] = boundary ? push({visit_hid, rb.b0}) : out.attn_blocks_dev[vu];
             out.mlp_nblocks[vu] = boundary ? 2 : 1;
         } else if (l < 13) {
-            out.attn_blocks_dev[vu] = push({rb.b0, rb.b1});
+            out.attn_blocks_dev[vu] = push({rb.b1, rb.b0});
             out.attn_nblocks[vu] = 2;
             out.mlp_blocks_dev[vu] =
-                boundary ? push({rb.b0, rb.b1, visit_hid}) : out.attn_blocks_dev[vu];
+                boundary ? push({visit_hid, rb.b1, rb.b0}) : out.attn_blocks_dev[vu];
             out.mlp_nblocks[vu] = boundary ? 3 : 2;
         } else if (l < 19) {
             const float* b2p = rb.b2[static_cast<std::size_t>(l < k_loop_end ? p : 2)];
-            out.attn_blocks_dev[vu] = push({rb.b0, rb.b1, b2p});
+            out.attn_blocks_dev[vu] = push({b2p, rb.b1, rb.b0});
             out.attn_nblocks[vu] = 3;
             out.mlp_blocks_dev[vu] =
-                boundary ? push({rb.b0, rb.b1, b2p, visit_hid}) : out.attn_blocks_dev[vu];
+                boundary ? push({visit_hid, b2p, rb.b1, rb.b0}) : out.attn_blocks_dev[vu];
             out.mlp_nblocks[vu] = boundary ? 4 : 3;
         } else {
-            out.attn_blocks_dev[vu] = push({rb.b0, rb.b1, rb.b2[2], rb.e[2]});
+            out.attn_blocks_dev[vu] = push({rb.e[2], rb.b2[2], rb.b1, rb.b0});
             out.attn_nblocks[vu] = 4;
             out.mlp_blocks_dev[vu] =
-                boundary ? push({rb.b0, rb.b1, rb.b2[2], rb.e[2], visit_hid})
+                boundary ? push({visit_hid, rb.e[2], rb.b2[2], rb.b1, rb.b0})
                          : out.attn_blocks_dev[vu];
             out.mlp_nblocks[vu] = boundary ? 5 : 4;
         }
@@ -162,7 +162,7 @@ void fill_block_tables(std::vector<const float*>& host_pool, const float** dev_p
         out.msg_blocks_dev[static_cast<std::size_t>(p)] =
             push({rb.b2[static_cast<std::size_t>(p)]});
     }
-    out.final_blocks_dev = push({rb.b0, rb.b1, rb.b2[2], rb.e[2]});
+    out.final_blocks_dev = push({rb.e[2], rb.b2[2], rb.b1, rb.b0});
 }
 
 DecodeOut layout_decode_out(Bump& b, int m, bool has_history) {
