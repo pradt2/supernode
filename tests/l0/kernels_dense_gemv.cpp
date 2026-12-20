@@ -477,7 +477,7 @@ bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
     std::vector<float> selected;
     ref.reserve(check_rows.size());
     selected.reserve(check_rows.size());
-    std::array<float, kq::k_qk_q5_k> row_f32{};
+    std::vector<float> row_f32(static_cast<std::size_t>(cols));
     for (int row : check_rows) {
         const uint8_t* src = raw.data() + static_cast<std::size_t>(row) * *row_bytes_opt;
         model::dequant_row_f32(weights::Storage::q5_k, src, cols, row_f32.data());
