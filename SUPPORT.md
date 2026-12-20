@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Evidence baseline:** `70ba3a0`
+**Updated:** 2026-12-20 · **Evidence baseline:** `d593a93`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Results up to 5% slower count as `pass*`; investigate the gap later if budget permits. More than 5% slower does not pass. Source presence or compilation alone does not pass this gate.
 
@@ -11,7 +11,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; two current-revision reruns averaged 462.4 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun. Q2_K_XL completed the three-turn Hamlet structure at 271.5 weighted wall tok/s vs Seppia v0.6.4 at 244.7 | Q4 pass*: 1.4% below reference. Q2 runtime measured 11.0% faster; quality gate pending |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
 | Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL PPL is 2.8124 vs NInfer 2.8105; automatic no-draft Hamlet runs measured 188.0 and 187.9 wall tok/s vs NInfer's best 185.4. Matched k8v4 comparison: Supernode no-draft 187.9 vs NInfer no-draft 144.8 | Q4_K_XL passed; other quant families pending. Explicit DSpark remains slower than no-draft |
-| Qwen 3.8 Flash Next | Qwen4Exp metadata/config detection and Q5_1 GGUF expert decoding are present; model-specific 2560×640, 512-expert top-10 execution and file-backed expert streaming are missing | Unsloth Q4_K_XL parses, but Supernode load fails on the 4090. Adamant Q4_K_XL ran the exact three-turn Hamlet structure at 70.2 weighted wall tok/s. ISTA-DAS IQ3_S references: Adamant 206.5, Strata 148.8, NInfer 103.2 weighted wall tok/s; Hamlet structure passed. [Q4 record](benchmark/results/qwen38-q4kxl-adamant-4090-hamlet-20261220.json), [Supernode load record](benchmark/results/qwen38-q4kxl-supernode-load-20261220.json) | Not passed |
+| Qwen 3.8 Flash Next | Qwen4Exp backend now runs the 2560×640, 512-expert top-10 model with mixed IQ3_S, IQ2_S, and Q2_0 expert blocks. File-backed expert streaming remains missing | ISTA-DAS IQ3_S completed the three-turn Hamlet structure at 44.5 weighted wall tok/s with Supernode vs Adamant's 206.5; a larger GPU-cache attempt fell to 19.0 tok/s and failed the 12-paragraph check. Unsloth Q4_K_XL still fails to load on the 4090. [IQ3_S run](benchmark/results/qwen38-iq3s-supernode-d593a93-4090-hamlet-20261220.json), [Q4 reference](benchmark/results/qwen38-q4kxl-adamant-4090-hamlet-20261220.json), [Supernode Q4 load](benchmark/results/qwen38-q4kxl-supernode-load-20261220.json) | Not passed |
 
 ## Quant inventory
 
@@ -20,7 +20,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 | Qwen4 | UD-Q2_K_XL and UD-Q4_K_XL identified and run | Pending | Pending | Both Unsloth GGUFs; Q4 MTP and external PLE table. Q2 also uses the shared Q8 MTP file |
 | Muse Glimmer 1.5 | Pending | Pending | Pending | Unsloth Q4_K GGUF and Q4_K_M DFlash2 drafter; llama.cpp Q4_K_M and DFlash2 |
 | Inkling 2 Mini | Pending | Pending | Pending | Unsloth UD-Q4_K_XL GGUF; Unsloth Q8_0 DSpark GGUF; Q4 DFlash2 |
-| Qwen 3.8 Flash Next | Pending | Pending | IQ3_S identified | Unsloth UD-Q4_K_XL (103.7 GiB GGUF tensors), shared Q8 MTP and 26.8 GiB PLE table; ISTA-DAS GSQ-RCO IQ3_S |
+| Qwen 3.8 Flash Next | UD-Q4_K_XL identified; load blocked | Pending | ISTA-DAS GSQ-RCO IQ3_S run on Supernode | Unsloth Q4_K_XL (103.7 GiB tensors), shared Q8 MTP and 26.8 GiB PLE table; ISTA-DAS IQ3_S with mixed IQ2_S/Q2_0 blocks and shared Q8 MTP |
 
 ## Framework candidates
 
@@ -31,7 +31,7 @@ At most five candidates are tracked per model. The lab already has some older re
 | Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Q4: Seppia v0.6.3 rerun 469.0 tok/s; Q2: Seppia v0.6.4 244.7 weighted wall tok/s vs Supernode 271.5 | Seppia remains the Q4 reference; Supernode is faster in the single Q2 comparison |
 | Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo, stock, Meta, and Supernode measured; Supernode remains slower | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
 | Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp mainline and Unsloth build, [NInfer-all](https://github.com/iamwavecut/ninfer-all) | Strata 0.1.83: 114.8 weighted decode tok/s; llama.cpp `7b923e60a`: 103.2 without drafting, 116.7 with DSpark; RustingStrata 1.8.6: 108.1 plain, 109.2 with n-gram draft; Unsloth b12588: 30.7; NInfer-all `06df21e774fd`: 185.4 wall tok/s with DSpark7. Current matched k8v4 runs: NInfer 144.8 plain / 156.2 DSpark; Supernode 187.9 plain / 138.6 DSpark | Supernode Q4_K_XL no-draft is faster on the matched-cache suite and narrowly above NInfer's best recorded run; other quants pending |
-| Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Adamant 0.2.1: Q4_K_XL 70.2 tok/s, IQ3_S 206.5; Strata 0.1.73 IQ3_S: 148.8; NInfer `2026-12-20.1+06df21e` IQ3_S: 103.2. Same-target Hamlet checks per quant | Adamant is the fastest reproduced reference for both tested quants |
+| Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Q4_K_XL: Adamant 70.2 tok/s. IQ3_S: Adamant 206.5, Strata 148.8, NInfer `2026-12-20.1+06df21e` 103.2, Supernode 44.5. Same-target Hamlet checks per quant | Adamant is the fastest reproduced reference for both tested quants |
 
 ## Muse Glimmer comparison
 
@@ -75,6 +75,8 @@ Both runs used the same three Hamlet prompts and passed the requested paragraph/
 
 All three used the same Hamlet prompts, temperature 0.6, top-p 0.95 and seed 42; their best-known draft and KV settings differ. Adamant is 39% faster than the reproduced Strata run on this suite. The NInfer artifact includes the shared Q8 MTP block and table. Its uncapped host-weight startup hit the machine's memory ceiling, so the recorded run uses a 40 GiB pinned-expert cap and reads the remainder from the artifact. These are structural checks, not a semantic or perplexity comparison. Detailed records: [Adamant](benchmark/results/qwen38-iq3s-adamant-4090-hamlet-20261220.json), [Strata](benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json), [NInfer](benchmark/results/qwen38-iq3s-ninfer-all-4090-hamlet-20261220.json).
 
+Supernode now loads this ISTA-DAS GGUF and its shared Q8 MTP sidecar. With an 18 GiB VRAM budget and 36 GiB MoE host target, it measured 44.5 weighted wall tok/s and passed all three structure checks; its MTP accepted 1.0–1.4 tokens per round. Adamant's 206.5 tok/s is the reference, so this is not a speed pass. Raising the VRAM budget to 20 GiB and lowering the MoE host target to 32 GiB enlarged the cache from 109 to 154 of 512 experts per layer but reduced throughput to 19.0 tok/s and failed the final paragraph-count check. The result files are [baseline Supernode](benchmark/results/qwen38-iq3s-supernode-d593a93-4090-hamlet-20261220.json) and [larger-cache trial](benchmark/results/qwen38-iq3s-supernode-d593a93-32gbhost-4090-hamlet-20261220.json). The GGUF uses mixed IQ3_S, IQ2_S, and Q2_0 blocks; codebook decoding for the added formats is embedded in Supernode.
+
 ## Qwen 3.8 Flash Next Unsloth Q4_K_XL baseline
 
 | Runtime | Target / settings | 1 paragraph | 3 paragraphs | 12 paragraphs | Weighted wall tok/s | Structure |
@@ -111,6 +113,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Base CPU suite | 37/37 passed | Commit `e5289c4`; `ctest -L cpu` |
 | GGUF Q5_1 expert block | Passed | Commit `58f99f5`; Q5_1 storage sizing/decode CPU check and `test_models_qwen4` on workstation |
 | GGUF IQ3_XXS and IQ3_S expert blocks | Passed | Commits `93b4169` and `70ba3a0`; Qwen4 Q2_K_XL load and three-turn Hamlet run on workstation |
+| GGUF Q2_0 and IQ2_S expert blocks | Passed | Commits `16a5268` and `d593a93`; CPU sizing/policy checks, `sm89` build, and Qwen 3.8 IQ3_S model load and three-turn run on workstation |
 | Muse GGUF family/config registry | Passed | Commit `4228323`; built and ran `test_models_registry` from a GitHub clone on workstation |
 | Native Muse CUDA build | Passed | Commit `a78d7d3`; clean clone at `/opt/inference-lab/supernode`, `sm89` Release build |
 | Muse Q4_K model load and generation smoke | Passed | 262144 context; short arithmetic prompt returned `4`; model uses its embedded chat template |
@@ -119,10 +122,12 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
 | Supernode Qwen4 UD-Q4_K_XL benchmark | Pass* | Two current-revision reruns averaged 462.4 tok/s vs 469.0 tok/s for same-day Seppia v0.6.3 (1.4% below); revisit the gap if future budget permits |
 | Supernode Qwen4 UD-Q2_K_XL runtime | Measured; structure passed | 271.5 weighted wall tok/s vs Seppia v0.6.4's 244.7 on the same Hamlet prompts and shared MTP draft 1; quality comparison pending |
+| Supernode Qwen 3.8 ISTA-DAS IQ3_S load smoke | Passed | Loaded the mixed-format model and scored 24 tokens at 22.5 tok/s; this tiny corpus is only a load smoke, not quality evidence; [record](benchmark/results/qwen38-iq3s-supernode-ppl-20261220.json) |
 | Strata Qwen 3.8 IQ3_S rerun | Measured; structure passed | 148.8 weighted wall tok/s at 262144 context with MTP4 adaptive speculation; [result](benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json) |
 | Unsloth Qwen 3.8 Q4_K_XL load | Blocked before inference | Q5_1 GGUF types parse and the model begins loading. The existing per-layer GPU residency plan fails: at 18 GiB VRAM it needs 56.3 GiB pinned host RAM, above the 45.8 GiB available; a smaller offload target leaves too many full layers on GPU and hits CUDA OOM |
 | NInfer Qwen 3.8 IQ3_S rerun | Measured; structure passed | 103.2 weighted wall tok/s with adaptive MTP4 and a 40 GiB host expert cap; [result](benchmark/results/qwen38-iq3s-ninfer-all-4090-hamlet-20261220.json) |
 | Adamant Qwen 3.8 IQ3_S rerun | Measured; structure passed | 206.5 weighted wall tok/s with its IQ3_S pack, MTP6, INT8 KV and suffix draft; [result](benchmark/results/qwen38-iq3s-adamant-4090-hamlet-20261220.json) |
+| Supernode Qwen 3.8 ISTA-DAS IQ3_S run | Loaded; structure passed; speed failed | 44.5 weighted wall tok/s with MTP6; 20 GiB cache sizing trial measured 19.0 and failed the last structure check; [baseline](benchmark/results/qwen38-iq3s-supernode-d593a93-4090-hamlet-20261220.json), [cache trial](benchmark/results/qwen38-iq3s-supernode-d593a93-32gbhost-4090-hamlet-20261220.json) |
 | Adamant Qwen 3.8 Unsloth Q4_K_XL baseline | Measured; structure passed | 70.2 weighted wall tok/s with K8V4, MTP6, suffix draft 3, 21.5 GiB GPU / 47.2 GiB pinned RAM / 8.2 GiB SSD expert tier; [result](benchmark/results/qwen38-q4kxl-adamant-4090-hamlet-20261220.json) |
 | Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
 | Inkling target PPL | Passed | 2.8124 vs NInfer 2.8105 on the same 2,723 tokens; [result](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json) |
@@ -140,5 +145,5 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 ## Next gates
 
 1. Compare Inkling DSpark proposal logits and recurrent state with NInfer; keep automatic drafting off unless a fix beats Supernode's no-draft baseline.
-2. Add Qwen 3.8's 2560×640, top-10 MoE path and a file-backed expert tier so Q4_K_XL can run within this node's RAM/VRAM; then measure quality and speed against Adamant on the same quant. Revisit Qwen4's 1.4% gap if future budget permits.
+2. Replace Qwen 3.8's full pinned expert residency with a file-backed expert tier and improve its cache/speculation path; then run the same-quant speed and quality comparisons against Adamant. Revisit Qwen4's 1.4% gap if future budget permits.
 3. Compare Qwen4 Q2 quant quality against its reference and repeat the speed run; then inventory remaining Q2–Q6 files per source/model and run load, quality, and comparative checks before marking compatibility.
