@@ -473,6 +473,36 @@ bool test_dequant_and_quantize(const GpuContext& ctx, Rng& rng, weights::DenseFo
     return ok;
 }
 
+bool test_dequant_rows_row_map(const GpuContext& ctx, Rng& rng, weights::DenseFormat fmt) {
+    constexpr int k_rows = 128;
+    constexpr int k_tokens = 7;
+    constexpr int k_cols = 2560;
+    const DenseMat w = make_dense(rng, k_rows, k_cols, fmt, 0.05);
+    std::vector<int32_t> map(k_tokens);
+    for (int i = 0; i < k_tokens; ++i) map[i] = static_cast<int32_t>(rng.next() % k_rows);
+    DeviceArray<int32_t> dmap(map);
+    weights::Dense desc = w.desc(k_tokens);
+    desc.row_map = dmap.get();
+    DeviceArray<uint16_t> out(static_cast<std::size_t>(k_tokens) * k_cols);
+
+    dense::dequant_rows(desc, out.get(), ctx.stream.get());
+    ctx.sync();
+    const auto got = bf16_download(out);
+    std::vector<double> ref(got.size()), rnd(got.size());
+    for (int t = 0; t < k_tokens; ++t) {
+        for (int c = 0; c < k_cols; ++c) {
+            const std::size_t dst = static_cast<std::size_t>(t) * k_cols + c;
+            const std::size_t src = static_cast<std::size_t>(map[t]) * k_cols + c;
+            ref[dst] = w.ref_vals[src];
+            rnd[dst] = rbf(w.ref_vals[src]);
+        }
+    }
+    char what[80];
+    std::snprintf(what, sizeof(what), "dequant_rows row_map %.*s",
+                  static_cast<int>(weights::name_of(fmt).size()), weights::name_of(fmt).data());
+    return OracleCheck{what, 1.0 / 128.0, 1e-5, 0.01}(got, ref, &rnd);
+}
+
 bool test_dequant_fp8_rows(const GpuContext& ctx, Rng& rng, weights::DenseFormat fmt) {
     constexpr int k_rows = 70;
     constexpr int k_cols = 512;
@@ -1627,6 +1657,8 @@ int main() {
             ok &= test_proj(ctx, qk_rng, 1, fmt, false, true);
             ok &= test_proj(ctx, qk_rng, 3, fmt, true, false);
             ok &= test_gemv(ctx, qk_rng, 2, 256, k_h, fmt);
+            ok &= test_dequant_and_quantize(ctx, qk_rng, fmt);
+            ok &= test_dequant_rows_row_map(ctx, qk_rng, fmt);
         }
         ok &= test_gemv(ctx, qk_rng, 1, 2560, 10240, weights::DenseFormat::q2_0);
         ok &= test_gemv(ctx, qk_rng, 1, 256, 2560, weights::DenseFormat::q3_k);
