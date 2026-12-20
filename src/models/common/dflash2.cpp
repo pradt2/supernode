@@ -26,6 +26,7 @@
 #include <cmath>
 #include <array>
 #include <bit>
+#include <cctype>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -879,6 +880,16 @@ DFlash2::DFlash2(const draft::Settings& settings, const gpu::Facts& facts, bool 
       last_stream_(stream) {
     const std::filesystem::path checkpoint_path = resolve_dflash2_path(settings, model_path);
     cfg_ = load_config(checkpoint_path);
+    if (checkpoint_path.extension() == ".gguf") {
+        std::string checkpoint_name = checkpoint_path.filename().string();
+        std::transform(checkpoint_name.begin(), checkpoint_name.end(), checkpoint_name.begin(),
+                       [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (checkpoint_name.find("muse-glimmer") != std::string::npos) {
+            cfg_.output_multiplier = 0.1961161345f;
+            cfg_.final_logit_softcapping = 20.0f;
+            cfg_.softcap_mode = SoftcapMode::after_correction;
+        }
+    }
     ring_slots_ = cfg_.effective_ring_slots(max_ctx_tokens);
     const int default_tokens = checkpoint_path.extension() == ".gguf"
                                    ? std::min(7, cfg_.num_draft_tokens())
