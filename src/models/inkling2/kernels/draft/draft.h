@@ -370,11 +370,11 @@ void topk_candidates(const float* base_f32, int rows, int cols, const int32_t* r
                      const int32_t* active_cols_dev = nullptr);
 
 void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16_t* f_rnn_bf16,
-                float* part_f32, int steps, Stream stream, bool enable_pdl = false);
+                float* part_f32, Stream stream, bool enable_pdl = false, int steps = k_gamma);
 
 void markov_pre_f32(const float* rnn_w_f32, const uint16_t* h_bf16,
-                    const uint16_t* f_rnn_bf16, float* part_f32, int steps, Stream stream,
-                    bool enable_pdl = false);
+                    const uint16_t* f_rnn_bf16, float* part_f32, Stream stream,
+                    bool enable_pdl = false, int steps = k_gamma);
 
 void markov_step(int step, const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                  const uint16_t* w1_rows_bf16, const uint16_t* w1_anchor_bf16,
@@ -400,10 +400,10 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                    uint16_t* latent_bf16, float* cand_logits, uint64_t* picks, int32_t* prev_cand,
                    float* draft_logits, int logits_stride_elems, int32_t* tokens,
                    float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
-                   int grid_ctas, int steps, Stream stream, bool enable_pdl = false,
+                   int grid_ctas, Stream stream, bool enable_pdl = false,
                    float min_confidence = -1.0f, bool direct_head = false,
                    TreeProposal* tree_out = nullptr,
-                   void* tree_ws = nullptr);
+                   void* tree_ws = nullptr, int steps = k_gamma);
 
 void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
                        const uint16_t* w1_rows_bf16, const uint16_t* w1_anchor_bf16,
@@ -414,9 +414,10 @@ void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
                        float* cand_logits, uint64_t* picks, int32_t* prev_cand,
                        float* draft_logits, int logits_stride_elems, int32_t* tokens,
                        float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
-                       int grid_ctas, int steps, Stream stream, bool enable_pdl = false,
+                       int grid_ctas, Stream stream, bool enable_pdl = false,
                        float min_confidence = -1.0f, bool direct_head = true,
-                       TreeProposal* tree_out = nullptr, void* tree_ws = nullptr);
+                       TreeProposal* tree_out = nullptr, void* tree_ws = nullptr,
+                       int steps = k_gamma);
 
 void tree_graft_suffix(TreeProposal* prop, const SuffixGraft& graft, Stream stream,
                        bool enable_pdl = false);

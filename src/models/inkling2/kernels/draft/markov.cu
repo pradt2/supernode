@@ -1494,7 +1494,7 @@ void topk_candidates(const float* base_f32, int rows, int cols, const int32_t* r
 }
 
 void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16_t* f_rnn_bf16,
-                float* part_f32, int steps, Stream stream, bool enable_pdl) {
+                float* part_f32, Stream stream, bool enable_pdl, int steps) {
     SEPPIA_CHECK(steps >= 1 && steps <= k_gamma, "draft::markov_pre: steps must be in [1, 7]");
     require_aligned16(rnn_w_bf16, "draft::markov_pre: rnn_w_bf16 must be 16B-aligned");
     require_aligned16(h_bf16, "draft::markov_pre: h_bf16 must be 16B-aligned");
@@ -1505,8 +1505,8 @@ void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16
 }
 
 void markov_pre_f32(const float* rnn_w_f32, const uint16_t* h_bf16,
-                    const uint16_t* f_rnn_bf16, float* part_f32, int steps, Stream stream,
-                    bool enable_pdl) {
+                    const uint16_t* f_rnn_bf16, float* part_f32, Stream stream,
+                    bool enable_pdl, int steps) {
     SEPPIA_CHECK(steps >= 1 && steps <= k_gamma,
                  "draft::markov_pre_f32: steps must be in [1, 7]");
     require_aligned16(rnn_w_f32, "draft::markov_pre_f32: rnn_w_f32 must be 16B-aligned");
@@ -1579,8 +1579,8 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                    uint16_t* latent_bf16, float* cand_logits, uint64_t* picks, int32_t* prev_cand,
                    float* draft_logits, int logits_stride_elems, int32_t* tokens,
                    float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
-                   int grid_ctas, int steps, Stream stream, bool enable_pdl, float min_confidence,
-                   bool direct_head, TreeProposal* tree_out, void* tree_ws) {
+                   int grid_ctas, Stream stream, bool enable_pdl, float min_confidence,
+                   bool direct_head, TreeProposal* tree_out, void* tree_ws, int steps) {
     SEPPIA_CHECK(grid_ctas >= 32 && grid_ctas <= 128 && (grid_ctas % 32) == 0,
                  "draft::markov_decode: grid_ctas must be a multiple of 32 in [32, 128]");
     SEPPIA_CHECK(logits_stride_elems >= k_candidates && (logits_stride_elems % 4) == 0,
@@ -1628,9 +1628,9 @@ void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
                        float* latent_f32, float* cand_logits, uint64_t* picks,
                        int32_t* prev_cand, float* draft_logits, int logits_stride_elems,
                        int32_t* tokens, float* confidences, float* qstats, Params* p,
-                       uint32_t* barrier_ws, int grid_ctas, int steps, Stream stream, bool enable_pdl,
+                       uint32_t* barrier_ws, int grid_ctas, Stream stream, bool enable_pdl,
                        float min_confidence, bool direct_head, TreeProposal* tree_out,
-                       void* tree_ws) {
+                       void* tree_ws, int steps) {
     SEPPIA_CHECK(grid_ctas >= 32 && grid_ctas <= 128 && (grid_ctas % 32) == 0,
                  "draft::markov_decode_f32: grid_ctas must be a multiple of 32 in [32, 128]");
     SEPPIA_CHECK(logits_stride_elems >= k_candidates && (logits_stride_elems % 4) == 0,
