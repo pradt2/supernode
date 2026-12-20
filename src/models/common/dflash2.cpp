@@ -82,7 +82,7 @@ nn::Linear make_linear_desc(int rows, int cols, weights::DenseFormat fmt, const 
     lin.w = weights::Dense{nullptr, nullptr, nullptr, nullptr, rows, cols, group_elems, fmt};
     lin.facts = facts;
     lin.paths = paths;
-    lin.chunk_rows = k_ctx_chunk_rows;
+    lin.chunk_rows = kernels::dense::k_max_decode_m;
     lin.blas_workspace_bytes = k_blas_ws_bytes;
     return lin;
 }
@@ -423,11 +423,19 @@ void run_draft_graph(const DraftView& v, nn::Ctx& c) {
             auto logits = c.alloc<float>(num_pred, pruned_hw.rows);
             auto stage_vals = c.alloc<float>(num_pred, k_topk_chunks * top_k);
             auto stage_ids = c.alloc<int32_t>(num_pred, k_topk_chunks * top_k);
-            if (seppia::kernels::dense::supports_gemv(pruned_hw, num_pred)) {
+            if (seppia::kernels::dense::supports_gemv(
+                    pruned_hw, std::min(num_pred, kernels::dense::k_max_decode_m))) {
                 if (!c.is_measuring()) {
-                    seppia::kernels::dense::gemv(pred_hidden.data, num_pred, hidden, pruned_hw,
-                                                 logits.data, *v.lm_head.facts, *v.lm_head.paths,
-                                                 c.stream);
+                    for (int row = 0; row < num_pred;) {
+                        const int rows =
+                            std::min(kernels::dense::k_max_decode_m, num_pred - row);
+                        seppia::kernels::dense::gemv(
+                            pred_hidden.data + static_cast<std::size_t>(row) * hidden, rows,
+                            hidden, pruned_hw,
+                            logits.data + static_cast<std::size_t>(row) * pruned_hw.rows,
+                            *v.lm_head.facts, *v.lm_head.paths, c.stream);
+                        row += rows;
+                    }
                 }
             } else {
                 const bool need_dequant =
@@ -801,7 +809,7 @@ std::size_t measure_draft_scratch_bytes(const Config& cfg, weights::DenseFormat 
             make_linear_desc(2 * cfg.intermediate_size, hidden, weight_format, nullptr, nullptr);
         ly.mlp.fc2 = make_linear_desc(hidden, cfg.intermediate_size, weight_format, nullptr, nullptr);
         ly.mlp.act = nn::Activation::swiglu;
-        ly.mlp.chunk_rows = k_ctx_chunk_rows;
+        ly.mlp.chunk_rows = kernels::dense::k_max_decode_m;
         if (cfg.conv_kernel_size > 0) {
             ly.attn_conv_proj = make_linear_desc(conv_proj, hidden, weight_format, nullptr, nullptr);
             ly.mlp_conv_proj = make_linear_desc(conv_proj, hidden, weight_format, nullptr, nullptr);
@@ -1087,7 +1095,7 @@ DFlash2::DFlash2(const draft::Settings& settings, const gpu::Facts& facts, bool 
                                          hidden, inter, weight_format_, heap_, stage, uploader,
                                          stream);
         ly.mlp.act = nn::Activation::swiglu;
-        ly.mlp.chunk_rows = k_ctx_chunk_rows;
+        ly.mlp.chunk_rows = kernels::dense::k_max_decode_m;
 
         if (conv_taps > 0) {
             ly.attn_conv_base = load_bf16_tensor(
