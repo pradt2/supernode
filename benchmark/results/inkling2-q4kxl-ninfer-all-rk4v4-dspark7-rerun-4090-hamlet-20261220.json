@@ -1,0 +1,143 @@
+{
+  "label": "ninfer-all-rk4v4-dspark7-rerun-4090",
+  "base_url": "http://127.0.0.1:8193",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who feels the world tilt beneath his feet when grief arrives before certainty. His delay is not mere cowardice but a tormented search for truth in a court where loyalty, revenge, and love are entangled. Through soliloquies and feigned madness, he turns private suffering into a mirror for his father’s memory and his mother’s compromise. The tragedy deepens because every choice he makes seems to ask whether action can ever redeem the dead without condemning the living.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 403,
+        "completion_tokens_details": {
+          "reasoning_tokens": 286
+        },
+        "prompt_tokens": 72,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 475
+      },
+      "timings": {
+        "cache_n": 0,
+        "draft_n": 511,
+        "draft_n_accepted": 96,
+        "predicted_ms": 2669.760726,
+        "predicted_n": 403,
+        "predicted_per_second": 150.5752916675425,
+        "predicted_per_token_ms": 6.641195835820896,
+        "prompt_ms": 47.482825999999996,
+        "prompt_n": 72,
+        "prompt_per_second": 1516.3377175570806,
+        "prompt_per_token_ms": 0.6594836944444444
+      },
+      "wall_seconds": 2.719659702037461,
+      "wall_tokens_per_second": 148.1803034762358
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s first wound is not a single loss but a pattern of inherited doubt, as if the world itself had been altered by his father’s death. He moves through Elsinore as a stranger, listening for the false notes in speeches that promise honor while concealing fear. His grief becomes a lens that makes ordinary rooms look haunted and ordinary faces look deceptive. What looks like indecision is also a refusal to mistake appearance for reality.\n\nThe Ghost gives him a mandate, but it also gives him a burden, because revenge asks him to turn private sorrow into public violence. His play-within-a-play tests the king’s conscience, forcing the hidden guilt into a visible reaction. Yet even this proof cannot settle the deeper question of whether justice can repair a family that has already been corrupted. The more Hamlet exposes the rot, the more his own desire for certainty begins to feel like a trap.\n\nLove complicates his reckoning, since Ophelia’s suffering shows him that desire can be both a gift and a wound. His speeches turn private pain into language that seems to belong to everyone who has loved too late. The tragedy is not only that he acts too slowly but that his slowness reveals how little certainty exists inside action. In the end, Hamlet leaves the stage as a figure who has seen too clearly, carrying the cost of truth with him.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 960,
+        "completion_tokens_details": {
+          "reasoning_tokens": 654
+        },
+        "prompt_tokens": 211,
+        "prompt_tokens_details": {
+          "cached_tokens": 71
+        },
+        "total_tokens": 1171
+      },
+      "timings": {
+        "cache_n": 71,
+        "draft_n": 2520,
+        "draft_n_accepted": 591,
+        "predicted_ms": 5662.313166,
+        "predicted_n": 960,
+        "predicted_per_second": 169.3654116057063,
+        "predicted_per_token_ms": 5.90439329092805,
+        "prompt_ms": 61.227257,
+        "prompt_n": 140,
+        "prompt_per_second": 2286.5633193399467,
+        "prompt_per_token_ms": 0.43733755
+      },
+      "wall_seconds": 5.724574504012708,
+      "wall_tokens_per_second": 167.69805324868716
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet moves through Elsinore as a mind already divided by grief. The death of his father rearranges his sense of loyalty, honor, and self. His speeches turn private pain into public language without ever fully settling it. He searches for a truth that can survive both sorrow and ceremony.\n\nHis delay is often read as weakness, but it also exposes the limits of certainty. He wants proof before he can act, and that need becomes a moral test. The world around him offers too many masks to trust at first glance. His hesitation is therefore both a flaw and a form of vigilance.\n\nThe Ghost gives him a charge, yet the charge arrives as a wound rather than a gift. It asks him to avenge a father while forcing him to confront the corruption of the court. Revenge becomes a way to restore order, but it also risks becoming the very disorder he hates. The more Hamlet considers it, the less clean the choice appears.\n\nClaudius is both a king and a liar, and that duality unsettles Hamlet. He performs public grief while privately enjoying the power of the throne. Hamlet watches him with suspicion, measuring each gesture for hidden guilt. The king’s speeches become a test of whether language can conceal desire.\n\nThe play-within-a-play is Hamlet’s most dangerous weapon. By staging the murder, he forces the hidden truth into a visible response. The scene turns the court into a theater where guilt can be exposed. Yet even this revelation does not give Hamlet the peace he wants.\n\nHamlet’s madness is not simple insanity but a way of refusing easy certainty. He speaks in fragments, contradictions, and sudden flashes of clarity. The effect is unsettling because it makes the audience doubt what they hear. His mind becomes both a warning and a mirror.\n\nHis relationship with Ophelia shows how love can be entangled with betrayal. He speaks to her with intensity that feels both tender and cruel. Her suffering reveals how fragile affection can become under pressure. Hamlet’s words hurt her, but they also expose his own confusion.\n\nHamlet’s mother is both a victim and a collaborator. She has survived loss by choosing a new life, and that choice disturbs him. His confrontation with her reveals the intimacy of family and the pain of being changed by it. She is not simply a villain, but a figure caught between duty and desire.\n\nThe court’s ceremony gives Hamlet a stage where truth can be concealed. Speeches, mourning, and ritual all become masks for private fear. He notices the gap between what people say and what they feel. That gap becomes the center of his suspicion.\n\nHamlet’s soliloquies turn personal despair into a meditation on existence. He asks whether life is worth enduring when meaning is uncertain. His fear of death is tied to his fear of being nothing after it. The question remains open even as action approaches.\n\nHis relationship with Laertes shows how grief can harden into public rage. Both men are shaped by loss, but they move toward it differently. Hamlet hesitates, while Laertes acts with force. Their contrast sharpens the cost of revenge.\n\nIn the end, Hamlet’s tragedy is that he sees too clearly and cannot escape the sight. His choices carry consequences that reach beyond the stage. He becomes a figure who carries truth with pain rather than comfort. The play leaves the audience with the sense that knowledge can wound as deeply as ignorance.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 1981,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1195
+        },
+        "prompt_tokens": 539,
+        "prompt_tokens_details": {
+          "cached_tokens": 210
+        },
+        "total_tokens": 2520
+      },
+      "timings": {
+        "cache_n": 210,
+        "draft_n": 2170,
+        "draft_n_accepted": 896,
+        "predicted_ms": 10259.534951,
+        "predicted_n": 1981,
+        "predicted_per_second": 192.99120373940622,
+        "predicted_per_token_ms": 5.181583308585858,
+        "prompt_ms": 93.01390099999999,
+        "prompt_n": 329,
+        "prompt_per_second": 3537.1057063825333,
+        "prompt_per_token_ms": 0.2827170243161094
+      },
+      "wall_seconds": 10.353697233018465,
+      "wall_tokens_per_second": 191.33261823443036
+    }
+  ]
+}
