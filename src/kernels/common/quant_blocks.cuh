@@ -35,6 +35,14 @@ struct BlockQ2_0 {
 };
 static_assert(sizeof(BlockQ2_0) == 18);
 
+struct BlockIQ2_S {
+    uint16_t d;
+    uint8_t qs[64];
+    uint8_t qh[8];
+    uint8_t scales[8];
+};
+static_assert(sizeof(BlockIQ2_S) == 82);
+
 struct BlockQ5_0 {
     uint16_t d;
     uint8_t qh[4];

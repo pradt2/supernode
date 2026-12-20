@@ -509,6 +509,7 @@ __host__ __device__ constexpr int expert_block_qk(ExpertFormat fmt) noexcept {
         case ExpertFormat::iq4_nl: return 32;
         case ExpertFormat::iq4_xs: return 256;
         case ExpertFormat::iq3_xxs: return 256;
+        case ExpertFormat::iq2_s:   return 256;
         case ExpertFormat::iq3_s: return 256;
         case ExpertFormat::mxfp4:  return 32;
         case ExpertFormat::exl3:   return 128;
@@ -536,6 +537,7 @@ __host__ __device__ constexpr std::size_t expert_row_bytes(ExpertFormat fmt,
         case ExpertFormat::iq4_nl: return (c / 32) * sizeof(BlockIQ4_NL);
         case ExpertFormat::iq4_xs: return (c / 256) * sizeof(BlockIQ4_XS);
         case ExpertFormat::iq3_xxs: return (c / 256) * 98;
+        case ExpertFormat::iq2_s:   return (c / 256) * 82;
         case ExpertFormat::iq3_s: return (c / 256) * 110;
         case ExpertFormat::mxfp4:  return (c / 32) * sizeof(BlockMXFP4);
         case ExpertFormat::exl3:   return 0;
@@ -720,6 +722,28 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
                     const float v1 = db * static_cast<float>((g1 >> (8 * j)) & 0xFFu);
                     vals[8 * l + j] = (signs[l] & (1u << j)) ? -v0 : v0;
                     vals[8 * l + j + 4] = (signs[l] & (1u << (j + 4))) ? -v1 : v1;
+                }
+            }
+        } else if constexpr (k_fmt == ExpertFormat::iq2_s) {
+            const uint8_t* blk = row_data + static_cast<std::size_t>(chunk32 >> 3) * 82;
+            const int ib32 = chunk32 & 7;
+            const float d = quant_f16_to_f32(load_u16_unaligned(blk));
+            const uint8_t* qs = blk + 2;
+            const uint8_t qh = blk[66 + ib32];
+            const uint8_t sc = blk[74 + ib32];
+            const float db[2]{d * (0.5f + static_cast<float>(sc & 0x0Fu)) * 0.25f,
+                              d * (0.5f + static_cast<float>(sc >> 4)) * 0.25f};
+#pragma unroll
+            for (int l = 0; l < 4; ++l) {
+                const uint32_t idx = static_cast<uint32_t>(qs[4 * ib32 + l]) |
+                                     ((static_cast<uint32_t>(qh) << (8 - 2 * l)) & 0x300u);
+                const uint64_t grid = iq::iq2s_grid[idx];
+                const uint8_t signs = qs[32 + 4 * ib32 + l];
+#pragma unroll
+                for (int j = 0; j < 8; ++j) {
+                    const float mag = static_cast<float>((grid >> (8 * j)) & 0xFFu);
+                    vals[8 * l + j] = db[l / 2] * mag *
+                                      ((signs & (1u << j)) ? -1.0f : 1.0f);
                 }
             }
         }
@@ -2317,6 +2341,7 @@ inline void dispatch_expert_format(ExpertFormat fmt, Fn&& fn) {
         case ExpertFormat::iq4_xs: fn(std::integral_constant<ExpertFormat, ExpertFormat::iq4_xs>{}); return;
         case ExpertFormat::mxfp4:  fn(std::integral_constant<ExpertFormat, ExpertFormat::mxfp4>{}); return;
         case ExpertFormat::iq3_xxs: fn(std::integral_constant<ExpertFormat, ExpertFormat::iq3_xxs>{}); return;
+        case ExpertFormat::iq2_s:   fn(std::integral_constant<ExpertFormat, ExpertFormat::iq2_s>{}); return;
         case ExpertFormat::iq3_s: fn(std::integral_constant<ExpertFormat, ExpertFormat::iq3_s>{}); return;
     }
     SEPPIA_UNREACHABLE();

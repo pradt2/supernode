@@ -107,6 +107,7 @@ int main() {
         SEPPIA_TEST_CHECK(parse_expert("exl3") == ExpertFormat::exl3);
         SEPPIA_TEST_CHECK(parse_expert("iq3_xxs") == ExpertFormat::iq3_xxs);
         SEPPIA_TEST_CHECK(parse_expert("iq3_s") == ExpertFormat::iq3_s);
+        SEPPIA_TEST_CHECK(parse_expert("iq2_s") == ExpertFormat::iq2_s);
         SEPPIA_TEST_CHECK(parse_expert("q2_0") == ExpertFormat::q2_0);
         SEPPIA_TEST_CHECK(parse_exl3_dense("native") == Exl3DenseMode::native);
         SEPPIA_TEST_CHECK(parse_exl3_dense("q8_0") == Exl3DenseMode::q8_0);
