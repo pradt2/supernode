@@ -184,9 +184,8 @@ Dspark::Dspark(const Settings& settings, const gpu::Facts& facts, bool use_cuda_
     SEPPIA_CHECK(shared_.embed.data != nullptr && shared_.embed_norm_dev != nullptr &&
                      shared_.unembed.data != nullptr,
                  "draft::dspark: missing shared target weights");
-    SEPPIA_CHECK(shared_.embed.format == weights::DenseFormat::bf16 &&
-                     shared_.embed.cols == k_hidden,
-                 "draft::dspark: shared embed must be BF16 [vocab, 2304]");
+    SEPPIA_CHECK(shared_.embed.cols == k_hidden,
+                 "draft::dspark: shared embed must have hidden size 2304");
     SEPPIA_CHECK(shared_.unembed.cols == k_hidden &&
                      shared_.unembed.rows >= kd::k_candidates &&
                      shared_.unembed.rows <= k_logits_stride_elems,
@@ -205,6 +204,15 @@ Dspark::Dspark(const Settings& settings, const gpu::Facts& facts, bool use_cuda_
     tree_opt_in_ = env::flag("SEPPIA_TREE_SPEC").value_or(false);
 
     heap_.reserve(k_heap_va_reserve_bytes);
+    if (shared_.embed.format == weights::DenseFormat::bf16) {
+        embed_bf16_dev_ = static_cast<const uint16_t*>(shared_.embed.data);
+    } else {
+        auto* embed = static_cast<uint16_t*>(
+            heap_.alloc(static_cast<std::size_t>(shared_.embed.rows) * shared_.embed.cols *
+                        sizeof(uint16_t)));
+        kdense::dequant_rows(shared_.embed, embed, stream);
+        embed_bf16_dev_ = embed;
+    }
     const std::filesystem::path weights_file = resolve_weights_file(settings, model_path);
     load_weights(weights_file, stream);
     init_scratch_and_shortlist(settings.shortlist_path, stream);
@@ -972,9 +980,8 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
 }
 
 void Dspark::run_draft(int bucket, bool tree_mode, Stream stream) {
-    kd::embed_block(static_cast<const uint16_t*>(shared_.embed.data), shared_.embed_norm_dev,
-                    mask_embed_, layers_[0].in_norm, params_, res_, xn_, picks_, stream,
-                    enable_pdl_);
+    kd::embed_block(embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
+                    params_, res_, xn_, picks_, stream, enable_pdl_);
     run_layers(bucket, tree_mode, stream);
 }
 
@@ -992,9 +999,8 @@ void Dspark::launch_draft(int pos, float temperature, Stream stream) {
 
 void Dspark::run_advance(int bucket, Stream stream) {
     kd::round_begin(params_, round_, alpha_, ctx_layers_, f_norm_,
-                    static_cast<const uint16_t*>(shared_.embed.data), shared_.embed_norm_dev,
-                    mask_embed_, layers_[0].in_norm, commit_xin_, f_rnn_, res_, xn_, picks_, stream,
-                    enable_pdl_);
+                    embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
+                    commit_xin_, f_rnn_, res_, xn_, picks_, stream, enable_pdl_);
     project_wkv_all(stream);
     kd::commit_store(commit_kv_, params_, ctx_layers_, stream, enable_pdl_);
     run_layers(bucket, tree_opt_in_ || bucket > k_tree_min_pos, stream);

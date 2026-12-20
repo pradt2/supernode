@@ -152,6 +152,7 @@ class Dspark final : public DeviceDrafter {
     bool min_confidence_explicit_ = false;
 
     SharedWeights shared_{};
+    const uint16_t* embed_bf16_dev_ = nullptr;
     cuda::Heap heap_;
     cuda::MappedHost w1_host_;
     std::optional<cuda::MappedHost> checkpoint_host_;
