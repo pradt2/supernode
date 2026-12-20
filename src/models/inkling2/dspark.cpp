@@ -886,7 +886,7 @@ void Dspark::init_scratch_and_shortlist(const std::optional<std::filesystem::pat
 
     short_in_.assign(static_cast<std::size_t>(vocab_), 0);
     int taken = 0;
-    const int target_shortlist = std::min(k_shortlist_rows, vocab_);
+    const int target_shortlist = direct_markov_head_ ? vocab_ : std::min(k_shortlist_rows, vocab_);
     std::vector<uint32_t> custom_ranks;
     std::span<const uint32_t> ranks = kd::shortlist_ranks();
     if (shortlist_path.has_value()) {
