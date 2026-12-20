@@ -1375,12 +1375,13 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
     } else {
         kdense::proj(h, k_gamma, short_head_, seg_short_, 1, base_, facts_, paths_, stream);
     }
-    kd::topk_candidates(base_, max_tokens_, short_head_.rows, short_map_, cand_val_, cand_idx_,
+    const int proposal_steps = tree_mode ? k_gamma : max_tokens_;
+    kd::topk_candidates(base_, proposal_steps, short_head_.rows, short_map_, cand_val_, cand_idx_,
                         cand_row_, topk_ws_, stream, enable_pdl_, seg_short_ + 1);
     const auto* w1_anchor = static_cast<const uint16_t*>(w1_host_.device_ptr());
     if (fp32_markov_) {
         kd::markov_pre_f32(static_cast<const float*>(rnn_w_), h, f_rnn_, part_, stream,
-                           enable_pdl_, max_tokens_);
+                           enable_pdl_, proposal_steps);
         kd::markov_decode_f32(
             static_cast<const float*>(rnn_w_), static_cast<const float*>(rnn_b_), w1_rows_,
             w1_anchor, tok_to_row_, part_, fold_w_, fold_s_, static_cast<const float*>(fold_b_),
@@ -1389,10 +1390,10 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
             k_logits_stride_elems, tokens_, conf_, qstats_, params_, markov_bar_,
             markov_grid_ctas_, stream, enable_pdl_, effective_min_confidence(),
             direct_markov_head_, (tree_mode || emit_linear_tree_) ? tree_prop_ : nullptr,
-            tree_mode ? tree_ws_ : nullptr, max_tokens_);
+            tree_mode ? tree_ws_ : nullptr, proposal_steps);
     } else {
         kd::markov_pre(static_cast<const uint16_t*>(rnn_w_), h, f_rnn_, part_, stream,
-                       enable_pdl_, max_tokens_);
+                       enable_pdl_, proposal_steps);
         kd::markov_decode(static_cast<const uint16_t*>(rnn_w_),
                           static_cast<const uint16_t*>(rnn_b_), w1_rows_, w1_anchor, tok_to_row_,
                           part_, fold_w_, fold_s_, static_cast<const uint16_t*>(fold_b_),
@@ -1402,7 +1403,7 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
                           markov_bar_, markov_grid_ctas_, stream, enable_pdl_,
                           effective_min_confidence(), direct_markov_head_,
                           (tree_mode || emit_linear_tree_) ? tree_prop_ : nullptr,
-                          tree_mode ? tree_ws_ : nullptr, max_tokens_);
+                          tree_mode ? tree_ws_ : nullptr, proposal_steps);
     }
 }
 
