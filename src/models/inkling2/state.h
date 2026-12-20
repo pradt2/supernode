@@ -91,6 +91,8 @@ struct DecodeOut {
     int m = 0;
     bool has_history = false;
     uint16_t* xf = nullptr;
+    float* taps_f32 = nullptr;
+    float* xf_f32 = nullptr;
     float* logits = nullptr;
     uint16_t* taps = nullptr;
     float* hist_attn = nullptr;

@@ -31,6 +31,7 @@ struct MixKernelArgs {
     const float* norm_w;
     __nv_bfloat16* out_bf16;
     float* out_f32;
+    float* out_norm_f32;
     __nv_bfloat16* new_bf16;
     int64_t new_bf16_stride;
     __nv_bfloat16* out_copy;
@@ -329,6 +330,9 @@ __device__ __forceinline__ void mix_token(const MixKernelArgs& a, int m, float* 
                     const float4 o = make_float4(n.x * g.x, n.y * g.y, n.z * g.z, n.w * g.w);
                     if (do_global) {
                         store_bf16x4(a.out_bf16 + row + ch(u), o);
+                        if (a.out_norm_f32) {
+                            *reinterpret_cast<float4*>(a.out_norm_f32 + row + ch(u)) = o;
+                        }
                         if (a.out_copy) store_bf16x4(a.out_copy + m * a.out_copy_stride + ch(u), o);
                     }
                     if constexpr (LocalOut) {
@@ -430,6 +434,10 @@ __device__ __forceinline__ void mix_token(const MixKernelArgs& a, int m, float* 
                             if (do_global) {
                                 store_bf16x4(
                                     a.out_bf16 + static_cast<std::size_t>(j) * a.m * k_h + row + ch(u), o);
+                                if (a.out_norm_f32) {
+                                    *reinterpret_cast<float4*>(a.out_norm_f32 +
+                                        static_cast<std::size_t>(j) * a.m * k_h + row + ch(u)) = o;
+                                }
                                 if (j == 0 && a.out_copy) {
                                     store_bf16x4(a.out_copy + m * a.out_copy_stride + ch(u), o);
                                 }
@@ -495,8 +503,9 @@ __device__ __forceinline__ void mix_prefill_one(const MixKernelArgs& a, int m,
             const float rinv = rsqrtf(ss[0] / k_h + k_eps);
             const float4 g = __ldg(reinterpret_cast<const float4*>(a.norm_w + ch));
             const float4 n = scale4(nw, rinv);
-            store_bf16x4(a.out_bf16 + row + ch,
-                         make_float4(n.x * g.x, n.y * g.y, n.z * g.z, n.w * g.w));
+            const float4 o = make_float4(n.x * g.x, n.y * g.y, n.z * g.z, n.w * g.w);
+            store_bf16x4(a.out_bf16 + row + ch, o);
+            if (a.out_norm_f32) *reinterpret_cast<float4*>(a.out_norm_f32 + row + ch) = o;
         }
         return;
     } else {
@@ -557,9 +566,13 @@ __device__ __forceinline__ void mix_prefill_one(const MixKernelArgs& a, int m,
                 const float4 g = __ldg(
                     reinterpret_cast<const float4*>(a.norm_w + static_cast<std::size_t>(j) * k_h + ch));
                 const float4 n = scale4(mixed[j], r);
-                store_bf16x4(
-                    a.out_bf16 + static_cast<std::size_t>(j) * a.m * k_h + row + ch,
-                    make_float4(n.x * g.x, n.y * g.y, n.z * g.z, n.w * g.w));
+                const float4 o = make_float4(n.x * g.x, n.y * g.y, n.z * g.z, n.w * g.w);
+                store_bf16x4(a.out_bf16 + static_cast<std::size_t>(j) * a.m * k_h + row + ch,
+                             o);
+                if (a.out_norm_f32) {
+                    *reinterpret_cast<float4*>(a.out_norm_f32 +
+                        static_cast<std::size_t>(j) * a.m * k_h + row + ch) = o;
+                }
             }
         }
     }
@@ -1411,9 +1424,12 @@ MixKernelArgs validate_mix_args(const Mix& p) {
     a.queries = p.queries;
     SEPPIA_CHECK(skip || a.queries != nullptr, "dense::mix: queries required");
     a.out_f32 = p.out_f32;
+    a.out_norm_f32 = p.out_norm_f32;
     a.out_bf16 = static_cast<__nv_bfloat16*>(p.out_bf16);
     a.norm_w = a.out_bf16 ? p.norm_w : nullptr;
     SEPPIA_CHECK(!a.out_bf16 || a.norm_w != nullptr, "dense::mix: norm_w required with out_bf16");
+    SEPPIA_CHECK(!a.out_norm_f32 || a.out_bf16,
+                 "dense::mix: normalized f32 output requires bf16 output");
     a.new_bf16 = static_cast<__nv_bfloat16*>(p.new_bf16);
     a.new_bf16_stride = p.new_bf16_stride;
     a.out_copy = static_cast<__nv_bfloat16*>(p.out_copy);
@@ -1429,7 +1445,8 @@ MixKernelArgs validate_mix_args(const Mix& p) {
                           (a.copies[c].src_stride % 4 == 0) && (a.copies[c].dst_stride % 4 == 0)),
                      "dense::mix: row copies require 16-byte alignment");
     }
-    SEPPIA_CHECK(a.out_f32 || a.out_bf16 || a.partial || a.new_bf16, "dense::mix: no output");
+    SEPPIA_CHECK(a.out_f32 || a.out_norm_f32 || a.out_bf16 || a.partial || a.new_bf16,
+                 "dense::mix: no output");
     a.m = p.m;
     a.zero_opaque = 0u;
     return a;

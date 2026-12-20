@@ -628,6 +628,7 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
     auto y2 = c.alloc<float>(t_len, k_hidden);
     auto taps =
         record_taps ? c.alloc<uint16_t>(t_len, k_num_taps * k_hidden) : nn::Tensor<uint16_t>{};
+    auto taps_f32 = record_taps ? c.alloc<float>(4 * t_len, k_hidden) : nn::Tensor<float>{};
     auto blas_ws = c.alloc_ws(blas::k_default_workspace_bytes);
 
     const gpu::Paths& paths = cfg_.profile.precision.paths;
@@ -657,20 +658,30 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
         const edit::Visit prev_mlp_edit = prev_v >= 0 ? edit_.mlp_at(prev_v) : edit::Visit{};
         auto msgs_buf = msgs ? c.alloc<float>(4 * t_len, k_hidden) : nn::Tensor<float>{};
 
+        const int tap_before = tap;
         prefill_visit_attn(c, v, l, p, t_len, pos0, kpos_rows, layer, rb, bt, part.data, y2.data,
                            hid, base, write, prev_mlp_edit, msgs, record_taps, tap, taps.data,
                            msgs_buf.data, y.data, blas_ws, paths, no_pdl_paths);
         prefill_visit_moe(c, v, t_len, layer, bt, hid, boundary, msgs, msgs_buf.data, y.data,
                           part.data, y2.data, blas_ws, paths);
+        if (record_taps && !c.is_measuring() && tap > tap_before && tap_before < 3) {
+            float* dst = taps_f32.data + static_cast<std::size_t>(tap_before) * t_len * k_hidden;
+            dense::Mix tap_mix = make_mix_args(t_len, nullptr, 0, part.data, y2.data, {}, nullptr,
+                                               nullptr, 1, nullptr, nullptr, dst);
+            dense::mix(tap_mix, paths, c.stream);
+        }
         prev_v = v;
     }
 
     auto xf = c.alloc<uint16_t>(t_len, k_hidden);
+    float* xf_f32 = record_taps ? taps_f32.data + static_cast<std::size_t>(3) * t_len * k_hidden
+                                : nullptr;
     if (c.is_measuring()) return;
 
     dense::Mix fp = make_mix_args(t_len, bt->final_blocks_dev, 4, part.data, y2.data,
                                   edit_.mlp_at(prev_v), nullptr, weights_->final_query, 1,
                                   weights_->final_norm, xf.data, nullptr);
+    fp.out_norm_f32 = xf_f32;
     dense::block_residual_prefill(fp, c.stream);
 
     if (record_taps) {
@@ -689,7 +700,8 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
             draft::sanitize_tokens(chunk_tokens, sanitized, k_image_placeholder_token_id);
             draft_toks = sanitized;
         }
-        drafter->note_prompt(draft_toks, record_taps ? taps.data : nullptr, pos0, c.stream);
+        drafter->note_prompt_with_f32_taps(draft_toks, record_taps ? taps.data : nullptr,
+                                            record_taps ? taps_f32.data : nullptr, pos0, c.stream);
     }
 
     if (emit_last_logits) {

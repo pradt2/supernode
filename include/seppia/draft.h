@@ -91,6 +91,14 @@ class Drafter {
     virtual void note_prompt(std::span<const int32_t> tokens, const uint16_t* taps_bf16_dev,
                              int start_token_pos, Stream stream) = 0;
 
+    virtual void note_prompt_with_f32_taps(std::span<const int32_t> tokens,
+                                           const uint16_t* taps_bf16_dev,
+                                           const float* taps_f32_dev, int start_token_pos,
+                                           Stream stream) {
+        (void)taps_f32_dev;
+        note_prompt(tokens, taps_bf16_dev, start_token_pos, stream);
+    }
+
     virtual Proposal propose(int32_t anchor_token, int token_pos, float temperature,
                              uint64_t seed, Stream stream) = 0;
 
@@ -100,10 +108,33 @@ class Drafter {
                              int first_verified_pos, float temperature,
                              uint64_t seed, Stream stream) = 0;
 
+    virtual Proposal advance_with_f32_taps(std::span<const int32_t> verified_tokens,
+                                           const int32_t* verified_tokens_dev,
+                                           const uint16_t* verified_taps_bf16_dev,
+                                           const float* taps_f32_dev, int taps_f32_rows,
+                                           int first_verified_pos, float temperature,
+                                           uint64_t seed, Stream stream) {
+        (void)taps_f32_dev;
+        (void)taps_f32_rows;
+        return advance(verified_tokens, verified_tokens_dev, verified_taps_bf16_dev,
+                       first_verified_pos, temperature, seed, stream);
+    }
+
     virtual void finish_round(std::span<const int32_t> accepted_tokens,
                               const int32_t* accepted_tokens_dev,
                               const uint16_t* verified_taps_bf16_dev,
                               int first_accepted_pos, Stream stream) = 0;
+
+    virtual void finish_round_with_f32_taps(std::span<const int32_t> accepted_tokens,
+                                            const int32_t* accepted_tokens_dev,
+                                            const uint16_t* verified_taps_bf16_dev,
+                                            const float* taps_f32_dev, int taps_f32_rows,
+                                            int first_accepted_pos, Stream stream) {
+        (void)taps_f32_dev;
+        (void)taps_f32_rows;
+        finish_round(accepted_tokens, accepted_tokens_dev, verified_taps_bf16_dev,
+                     first_accepted_pos, stream);
+    }
 
     virtual int wide_draft_tokens(std::span<int32_t>, float) const noexcept { return 0; }
     virtual void on_wide_round(int, int) noexcept {}

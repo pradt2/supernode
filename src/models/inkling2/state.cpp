@@ -171,6 +171,8 @@ DecodeOut layout_decode_out(Bump& b, int m, bool has_history) {
     out.has_history = has_history;
     const std::size_t mh = static_cast<std::size_t>(m) * k_hidden;
     out.xf = b.alloc<uint16_t>(mh);
+    out.taps_f32 = b.alloc<float>(4 * mh);
+    out.xf_f32 = out.taps_f32 + 3 * mh;
     out.logits = b.alloc<float>(static_cast<std::size_t>(m) * k_logits_stride);
     out.taps = b.alloc<uint16_t>(static_cast<std::size_t>(m) * k_num_taps * k_hidden);
     if (has_history) {

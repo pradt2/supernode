@@ -1228,12 +1228,14 @@ void Dspark::run_small_commit(Stream stream) {
     kd::commit_store(commit_kv_, params_, ctx_layers_, stream, enable_pdl_);
 }
 
-void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos, Stream stream) {
+void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos, Stream stream,
+                         const float* taps_f32_dev, int taps_f32_rows) {
     if (rows <= 0) return;
     SEPPIA_CHECK(taps_bf16_dev != nullptr && start_pos >= 0,
                  "draft::dspark: invalid taps pointer or start_pos");
     if (rows <= k_block) {
-        kd::set_commit(params_, taps_bf16_dev, rows, start_pos, stream);
+        kd::set_commit(params_, taps_bf16_dev, rows, start_pos, stream, taps_f32_dev,
+                       taps_f32_rows);
         if (commit_graph_.is_ready()) {
             commit_graph_.launch(stream);
         } else {
@@ -1283,7 +1285,9 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
                         f_norm_, f_rnn_, stream, enable_pdl_);
         if (fp32_markov_) {
             kd::mix_rmsnorm_f32(taps_bf16_dev + std::size_t(rows - 1) * 4 * k_hidden,
-                                alpha_f32_ + 12, f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
+                                alpha_f32_ + 12, taps_f32_dev,
+                                taps_f32_rows > 0 ? taps_f32_rows : rows, rows - 1,
+                                f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
         }
     }
     mark_global_written(start_pos, start_pos + rows);
@@ -1336,7 +1340,8 @@ bool Dspark::has_round_binding(const kd::RoundInputs& in) const noexcept {
         return false;
     }
     for (int i = 0; i < in.num_widths; ++i) {
-        if (round_.widths[i] != in.widths[i] || round_.taps_bf16[i] != in.taps_bf16[i]) {
+        if (round_.widths[i] != in.widths[i] || round_.taps_bf16[i] != in.taps_bf16[i] ||
+            round_.taps_f32[i] != in.taps_f32[i]) {
             return false;
         }
     }
@@ -1466,10 +1471,18 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
 
 void Dspark::note_prompt(std::span<const int32_t> tokens, const uint16_t* taps_bf16_dev,
                          int start_token_pos, Stream stream) {
+    note_prompt_with_f32_taps(tokens, taps_bf16_dev, nullptr, start_token_pos, stream);
+}
+
+void Dspark::note_prompt_with_f32_taps(std::span<const int32_t> tokens,
+                                       const uint16_t* taps_bf16_dev,
+                                       const float* taps_f32_dev, int start_token_pos,
+                                       Stream stream) {
     last_stream_ = stream;
     if (tokens.empty()) return;
     note_tokens(tokens, stream);
-    commit_taps(taps_bf16_dev, static_cast<int>(tokens.size()), start_token_pos, stream);
+    commit_taps(taps_bf16_dev, static_cast<int>(tokens.size()), start_token_pos, stream,
+                taps_f32_dev, static_cast<int>(tokens.size()));
 }
 
 Proposal Dspark::propose(int32_t anchor_token, int token_pos, float temperature, uint64_t seed,
@@ -1489,6 +1502,16 @@ Proposal Dspark::advance(std::span<const int32_t> verified_tokens,
                          const int32_t* verified_tokens_dev,
                          const uint16_t* verified_taps_bf16_dev, int first_verified_pos,
                          float temperature, uint64_t seed, Stream stream) {
+    return advance_with_f32_taps(verified_tokens, verified_tokens_dev, verified_taps_bf16_dev,
+                                  nullptr, 0, first_verified_pos, temperature, seed, stream);
+}
+
+Proposal Dspark::advance_with_f32_taps(std::span<const int32_t> verified_tokens,
+                                       const int32_t* verified_tokens_dev,
+                                       const uint16_t* verified_taps_bf16_dev,
+                                       const float* taps_f32_dev, int taps_f32_rows,
+                                       int first_verified_pos, float temperature, uint64_t seed,
+                                       Stream stream) {
     last_stream_ = stream;
     SEPPIA_CHECK(!verified_tokens.empty(), "draft::dspark::advance: verified_tokens is empty");
     SEPPIA_CHECK(first_verified_pos >= 1, "draft::dspark::advance: first_verified_pos must be >= 1");
@@ -1500,7 +1523,8 @@ Proposal Dspark::advance(std::span<const int32_t> verified_tokens,
 
     note_tokens(verified_tokens, stream);
     ensure_seed(seed, stream);
-    commit_taps(verified_taps_bf16_dev, commit_rows, commit_start, stream);
+    commit_taps(verified_taps_bf16_dev, commit_rows, commit_start, stream, taps_f32_dev,
+                taps_f32_rows);
 
     if (verified_tokens_dev != nullptr) {
         kd::set_inputs(params_, 0, next_pos, temperature, stream);
@@ -1521,6 +1545,15 @@ void Dspark::finish_round(std::span<const int32_t> accepted_tokens,
                           const int32_t* accepted_tokens_dev,
                           const uint16_t* verified_taps_bf16_dev, int first_accepted_pos,
                           Stream stream) {
+    finish_round_with_f32_taps(accepted_tokens, accepted_tokens_dev, verified_taps_bf16_dev,
+                                nullptr, 0, first_accepted_pos, stream);
+}
+
+void Dspark::finish_round_with_f32_taps(std::span<const int32_t> accepted_tokens,
+                                        const int32_t* accepted_tokens_dev,
+                                        const uint16_t* verified_taps_bf16_dev,
+                                        const float* taps_f32_dev, int taps_f32_rows,
+                                        int first_accepted_pos, Stream stream) {
     (void)accepted_tokens_dev;
     last_stream_ = stream;
     SEPPIA_CHECK(first_accepted_pos >= 1,
@@ -1530,7 +1563,8 @@ void Dspark::finish_round(std::span<const int32_t> accepted_tokens,
     if (!accepted_tokens.empty()) note_tokens(accepted_tokens, stream);
     const int commit_rows = static_cast<int>(accepted_tokens.size()) + 1;
     const int commit_start = first_accepted_pos - 1;
-    commit_taps(verified_taps_bf16_dev, commit_rows, commit_start, stream);
+    commit_taps(verified_taps_bf16_dev, commit_rows, commit_start, stream, taps_f32_dev,
+                taps_f32_rows);
 }
 
 void Dspark::transfer_checkpoint(bool save, bool transfer_global, int token_len, Stream stream) {

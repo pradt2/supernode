@@ -218,6 +218,7 @@ struct Mix {
     const float* norm_w = nullptr;
     void* out_bf16 = nullptr;
     float* out_f32 = nullptr;
+    float* out_norm_f32 = nullptr;
     void* new_bf16 = nullptr;
     int64_t new_bf16_stride = 0;
     void* out_copy = nullptr;

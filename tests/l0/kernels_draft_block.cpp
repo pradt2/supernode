@@ -80,6 +80,7 @@ bool test_mix_rmsnorm(const GpuContext& ctx, Rng& rng) {
 bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
     constexpr int rows = 3;
     const auto taps_f = randn_bf16(rng, static_cast<std::size_t>(rows) * 4 * k_h, 0.5);
+    const auto taps_f32 = randn(rng, static_cast<std::size_t>(4 * rows) * k_h, 0.5);
     const auto alpha = randn(rng, 4, 0.5);
     const auto mix_weight = randn(rng, k_h, 0.3);
     std::vector<uint16_t> taps = to_bf16(taps_f);
@@ -88,8 +89,8 @@ bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
         std::vector<double> mixed(k_h);
         for (int c = 0; c < k_h; ++c) {
             for (int j = 0; j < 4; ++j) {
-                const std::size_t at = std::size_t(r) * 4 * k_h + std::size_t(j) * k_h + c;
-                mixed[c] += static_cast<double>(bf16_to_f32(taps[at])) * alpha[j];
+                const std::size_t at = std::size_t(j) * rows * k_h + std::size_t(r) * k_h + c;
+                mixed[c] += static_cast<double>(taps_f32[at]) * alpha[j];
             }
         }
         double ss = 0.0;
@@ -100,15 +101,16 @@ bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
         }
     }
     DeviceArray<uint16_t> d_taps(taps);
-    DeviceArray<float> d_alpha(alpha), d_mix_weight(mix_weight), d_mix(std::size_t(rows) * k_h);
+    DeviceArray<float> d_alpha(alpha), d_taps_f32(taps_f32), d_mix_weight(mix_weight),
+        d_mix(std::size_t(rows) * k_h);
     for (int r = 0; r < rows; ++r) {
         kd::mix_rmsnorm_f32(d_taps.get() + std::size_t(r) * 4 * k_h, d_alpha.get(),
-                            d_mix_weight.get(), d_mix.get() + std::size_t(r) * k_h,
-                            ctx.stream.get());
+                            d_taps_f32.get(), rows, r, d_mix_weight.get(),
+                            d_mix.get() + std::size_t(r) * k_h, ctx.stream.get());
     }
 
     DeviceArray<kd::Params> d_params(1);
-    kd::set_commit(d_params.get(), d_taps.get(), rows, 0, ctx.stream.get());
+    kd::set_commit(d_params.get(), d_taps.get(), rows, 0, ctx.stream.get(), d_taps_f32.get(), rows);
     DeviceArray<float> d_commit(k_h);
     kd::commit_mix_f32(d_params.get(), d_alpha.get(), d_mix_weight.get(), d_commit.get(),
                        ctx.stream.get());

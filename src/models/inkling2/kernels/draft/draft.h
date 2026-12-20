@@ -63,12 +63,15 @@ struct Params {
     int32_t commit_rows = 0;
     int32_t round_start = 0;
     const uint16_t* commit_taps_bf16 = nullptr;
+    const float* commit_taps_f32 = nullptr;
+    int32_t commit_taps_f32_rows = 0;
 };
 
 inline constexpr int k_max_round_widths = 4;
 
 struct RoundInputs {
     const uint16_t* taps_bf16[k_max_round_widths] = {};
+    const float* taps_f32[k_max_round_widths] = {};
     int widths[k_max_round_widths] = {};
     int num_widths = 0;
     const int32_t* width_dev = nullptr;
@@ -294,7 +297,8 @@ inline Workspace bind_workspace(void* scratch_ptr, void* counter_ptr, int max_nk
 void set_inputs(Params* p, int32_t anchor, int32_t pos, float temperature, Stream stream);
 void set_commit_start(Params* p, int32_t start, Stream stream);
 void set_seed(Params* p, uint64_t seed, Stream stream);
-void set_commit(Params* p, const uint16_t* taps_bf16, int rows, int32_t start, Stream stream);
+void set_commit(Params* p, const uint16_t* taps_bf16, int rows, int32_t start, Stream stream,
+                const float* taps_f32 = nullptr, int taps_f32_rows = 0);
 
 void mix_rmsnorm(const uint16_t* taps_bf16, int rows, const uint16_t* alpha_bf16,
                  const uint16_t* weight_bf16, uint16_t* out_bf16, Stream stream,
@@ -312,7 +316,8 @@ void commit_mix_f32(const Params* p, const float* alpha_f32, const float* f_norm
                     float* f_rnn_f32, Stream stream, bool enable_pdl = false);
 
 void mix_rmsnorm_f32(const uint16_t* taps_bf16, const float* alpha_f32,
-                     const float* weight_f32, float* out_f32, Stream stream,
+                     const float* taps_f32, int rows, int row, const float* weight_f32,
+                     float* out_f32, Stream stream,
                      bool enable_pdl = false);
 
 void commit_store(const float* kv_f32, const Params* p, const CtxLayers& layers, Stream stream,

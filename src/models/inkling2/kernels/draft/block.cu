@@ -107,10 +107,13 @@ __global__ void set_seed_kernel(Params* p, uint64_t seed) {
     p->draws = 0;
 }
 
-__global__ void set_commit_kernel(Params* p, const uint16_t* taps, int rows, int32_t start) {
+__global__ void set_commit_kernel(Params* p, const uint16_t* taps, int rows, int32_t start,
+                                  const float* taps_f32, int taps_f32_rows) {
     p->commit_taps_bf16 = taps;
     p->commit_rows = rows;
     p->start = start;
+    p->commit_taps_f32 = taps_f32;
+    p->commit_taps_f32_rows = taps_f32_rows;
 }
 
 __global__ void __launch_bounds__(k_row_threads)
@@ -171,6 +174,7 @@ __global__ void __launch_bounds__(k_row_threads)
 }
 
 __device__ __forceinline__ void mix_rmsnorm_f32_body(const uint16_t* taps,
+                                                      const float* taps_f32, int rows, int row,
                                                       const float* alpha,
                                                       const float* weight, float* out,
                                                       float* scratch) {
@@ -179,7 +183,16 @@ __device__ __forceinline__ void mix_rmsnorm_f32_body(const uint16_t* taps,
 #pragma unroll
     for (int j = 0; j < 4; ++j) {
         float x[8];
-        unpack_bf16x8(*reinterpret_cast<const uint4*>(taps + std::size_t(j) * k_hidden + col), x);
+        if (taps_f32 != nullptr) {
+            const float* tap = taps_f32 + std::size_t(j) * rows * k_hidden +
+                               std::size_t(row) * k_hidden;
+            const float4 x0 = __ldg(reinterpret_cast<const float4*>(tap + col));
+            const float4 x1 = __ldg(reinterpret_cast<const float4*>(tap + col + 4));
+            x[0] = x0.x; x[1] = x0.y; x[2] = x0.z; x[3] = x0.w;
+            x[4] = x1.x; x[5] = x1.y; x[6] = x1.z; x[7] = x1.w;
+        } else {
+            unpack_bf16x8(*reinterpret_cast<const uint4*>(taps + std::size_t(j) * k_hidden + col), x);
+        }
 #pragma unroll
         for (int e = 0; e < 8; ++e) m[e] = fmaf(x[e], alpha[j], m[e]);
     }
@@ -195,12 +208,13 @@ __device__ __forceinline__ void mix_rmsnorm_f32_body(const uint16_t* taps,
 }
 
 __global__ void __launch_bounds__(k_row_threads)
-    mix_rmsnorm_f32_kernel(const uint16_t* taps, const float* alpha,
+    mix_rmsnorm_f32_kernel(const uint16_t* taps, const float* taps_f32, int rows, int row,
+                           const float* alpha,
                            const float* __restrict__ weight, float* out) {
     __shared__ float scratch[33];
     pdl_trigger();
     pdl_wait();
-    mix_rmsnorm_f32_body(taps, alpha, weight, out, scratch);
+    mix_rmsnorm_f32_body(taps, taps_f32, rows, row, alpha, weight, out, scratch);
 }
 
 __global__ void __launch_bounds__(k_row_threads)
@@ -211,7 +225,8 @@ __global__ void __launch_bounds__(k_row_threads)
     pdl_wait();
     const uint16_t* taps = p->commit_taps_bf16 +
                            std::size_t(p->commit_rows - 1) * 4 * k_hidden;
-    mix_rmsnorm_f32_body(taps, alpha, weight, out, scratch);
+    mix_rmsnorm_f32_body(taps, p->commit_taps_f32, p->commit_taps_f32_rows,
+                         p->commit_rows - 1, alpha, weight, out, scratch);
 }
 
 __global__ void __launch_bounds__(32 * k_rope_cta_warps)
@@ -293,18 +308,27 @@ __global__ void __launch_bounds__(k_row_threads)
     int n = 0;
     int anchor = 0;
     const uint16_t* taps = nullptr;
+    const float* taps_f32 = nullptr;
     if constexpr (k_round) {
         const int width = *in.width_dev;
         const int start = p->round_start;
         n = *in.accepted_dev + 1;
         taps = in.taps_bf16[0];
+        taps_f32 = in.taps_f32[0];
+        int taps_f32_rows = in.widths[0];
 #pragma unroll
         for (int i = 0; i < k_max_round_widths; ++i) {
-            if (i < in.num_widths && in.widths[i] == width) taps = in.taps_bf16[i];
+            if (i < in.num_widths && in.widths[i] == width) {
+                taps = in.taps_bf16[i];
+                taps_f32 = in.taps_f32[i];
+                taps_f32_rows = in.widths[i];
+            }
         }
         anchor = p->temperature > 0.0f ? *in.next_sampled_dev : *in.next_greedy_dev;
         if (r == 0 && blockIdx.y == 0 && threadIdx.x == 0) {
             p->commit_taps_bf16 = taps;
+            p->commit_taps_f32 = taps_f32;
+            p->commit_taps_f32_rows = taps_f32_rows;
             p->commit_rows = n;
             p->start = start;
             p->anchor = anchor;
@@ -313,6 +337,7 @@ __global__ void __launch_bounds__(k_row_threads)
     } else {
         n = p->commit_rows;
         taps = p->commit_taps_bf16;
+        taps_f32 = p->commit_taps_f32;
         anchor = p->anchor;
     }
 
@@ -837,11 +862,20 @@ void set_seed(Params* p, uint64_t seed, Stream stream) {
     CUDA_CHECK(cudaGetLastError());
 }
 
-void set_commit(Params* p, const uint16_t* taps_bf16, int rows, int32_t start, Stream stream) {
+void set_commit(Params* p, const uint16_t* taps_bf16, int rows, int32_t start, Stream stream,
+                const float* taps_f32, int taps_f32_rows) {
     SEPPIA_CHECK(p != nullptr, "draft::set_commit: null params");
     SEPPIA_CHECK(rows >= 1 && rows <= k_block_tokens, "draft::set_commit: rows must be in 1..8");
     require_aligned16(taps_bf16, "draft::set_commit: taps_bf16 must be 16B-aligned");
-    set_commit_kernel<<<1, 1, 0, stream>>>(p, taps_bf16, rows, start);
+    if (taps_f32 != nullptr) {
+        require_aligned16(taps_f32, "draft::set_commit: taps_f32 must be 16B-aligned");
+        if (taps_f32_rows == 0) taps_f32_rows = rows;
+        SEPPIA_CHECK(taps_f32_rows >= rows,
+                     "draft::set_commit: taps_f32_rows must cover commit rows");
+    } else {
+        taps_f32_rows = 0;
+    }
+    set_commit_kernel<<<1, 1, 0, stream>>>(p, taps_bf16, rows, start, taps_f32, taps_f32_rows);
     CUDA_CHECK(cudaGetLastError());
 }
 
@@ -900,14 +934,19 @@ void commit_mix_f32(const Params* p, const float* alpha_f32, const float* f_norm
 }
 
 void mix_rmsnorm_f32(const uint16_t* taps_bf16, const float* alpha_f32,
-                     const float* weight_f32, float* out_f32, Stream stream,
+                     const float* taps_f32, int rows, int row, const float* weight_f32,
+                     float* out_f32, Stream stream,
                      bool enable_pdl) {
     require_aligned16(taps_bf16, "draft::mix_rmsnorm_f32: taps_bf16 must be 16B-aligned");
     require_aligned16(alpha_f32, "draft::mix_rmsnorm_f32: alpha_f32 must be 16B-aligned");
+    if (taps_f32 != nullptr) {
+        require_aligned16(taps_f32, "draft::mix_rmsnorm_f32: taps_f32 must be 16B-aligned");
+    }
+    SEPPIA_CHECK(rows >= 1 && row >= 0 && row < rows, "draft::mix_rmsnorm_f32: invalid row");
     require_aligned16(weight_f32, "draft::mix_rmsnorm_f32: weight_f32 must be 16B-aligned");
     require_aligned16(out_f32, "draft::mix_rmsnorm_f32: out_f32 must be 16B-aligned");
     launch_pdl(mix_rmsnorm_f32_kernel, dim3(1), dim3(k_row_threads), stream, enable_pdl,
-               taps_bf16, alpha_f32, weight_f32, out_f32);
+               taps_bf16, taps_f32, rows, row, alpha_f32, weight_f32, out_f32);
 }
 
 void commit_store(const float* kv_f32, const Params* p, const CtxLayers& layers, Stream stream,

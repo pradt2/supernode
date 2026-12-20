@@ -567,12 +567,19 @@ void Inkling2Runtime::decode_pass(nn::Ctx& c, int m, const DecodeOut* out, const
         auto proj_out = c.alloc<float>(m, r_rows);
         auto y = c.alloc<float>(m, k_hidden);
 
+        const int tap_before = tap;
         decode_visit_attn(c, v, l, p, m, layer, rb, out, bt, part.data, y2.data, hid, base, write,
                           prev_mlp_edit, msgs, history, record_taps, tap, pos_dev, tree_mask_dev,
                           pos_delta_dev, dense_wb, msgs_buf.data, proj_out.data, y.data);
         decode_visit_moe(c, v, m, r_rows, layer, out, bt, hid, boundary, msgs, history,
                          tree_mask_dev, dense_wb, msgs_buf.data, proj_out.data, y.data, part.data,
                          y2.data);
+        if (record_taps && tap > tap_before && tap_before < 3) {
+            float* dst = out->taps_f32 + static_cast<std::size_t>(tap_before) * m * k_hidden;
+            dense::Mix tap_mix = make_mix_args(m, nullptr, 0, part.data, y2.data, {}, nullptr,
+                                               nullptr, 1, nullptr, nullptr, dst);
+            dense::mix(tap_mix, p_cfg, c.stream);
+        }
         prev_v = v;
     }
 
@@ -581,6 +588,7 @@ void Inkling2Runtime::decode_pass(nn::Ctx& c, int m, const DecodeOut* out, const
     dense::Mix fp = make_mix_args(m, bt->final_blocks_dev, 4, part.data, y2.data,
                                   edit_.mlp_at(prev_v), nullptr, weights_->final_query, 1,
                                   weights_->final_norm, out->xf, nullptr);
+    fp.out_norm_f32 = record_taps ? out->xf_f32 : nullptr;
     if (record_taps) {
         fp.out_copy = out->taps + static_cast<std::size_t>(tap) * k_hidden;
         fp.out_copy_stride = static_cast<int64_t>(k_num_taps) * k_hidden;

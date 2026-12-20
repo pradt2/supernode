@@ -58,14 +58,29 @@ class Dspark final : public DeviceDrafter {
     void reset(Stream stream) override;
     void note_prompt(std::span<const int32_t> tokens, const uint16_t* taps_bf16_dev,
                      int start_token_pos, Stream stream) override;
+    void note_prompt_with_f32_taps(std::span<const int32_t> tokens,
+                                   const uint16_t* taps_bf16_dev,
+                                   const float* taps_f32_dev, int start_token_pos,
+                                   Stream stream) override;
     Proposal propose(int32_t anchor_token, int token_pos, float temperature, uint64_t seed,
                      Stream stream) override;
     Proposal advance(std::span<const int32_t> verified_tokens, const int32_t* verified_tokens_dev,
                      const uint16_t* verified_taps_bf16_dev, int first_verified_pos,
                      float temperature, uint64_t seed, Stream stream) override;
+    Proposal advance_with_f32_taps(std::span<const int32_t> verified_tokens,
+                                   const int32_t* verified_tokens_dev,
+                                   const uint16_t* verified_taps_bf16_dev,
+                                   const float* taps_f32_dev, int taps_f32_rows,
+                                   int first_verified_pos, float temperature, uint64_t seed,
+                                   Stream stream) override;
     void finish_round(std::span<const int32_t> accepted_tokens, const int32_t* accepted_tokens_dev,
                       const uint16_t* verified_taps_bf16_dev, int first_accepted_pos,
                       Stream stream) override;
+    void finish_round_with_f32_taps(std::span<const int32_t> accepted_tokens,
+                                    const int32_t* accepted_tokens_dev,
+                                    const uint16_t* verified_taps_bf16_dev,
+                                    const float* taps_f32_dev, int taps_f32_rows,
+                                    int first_accepted_pos, Stream stream) override;
 
     void save_checkpoint(Stream stream) override;
     void restore_checkpoint(Stream stream) override;
@@ -114,7 +129,8 @@ class Dspark final : public DeviceDrafter {
                                     Stream stream);
     void capture_graphs(Stream stream);
     void ensure_seed(uint64_t seed, Stream stream);
-    void commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos, Stream stream);
+    void commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos, Stream stream,
+                     const float* taps_f32_dev = nullptr, int taps_f32_rows = 0);
     void project_wkv_all(Stream stream);
     void run_small_commit(Stream stream);
     void run_draft(int bucket, bool tree_mode, Stream stream);

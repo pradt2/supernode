@@ -163,6 +163,7 @@ void Inkling2Runtime::prepare_spec_graphs(bool use_greedy_switch, bool use_tree_
         for (int i = 0; i < widths.n; ++i) {
             ri.widths[i] = widths.w[i];
             ri.taps_bf16[i] = scratch_->out(widths.w[i]).taps;
+            ri.taps_f32[i] = scratch_->out(widths.w[i]).taps_f32;
         }
         ri.width_dev = &dev_blk->selected_width;
         ri.accepted_dev = &scratch_->accept_result_dev->accepted;
@@ -555,6 +556,7 @@ SpecStats Inkling2Runtime::run_spec_decode(
         const bool terminal = hit_stop || hit_len || hit_cancel || hit_ctx;
 
         const uint16_t* taps_m = drafter.has_taps() ? scratch_->out(m).taps : nullptr;
+        const float* taps_f32_m = drafter.has_taps() ? scratch_->out(m).taps_f32 : nullptr;
         auto compact_tree_path = [&](int path_len) {
             const float* hist[4]{};
             hist_ptrs_for(scratch_->out(m), hist);
@@ -580,10 +582,11 @@ SpecStats Inkling2Runtime::run_spec_decode(
                 for (int i = 0; i < keep_acc; ++i) {
                     host_blk->verified_tokens[i] = round_tokens[static_cast<std::size_t>(i)];
                 }
-                drafter.finish_round(
+                drafter.finish_round_with_f32_taps(
                     std::span<const int32_t>(round_tokens.data(),
                                              static_cast<std::size_t>(keep_acc)),
-                    keep_acc > 0 ? dev_blk->verified_tokens : nullptr, taps_m, pos + 1, s);
+                    keep_acc > 0 ? dev_blk->verified_tokens : nullptr, taps_m, taps_f32_m, m,
+                    pos + 1, s);
             }
             state_->length = pos + keep_acc + 1;
             stats.finish = finish_reason_of(hit_cancel, hit_stop, hit_len);
@@ -614,9 +617,10 @@ SpecStats Inkling2Runtime::run_spec_decode(
             for (int i = 0; i < round_len; ++i) {
                 host_blk->verified_tokens[i] = round_tokens[static_cast<std::size_t>(i)];
             }
-            prop = drafter.advance(
+            prop = drafter.advance_with_f32_taps(
                 std::span<const int32_t>(round_tokens.data(), static_cast<std::size_t>(round_len)),
-                dev_blk->verified_tokens, taps_m, pos + 1, sp.temperature, next_draft_seed(), s);
+                dev_blk->verified_tokens, taps_m, taps_f32_m, m, pos + 1, sp.temperature,
+                next_draft_seed(), s);
         }
 
         pos += round_len;
