@@ -1,0 +1,66 @@
+{
+  "label": "qwen38-q2-istadas-profiled-cache-holdout-4090-20261220",
+  "hardware": "workstation-01 / RTX 4090",
+  "source_commit": "c068d1c",
+  "model_file": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "settings": {
+    "context": 4096,
+    "kv": "bf16",
+    "drafting": "off",
+    "vram_budget": "16gb",
+    "moe_host_mb": "16gb",
+    "cached_experts_per_layer": 253,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "max_tokens_per_request": 96,
+    "evaluation_prompts": 3,
+    "evaluation_completion_tokens_each": 96
+  },
+  "profile_training": {
+    "prompts": 3,
+    "completion_tokens": [86, 96, 96],
+    "expert_selections": 132000,
+    "experts_touched": 9128,
+    "trace_cache_hit_percent": 91.8,
+    "trace_file": "qwen38-q2-istadas-moe-route-trace-hamlet-4090-20261220.csv"
+  },
+  "holdout": {
+    "prompts": [
+      "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+    ],
+    "default_id_seed": {
+      "runs": [
+        {"decode_seconds": [1.397, 1.213, 1.156], "cache_hit_percent": 92.1, "hits": 140217, "misses": 12053},
+        {"decode_seconds": [1.308, 0.986, 0.940], "cache_hit_percent": 92.1, "hits": 140155, "misses": 12103}
+      ],
+      "aggregate_decode_tok_s": [75.7, 88.1],
+      "median_aggregate_decode_tok_s": 81.9
+    },
+    "route_profile_seed": {
+      "runs": [
+        {"decode_seconds": [1.000, 0.968, 1.104], "cache_hit_percent": 94.5, "hits": 143947, "misses": 8311},
+        {"decode_seconds": [1.061, 1.095, 0.941], "cache_hit_percent": 94.5, "hits": 143967, "misses": 8304}
+      ],
+      "aggregate_decode_tok_s": [92.8, 92.0],
+      "median_aggregate_decode_tok_s": 92.4,
+      "profile_file": "qwen38-q2-istadas-moe-route-trace-hamlet-4090-20261220.csv"
+    }
+  },
+  "comparison": {
+    "profile_seed_median_speed_change_percent": 12.8,
+    "cache_hit_change_percentage_points": 2.4,
+    "formula": "aggregate decode tok/s = 285 generated decode tokens divided by summed engine decode seconds across the three requests",
+    "interpretation": "Promising internal result on this small holdout. The baseline repeats vary, and this does not establish a pass against Strata; repeat on broader prompts and compare to the fastest framework."
+  },
+  "notes": [
+    "The profile trace came from three Hamlet prompts. The holdout used three different Hamlet prompts.",
+    "Every holdout request generated the same 96-token cap in every run; this is throughput and routing evidence, not a quality check.",
+    "The route seed ranks experts independently per layer by trace count, with expert ID as the tie-break. Adaptive cache replacement stays enabled.",
+    "Route capture and profile loading are opt-in through SEPPIA_MOE_ROUTE_TRACE and SEPPIA_MOE_EXPERT_PROFILE."
+  ]
+}
