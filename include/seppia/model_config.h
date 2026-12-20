@@ -57,9 +57,14 @@ struct ModelConfig {
     int ple_vocab_base = 0;
     int ple_vocab_divisor = 0;
     float rope_theta = 10000.0f;
+    float rope_theta_swa = 10000.0f;
+    float post_norm_eps = 1e-8f;
+    float final_logit_softcapping = 0.0f;
+    float logit_scale = 1.0f;
     float rms_norm_eps = 1e-6f;
     RopeKind rope_kind = RopeKind::neox;
     bool has_vision = false;
+    bool gated_attention = false;
     bool has_mtp = false;
 
     constexpr int gqa() const noexcept { return kv_heads > 0 ? q_heads / kv_heads : 0; }
@@ -123,6 +128,30 @@ struct ModelConfig {
             .rope_kind = RopeKind::neox,
             .has_vision = true,
             .has_mtp = true,
+        };
+    }
+
+    static constexpr ModelConfig muse_glimmer_1_5_30b() noexcept {
+        return ModelConfig{
+            .hidden = 6656,
+            .num_layers = 52,
+            .num_visits = 52,
+            .q_heads = 32,
+            .kv_heads = 2,
+            .head_dim = 128,
+            .sliding_window = 2048,
+            .inter_size = 19968,
+            .vocab_size = 202048,
+            .vocab_padded = 202048,
+            .full_attn_interval = 4,
+            .rope_theta = 500000.0f,
+            .rope_theta_swa = 500000.0f,
+            .post_norm_eps = 1e-8f,
+            .final_logit_softcapping = 20.0f,
+            .logit_scale = 0.19611613f,
+            .rms_norm_eps = 1e-5f,
+            .rope_kind = RopeKind::neox,
+            .gated_attention = true,
         };
     }
 

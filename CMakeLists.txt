@@ -183,6 +183,12 @@ seppia_static_library(seppia_model_inkling2_host
 target_link_libraries(seppia_model_inkling2_host PUBLIC seppia_core_host seppia_text)
 target_link_libraries(seppia_model_inkling2_host PRIVATE nlohmann_json::nlohmann_json)
 
+seppia_static_library(seppia_model_muse_glimmer_host
+  src/models/muse_glimmer/probe.cpp
+)
+target_link_libraries(seppia_model_muse_glimmer_host PUBLIC seppia_core_host seppia_text)
+target_link_libraries(seppia_model_muse_glimmer_host PRIVATE nlohmann_json::nlohmann_json)
+
 seppia_static_library(seppia_model_qwen4_host
   src/models/qwen4/moe_host.cpp
   src/models/qwen4/ple.cpp
@@ -200,7 +206,7 @@ seppia_static_library(seppia_models_common_host
   src/models/common/suffix.cpp
 )
 target_link_libraries(seppia_models_common_host PUBLIC seppia_core_host seppia_weights seppia_text)
-target_link_libraries(seppia_models_common_host PRIVATE seppia_model_inkling2_host seppia_model_qwen4_host nlohmann_json::nlohmann_json)
+target_link_libraries(seppia_models_common_host PRIVATE seppia_model_inkling2_host seppia_model_qwen4_host seppia_model_muse_glimmer_host nlohmann_json::nlohmann_json)
 
 seppia_library(seppia_image src/image)
 seppia_link(seppia_image PUBLIC seppia_core_host)

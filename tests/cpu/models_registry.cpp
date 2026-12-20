@@ -42,6 +42,7 @@ void test_classify_arch() {
     SEPPIA_TEST_EQ(models::classify_arch("llama"), models::ArchFamily::llama);
     SEPPIA_TEST_EQ(models::classify_arch("gemma3"), models::ArchFamily::gemma);
     SEPPIA_TEST_EQ(models::classify_arch("deepseek_v3"), models::ArchFamily::deepseek);
+    SEPPIA_TEST_EQ(models::classify_arch("muse-glimmer"), models::ArchFamily::muse_glimmer);
     SEPPIA_TEST_EQ(models::classify_arch("unknown_arch"), models::ArchFamily::unknown);
 }
 
@@ -107,6 +108,16 @@ void test_detect_gguf() {
     SEPPIA_TEST_EQ(q3.config.head_dim, 128);
     SEPPIA_TEST_EQ(q3.config.inter_size, 6144);
 
+    const auto muse_path = tmp / "muse_glimmer_test.gguf";
+    write_synthetic_gguf(muse_path, "muse-glimmer");
+    const models::DetectedModel muse = models::detect_model(muse_path);
+    SEPPIA_TEST_EQ(muse.family, models::ArchFamily::muse_glimmer);
+    SEPPIA_TEST_EQ(muse.arch_name, std::string("muse-glimmer"));
+    SEPPIA_TEST_EQ(muse.config.hidden, 2048);
+    SEPPIA_TEST_EQ(muse.config.num_layers, 28);
+    SEPPIA_TEST_EQ(muse.config.head_dim, 128);
+    SEPPIA_TEST_EQ(muse.config.final_logit_softcapping, 0.0f);
+
     const auto ink_path = tmp / "inkling_test.gguf";
     write_synthetic_gguf(ink_path, "inkling2_loop");
     const models::DetectedModel ink = models::detect_model(ink_path);
@@ -140,10 +151,15 @@ void test_family_table_and_chat_format() {
 
     const models::Family* ink = models::find_family(models::ArchFamily::inkling2);
     const models::Family* q4 = models::find_family(models::ArchFamily::qwen4);
+    const models::Family* muse = models::find_family(models::ArchFamily::muse_glimmer);
     SEPPIA_TEST_CHECK(ink != nullptr && ink->default_config != nullptr && ink->chat_dialect != nullptr);
     SEPPIA_TEST_CHECK(q4 != nullptr && q4->default_config != nullptr && q4->chat_dialect != nullptr);
+    SEPPIA_TEST_CHECK(muse != nullptr && muse->default_config != nullptr);
+    SEPPIA_TEST_EQ(muse->default_config().hidden, 6656);
+    SEPPIA_TEST_EQ(muse->default_config().num_layers, 52);
     SEPPIA_TEST_EQ(models::probe_family("Inkling2ForConditionalGeneration"), ink);
     SEPPIA_TEST_EQ(models::probe_family("Qwen4MoeForConditionalGeneration"), q4);
+    SEPPIA_TEST_EQ(models::probe_family("muse-glimmer"), muse);
     SEPPIA_TEST_CHECK(models::probe_family("does_not_exist") == nullptr);
     SEPPIA_TEST_EQ(ink->chat_dialect().name, std::string_view("inkling2"));
     SEPPIA_TEST_EQ(q4->chat_dialect().name, std::string_view("chatml"));
