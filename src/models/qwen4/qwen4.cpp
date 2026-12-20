@@ -209,7 +209,10 @@ Qwen4Runtime::Qwen4Runtime(const RuntimeConfig& cfg, edit::Plan edit_plan)
 
     if (!cfg_.ple_path.has_value() && model_.hidden == 2560 && model_.num_layers == 48 &&
         model_.experts == 512 && model_.ple_layer_idx >= 0) {
-        cfg_.ple_path = find_qwen38_ple(cfg_.model_path);
+        const checkpoint::Bundle model_bundle(cfg_.model_path);
+        if (!model_bundle.contains("per_layer_token_embd.weight")) {
+            cfg_.ple_path = find_qwen38_ple(cfg_.model_path);
+        }
     }
     weights_ = load_weights(cfg_, model_, stream_.get());
     if (!cfg_.mtp_path.has_value() && !weights_->has_mtp_tensors) {
