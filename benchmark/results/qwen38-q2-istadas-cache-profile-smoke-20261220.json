@@ -1,0 +1,52 @@
+{
+  "label": "qwen38-q2-istadas-profiled-cache-seed-smoke-4090-20261220",
+  "hardware": "workstation-01 / RTX 4090",
+  "model_file": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "settings": {
+    "context": 4096,
+    "kv": "bf16",
+    "drafting": "off",
+    "moe_host_mb": 16384,
+    "vram_budget_gb": 16,
+    "cached_experts_per_layer": 253,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "prompt_tokens": 72,
+    "completion_tokens": 64
+  },
+  "route_trace": {
+    "format": "layer,expert,count CSV",
+    "records": 24576,
+    "expert_selections": 30240,
+    "experts_touched": 6971,
+    "file": "qwen38-q2-istadas-moe-route-trace-4090-smoke-20261220.csv"
+  },
+  "baseline_first_id_seed": {
+    "runs": [
+      {"decode_tok_s": 70.7, "cache_hit_percent": 77.8, "hits": 30216, "misses": 8643},
+      {"decode_tok_s": 70.2, "cache_hit_percent": 77.8, "hits": 30218, "misses": 8612}
+    ],
+    "median_decode_tok_s": 70.45
+  },
+  "route_profile_seed": {
+    "profile_file": "qwen38-q2-istadas-moe-route-trace-4090-smoke-20261220.csv",
+    "runs": [
+      {"decode_tok_s": 31.8, "cache_hit_percent": 91.9, "hits": 35709, "misses": 3138},
+      {"decode_tok_s": 97.6, "cache_hit_percent": 92.3, "hits": 35869, "misses": 2982},
+      {"decode_tok_s": 81.0, "cache_hit_percent": 92.5, "hits": 35903, "misses": 2927}
+    ],
+    "median_decode_tok_s": 81.0
+  },
+  "comparison": {
+    "median_decode_speed_change_percent": 15.0,
+    "cache_hit_change_percentage_points": "77.8% to 91.9-92.5%",
+    "interpretation": "Promising one-prompt smoke, not a compatibility result. One profile-seeded timing was a low outlier; repeat with a multi-prompt trace and controlled warm runs before selecting the cache policy."
+  },
+  "notes": [
+    "All runs used the same 72-token chat prompt and 64-token cap; the request ended in reasoning output at the cap, so this is routing and throughput evidence only, not a quality check.",
+    "Profile ranks experts independently per layer by trace count, then expert ID for ties. The cache keeps its normal adaptive replacement behavior after startup seeding.",
+    "Route collection and cache seeding are opt-in through SEPPIA_MOE_ROUTE_TRACE and SEPPIA_MOE_EXPERT_PROFILE."
+  ]
+}

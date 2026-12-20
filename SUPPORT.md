@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Evidence baseline:** `ccdd369`
+**Updated:** 2026-12-20 · **Evidence baseline:** `c068d1c`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Results up to 5% slower count as `pass*`; investigate the gap later if budget permits. More than 5% slower does not pass. Source presence or compilation alone does not pass this gate.
 
@@ -125,6 +125,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Dense GGUF Q2_0 and Q3_K blocks | Loader, synthetic kernels and real-tensor parity passed | Commits `b041d11`–`c0ba663`; Qwen PLE key/table, Q3_K embedding rows and Q5_K output-head rows pass on workstation |
 | Qwen38-shaped Q2_0 MoE expert path | Targeted regression passed | Commits `3ff6daf`–`a23d268`; M=1 and M=4 Q2_0 expert up/down comparisons pass after `72fd268` fixed adjacent pair ordering |
 | Qwen38 Q2_0 expert kernel throughput | Measured; simple load coalescing not useful | `SEPPIA_MOE_BENCH=1` measures the model shape; grouping Q2 bytes changed M=1 up/down from 16.03/14.62 μs to 16.02/14.61 μs, so the trial was reverted. [record](benchmark/results/qwen38-q2-istadas-expert-kernel-4090-20261220.json) |
+| Qwen38 Q2_0 route profiling and ranked cache seed | Built and exercised on RTX 4090 | `SEPPIA_MOE_ROUTE_TRACE` exports per-layer route counts; `SEPPIA_MOE_EXPERT_PROFILE` seeds each layer's available slots by those counts. The same 64-token prompt ran with both default and profile order; [smoke evidence](benchmark/results/qwen38-q2-istadas-cache-profile-smoke-20261220.json) |
 | Muse GGUF family/config registry | Passed | Commit `4228323`; built and ran `test_models_registry` from a GitHub clone on workstation |
 | Native Muse CUDA build | Passed | Commit `a78d7d3`; clean clone at `/opt/inference-lab/supernode`, `sm89` Release build |
 | Muse Q4_K model load and generation smoke | Passed | 262144 context; short arithmetic prompt returned `4`; model uses its embedded chat template |
@@ -135,6 +136,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Supernode Qwen4 UD-Q2_K_XL runtime | Measured; structure passed | 271.5 weighted wall tok/s vs Seppia v0.6.4's 244.7 on the same Hamlet prompts and shared MTP draft 1; quality comparison pending |
 | Supernode Qwen 3.8 ISTA-DAS IQ3_S load smoke | Passed | Loaded the mixed-format model and scored 24 tokens at 22.5 tok/s; this tiny corpus is only a load smoke, not quality evidence; [record](benchmark/results/qwen38-iq3s-supernode-ppl-20261220.json) |
 | Supernode Qwen 3.8 ISTA-DAS Q2_0 smoke | Quality passed; speed not passed | Same 24-token corpus PPL is 7.43 after expert fix; matched 3-prompt uncached comparison is 77.3 wall / 91.3 engine decode tok/s vs Strata 85.1 / 125.7. [comparison](benchmark/results/qwen38-q2-istadas-supernode-cache-vs-strata-4090-short-20261220.json) |
+| Supernode Qwen 3.8 Q2_0 route-profile cache seed | Prototype works; multi-prompt speed check pending | A 64-token route trace seeded 253 experts/layer; matched one-prompt medians show 77.8%→91.9–92.5% cache hits and 70.45→81.0 decode tok/s. One of three profiled timings was a 31.8 tok/s outlier, so this is not yet a selected cache policy. [trace](benchmark/results/qwen38-q2-istadas-moe-route-trace-4090-smoke-20261220.csv), [run record](benchmark/results/qwen38-q2-istadas-cache-profile-smoke-20261220.json) |
 | Strata Qwen 3.8 ISTA-DAS Q2_0 short comparison | Measured; quality passed | Matched three 74-token prompts and sampling, 128-token cap: 85.1 weighted API wall / 125.7 engine decode tok/s; profiled cache hit rate 89.8–96.6% |
 | Strata Qwen 3.8 IQ3_S rerun | Measured; structure passed | 148.8 weighted wall tok/s at 262144 context with MTP4 adaptive speculation; [result](benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json) |
 | Unsloth Qwen 3.8 Q4_K_XL load | Blocked before inference | Q5_1 GGUF types parse and the model begins loading. The existing per-layer GPU residency plan fails: at 18 GiB VRAM it needs 56.3 GiB pinned host RAM, above the 45.8 GiB available; a smaller offload target leaves too many full layers on GPU and hits CUDA OOM |
@@ -159,5 +161,5 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 ## Next gates
 
 1. Compare Inkling DSpark proposal logits and recurrent state with NInfer; keep automatic drafting off unless a fix beats Supernode's no-draft baseline.
-2. Close the Qwen 3.8 Q2_0 decode gap by profiling per-layer expert traffic and cache residency, then test profile-guided cache placement and a faster Q2_0 expert kernel. Match thinking settings across Qwen 3.8 framework runs before ranking IQ3_S, then improve expert tier/cache/speculation and repeat same-quant comparisons. Revisit Qwen4's 1.4% gap if future budget permits.
+2. Extend the Qwen 3.8 Q2_0 route trace across a representative multi-prompt workload and repeat warmed profile-seed comparisons; confirm the hit-rate gain translates to stable decode speed before selecting the cache policy. Continue investigating the Q2_0 expert kernel, match thinking settings across Qwen 3.8 framework runs before ranking IQ3_S, then improve expert tier/cache/speculation and repeat same-quant comparisons. Revisit Qwen4's 1.4% gap if future budget permits.
 3. Compare Qwen4 Q2 quant quality against its reference and repeat the speed run; then inventory remaining Q2–Q6 files per source/model and run load, quality, and comparative checks before marking compatibility.
