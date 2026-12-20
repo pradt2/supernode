@@ -21,7 +21,11 @@
   },
   "profile_training": {
     "prompts": 3,
-    "completion_tokens": [86, 96, 96],
+    "completion_tokens": [
+      86,
+      96,
+      96
+    ],
     "expert_selections": 132000,
     "experts_touched": 9128,
     "trace_cache_hit_percent": 91.8,
@@ -35,18 +39,84 @@
     ],
     "default_id_seed": {
       "runs": [
-        {"decode_seconds": [1.397, 1.213, 1.156], "cache_hit_percent": 92.1, "hits": 140217, "misses": 12053},
-        {"decode_seconds": [1.308, 0.986, 0.940], "cache_hit_percent": 92.1, "hits": 140155, "misses": 12103}
+        {
+          "decode_seconds": [
+            1.397,
+            1.213,
+            1.156
+          ],
+          "cache_hit_percent": 92.1,
+          "hits": 140217,
+          "misses": 12053,
+          "client_wall_seconds": [
+            1.97,
+            1.426,
+            1.326
+          ],
+          "aggregate_api_wall_tok_s": 61.0
+        },
+        {
+          "decode_seconds": [
+            1.308,
+            0.986,
+            0.94
+          ],
+          "cache_hit_percent": 92.1,
+          "hits": 140155,
+          "misses": 12103,
+          "client_wall_seconds": [
+            1.816,
+            1.161,
+            1.089
+          ],
+          "aggregate_api_wall_tok_s": 70.8
+        }
       ],
-      "aggregate_decode_tok_s": [75.7, 88.1],
+      "aggregate_decode_tok_s": [
+        75.7,
+        88.1
+      ],
       "median_aggregate_decode_tok_s": 81.9
     },
     "route_profile_seed": {
       "runs": [
-        {"decode_seconds": [1.000, 0.968, 1.104], "cache_hit_percent": 94.5, "hits": 143947, "misses": 8311},
-        {"decode_seconds": [1.061, 1.095, 0.941], "cache_hit_percent": 94.5, "hits": 143967, "misses": 8304}
+        {
+          "decode_seconds": [
+            1.0,
+            0.968,
+            1.104
+          ],
+          "cache_hit_percent": 94.5,
+          "hits": 143947,
+          "misses": 8311,
+          "client_wall_seconds": [
+            1.434,
+            1.132,
+            1.249
+          ],
+          "aggregate_api_wall_tok_s": 75.5
+        },
+        {
+          "decode_seconds": [
+            1.061,
+            1.095,
+            0.941
+          ],
+          "cache_hit_percent": 94.5,
+          "hits": 143967,
+          "misses": 8304,
+          "client_wall_seconds": [
+            1.524,
+            1.26,
+            1.087
+          ],
+          "aggregate_api_wall_tok_s": 74.4
+        }
       ],
-      "aggregate_decode_tok_s": [92.8, 92.0],
+      "aggregate_decode_tok_s": [
+        92.8,
+        92.0
+      ],
       "median_aggregate_decode_tok_s": 92.4,
       "profile_file": "qwen38-q2-istadas-moe-route-trace-hamlet-4090-20261220.csv"
     }
@@ -55,12 +125,86 @@
     "profile_seed_median_speed_change_percent": 12.8,
     "cache_hit_change_percentage_points": 2.4,
     "formula": "aggregate decode tok/s = 285 generated decode tokens divided by summed engine decode seconds across the three requests",
-    "interpretation": "Promising internal result on this small holdout. The baseline repeats vary, and this does not establish a pass against Strata; repeat on broader prompts and compare to the fastest framework."
+    "interpretation": "The profile seed improves Supernode versus its default seed, but Supernode remains 26.8% below Strata in engine decode speed and 33.0% below in API wall speed on the matched holdout. This is outside the 5% pass* threshold; Strata had suffix speculation enabled and Supernode had no drafter.",
+    "formulas": {
+      "aggregate_decode_tok_s": "sum(completion_tokens - 1) divided by summed engine decode seconds across the three requests",
+      "aggregate_api_wall_tok_s": "sum(completion_tokens) divided by summed client request wall seconds across the three requests"
+    }
   },
   "notes": [
     "The profile trace came from three Hamlet prompts. The holdout used three different Hamlet prompts.",
     "Every holdout request generated the same 96-token cap in every run; this is throughput and routing evidence, not a quality check.",
     "The route seed ranks experts independently per layer by trace count, with expert ID as the tie-break. Adaptive cache replacement stays enabled.",
     "Route capture and profile loading are opt-in through SEPPIA_MOE_ROUTE_TRACE and SEPPIA_MOE_EXPERT_PROFILE."
-  ]
+  ],
+  "external_reference": {
+    "runtime": "Strata engine 0.1.73 via Strata Control 0.1.75.2",
+    "profile": "13,893/24,576 ranked experts resident; 17.89 GiB VRAM; adaptive cache",
+    "sampling_and_workload": "same three holdout prompts, 4096 context, 96-token cap, temperature 0.6, top_p 0.95, top_k 40, seed 42, reasoning off",
+    "drafting": "Strata --spec 4 suffix drafting; accepted 0/0, 3/10, and 0/4 on the three requests. Supernode holdout runs used no drafter.",
+    "runs": [
+      {
+        "client_wall_seconds": [
+          0.893,
+          0.849,
+          0.834
+        ],
+        "engine_decode_seconds": [
+          0.775,
+          0.741,
+          0.744
+        ],
+        "engine_decode_tok_s": [
+          123.8,
+          129.6,
+          129.1
+        ],
+        "expert_cache_hit_percent": [
+          92.8,
+          95.5,
+          97.1
+        ],
+        "aggregate_engine_decode_tok_s": 126.1,
+        "aggregate_api_wall_tok_s": 111.8
+      },
+      {
+        "client_wall_seconds": [
+          0.886,
+          0.85,
+          0.833
+        ],
+        "engine_decode_seconds": [
+          0.774,
+          0.738,
+          0.743
+        ],
+        "engine_decode_tok_s": [
+          124.0,
+          130.2,
+          129.2
+        ],
+        "expert_cache_hit_percent": [
+          92.8,
+          95.5,
+          97.1
+        ],
+        "aggregate_engine_decode_tok_s": 126.4,
+        "aggregate_api_wall_tok_s": 112.1
+      }
+    ],
+    "median_aggregate_engine_decode_tok_s": 126.25,
+    "median_aggregate_api_wall_tok_s": 112.0,
+    "comparison_to_supernode_profile_seed": {
+      "supernode_median_engine_decode_tok_s": 92.4,
+      "supernode_median_api_wall_tok_s": 75.0,
+      "engine_decode_slower_percent": 26.8,
+      "api_wall_slower_percent": 33.1,
+      "compatibility": "not passed: over the 5% pass* threshold"
+    },
+    "notes": [
+      "Strata and Supernode used the same target model and holdout prompts. Strata had its suffix speculation enabled; Supernode had no drafter.",
+      "All three outputs reached the 96-token cap, so this is not a quality comparison.",
+      "Strata startup used its own profile and cache manager; its cache hit percentages are reported by its engine."
+    ]
+  }
 }
