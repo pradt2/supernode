@@ -27,7 +27,7 @@ void run_linear(const Linear& lin, Ctx& c, detail::NormSpec norm, Tensor<const _
     const gpu::Paths& paths = detail::resolve_paths(lin.paths);
 
     int step = detail::effective_chunk(rows, lin.chunk_rows);
-    if (rows <= 2 * kernels::dense::k_max_decode_m &&
+    if (rows <= kernels::dense::k_max_decode_m &&
         step > kernels::dense::k_max_decode_m &&
         kernels::dense::supports_gemv(lin.w, kernels::dense::k_max_decode_m)) {
         step = kernels::dense::k_max_decode_m;
