@@ -689,6 +689,14 @@ void test_custom_chat_dialect() {
     SEPPIA_TEST_EQ(rendered.text, std::string("ping<|bot|><|say|>"));
     SEPPIA_TEST_CHECK(rendered.prefill_ids == fmt.no_thinking_prefill());
 
+    opts.enable_thinking = true;
+    const RenderedPrompt thinking_rendered =
+        fmt.render(nlohmann::ordered_json{{{"role", "user"}, {"content", "ping"}}}, nullptr, opts);
+    SEPPIA_TEST_EQ(thinking_rendered.text, std::string("ping<|bot|><|plan|>"));
+    SEPPIA_TEST_CHECK(thinking_rendered.prefill_ids ==
+                      std::vector<int32_t>{*fmt.tokenizer().token_id("<|bot|>"),
+                                           *fmt.tokenizer().token_id("<|plan|>")});
+
     const auto spec = fmt.grammar_spec();
     SEPPIA_TEST_CHECK(spec.trigger_token.has_value());
     SEPPIA_TEST_EQ(*spec.trigger_token, *fmt.tokenizer().token_id("<|say|>"));
