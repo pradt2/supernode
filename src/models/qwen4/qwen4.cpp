@@ -78,6 +78,18 @@ std::optional<std::filesystem::path> find_qwen38_mtp(const std::filesystem::path
     return std::nullopt;
 }
 
+std::optional<std::filesystem::path> find_qwen38_ple(const std::filesystem::path& model_path) {
+    std::error_code ec;
+    const std::filesystem::path model_dir =
+        std::filesystem::is_directory(model_path, ec) ? model_path : model_path.parent_path();
+    const std::filesystem::path filename = "Qwen3.8-Flash-Next-engram-IQ4_NL.gguf_file";
+    for (const std::filesystem::path& dir : {model_dir, model_dir.parent_path()}) {
+        const std::filesystem::path candidate = dir / "engram" / filename;
+        if (std::filesystem::is_regular_file(candidate, ec)) return candidate;
+    }
+    return std::nullopt;
+}
+
 std::unique_ptr<ModelRuntime> make_runtime(const RuntimeConfig& cfg, edit::Plan edit_plan) {
     return std::make_unique<Qwen4Runtime>(cfg, std::move(edit_plan));
 }
@@ -195,6 +207,10 @@ Qwen4Runtime::Qwen4Runtime(const RuntimeConfig& cfg, edit::Plan edit_plan)
     verify_widths_ = {1, 2, 3, 4, 5, 6, 7, 8};
     tap_slot_.assign(static_cast<std::size_t>(model_.num_layers), -1);
 
+    if (!cfg_.ple_path.has_value() && model_.hidden == 2560 && model_.num_layers == 48 &&
+        model_.experts == 512 && model_.ple_layer_idx >= 0) {
+        cfg_.ple_path = find_qwen38_ple(cfg_.model_path);
+    }
     weights_ = load_weights(cfg_, model_, stream_.get());
     if (!cfg_.mtp_path.has_value() && !weights_->has_mtp_tensors) {
         cfg_.mtp_path = find_qwen38_mtp(cfg_.model_path);
