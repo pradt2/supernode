@@ -1232,6 +1232,7 @@ void run_moe_bench(const GpuContext& ctx) {
             if (fmt == weights::ExpertFormat::mxfp8) return static_cast<std::size_t>(cols);
             if (fmt == weights::ExpertFormat::iq4_xs) return static_cast<std::size_t>(cols / 256) * 136;
             if (fmt == weights::ExpertFormat::q4_k) return static_cast<std::size_t>(cols / 256) * 144;
+            if (fmt == weights::ExpertFormat::q2_0) return static_cast<std::size_t>(cols / 64) * 18;
             return static_cast<std::size_t>(cols) * 2;
         };
         auto scale_row_bytes = [](weights::ExpertFormat fmt, int cols) -> std::size_t {
@@ -1342,6 +1343,13 @@ void run_moe_bench(const GpuContext& ctx) {
                weights::ExpertFormat::nvfp4, weights::GateUpLayout::interleaved, 35);
     bench_pair("Inkling MXFP8", moe::Shape{}, weights::ExpertFormat::mxfp8,
                weights::ExpertFormat::mxfp8, weights::GateUpLayout::interleaved, 35);
+    constexpr moe::Shape qwen38_shape{.hidden = 2560,
+                                      .inter = 640,
+                                      .experts = 512,
+                                      .top_k = 10,
+                                      .softcap_act = false};
+    bench_pair("Qwen38 ISTA Q2_0", qwen38_shape, weights::ExpertFormat::q2_0,
+               weights::ExpertFormat::q2_0, weights::GateUpLayout::split, 40);
 }
 
 void run_prefill_q8_bench(const GpuContext& ctx) {
