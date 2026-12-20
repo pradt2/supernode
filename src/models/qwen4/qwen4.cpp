@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include <utility>
@@ -62,6 +63,19 @@ void grow_and_zero(cuda::Heap& heap, void* base, std::size_t target_bytes, std::
         CUDA_CHECK(cudaMemsetAsync(static_cast<std::byte*>(base) + prev, 0,
                                    heap.mapped_bytes() - prev, stream));
     }
+}
+
+std::optional<std::filesystem::path> find_qwen38_mtp(const std::filesystem::path& model_path) {
+    std::error_code ec;
+    const std::filesystem::path model_dir =
+        std::filesystem::is_directory(model_path, ec) ? model_path : model_path.parent_path();
+    const std::filesystem::path filename =
+        "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf";
+    for (const std::filesystem::path& dir : {model_dir, model_dir.parent_path()}) {
+        const std::filesystem::path candidate = dir / "MTP" / filename;
+        if (std::filesystem::is_regular_file(candidate, ec)) return candidate;
+    }
+    return std::nullopt;
 }
 
 std::unique_ptr<ModelRuntime> make_runtime(const RuntimeConfig& cfg, edit::Plan edit_plan) {
@@ -182,6 +196,9 @@ Qwen4Runtime::Qwen4Runtime(const RuntimeConfig& cfg, edit::Plan edit_plan)
     tap_slot_.assign(static_cast<std::size_t>(model_.num_layers), -1);
 
     weights_ = load_weights(cfg_, model_, stream_.get());
+    if (!cfg_.mtp_path.has_value() && !weights_->has_mtp_tensors) {
+        cfg_.mtp_path = find_qwen38_mtp(cfg_.model_path);
+    }
     state_->has_ple = weights_->has_ple_table && model_.ple_layer_idx >= 0 &&
                       model_.ple_layer_idx < model_.num_layers &&
                       weights_->layers[static_cast<std::size_t>(model_.ple_layer_idx)].ple.valid();

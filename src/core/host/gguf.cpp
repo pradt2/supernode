@@ -261,7 +261,9 @@ File::File(const std::filesystem::path& path) : mapped_(path) {
     }
 
     data_offset_ = math::align_up(static_cast<uint64_t>(cur.pos), static_cast<uint64_t>(alignment_));
-    if (data_offset_ > mapped_.size()) {
+    if (tensor_count == 0) {
+        data_offset_ = mapped_.size();
+    } else if (data_offset_ > mapped_.size()) {
         fail(path, "aligned tensor data offset exceeds file size");
     }
 

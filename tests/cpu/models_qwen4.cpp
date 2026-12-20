@@ -54,7 +54,6 @@ void write_synthetic_qwen4_gguf(const std::filesystem::path& path) {
     const std::array<uint32_t, 1> ple_l{1};
     w.kv_u32_array("qwen4exp.ple.layers", ple_l);
     w.kv_u32("qwen4exp.embedding_length_per_layer_input", 128);
-    w.pad_to(32);
     w.write_to(path);
 }
 
