@@ -1846,14 +1846,15 @@ int main() {
                                           .experts = 512,
                                           .top_k = 10,
                                           .softcap_act = false};
+        Rng qwen38_rng(20261222);
         const ExpertMatrix qwen38_w13_q2 =
-            make_expert_matrix(rng, 2 * qwen38_shape.inter, qwen38_shape.hidden,
+            make_expert_matrix(qwen38_rng, 2 * qwen38_shape.inter, qwen38_shape.hidden,
                                weights::ExpertFormat::q2_0, 0.03);
         const ExpertMatrix qwen38_w2_q2 =
-            make_expert_matrix(rng, qwen38_shape.hidden, qwen38_shape.inter,
+            make_expert_matrix(qwen38_rng, qwen38_shape.hidden, qwen38_shape.inter,
                                weights::ExpertFormat::q2_0, 0.03);
         for (int m : {1, 4}) {
-            ok &= test_arbitrary_decode(ctx, rng, qwen38_shape, qwen38_w13_q2, qwen38_w2_q2,
+            ok &= test_arbitrary_decode(ctx, qwen38_rng, qwen38_shape, qwen38_w13_q2, qwen38_w2_q2,
                                         weights::GateUpLayout::split, m);
         }
 
