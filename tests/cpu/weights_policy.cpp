@@ -105,6 +105,7 @@ int main() {
         SEPPIA_TEST_EQ(storage_bytes(Storage::i16, 128, 4).value(), std::size_t{1024});
         SEPPIA_TEST_CHECK(parse_dense("exl3") == DenseFormat::exl3);
         SEPPIA_TEST_CHECK(parse_expert("exl3") == ExpertFormat::exl3);
+        SEPPIA_TEST_CHECK(parse_expert("iq3_xxs") == ExpertFormat::iq3_xxs);
         SEPPIA_TEST_CHECK(parse_exl3_dense("native") == Exl3DenseMode::native);
         SEPPIA_TEST_CHECK(parse_exl3_dense("q8_0") == Exl3DenseMode::q8_0);
         SEPPIA_TEST_CHECK(!parse_exl3_dense("q8q6").has_value());

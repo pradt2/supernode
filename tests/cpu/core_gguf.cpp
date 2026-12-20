@@ -124,6 +124,9 @@ void test_all_13_kv_types_and_nvfp4_and_alignment() {
     SEPPIA_TEST_EQ(gf.version(), uint32_t{3});
     SEPPIA_TEST_EQ(gf.alignment(), std::size_t{64});
     SEPPIA_TEST_EQ(gf.data_offset(), static_cast<uint64_t>(data_start));
+    SEPPIA_TEST_CHECK(gguf::storage_from_ggml_type(18) == weights::Storage::iq3_xxs);
+    SEPPIA_TEST_EQ(weights::storage_bytes(weights::Storage::iq3_xxs, 256).value(),
+                   std::size_t{98});
 
     SEPPIA_TEST_EQ(gf.kv_u64("k.u8").value(), uint64_t{200});
     SEPPIA_TEST_EQ(gf.kv_i64("k.i8").value(), int64_t{-42});

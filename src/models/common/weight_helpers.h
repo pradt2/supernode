@@ -45,6 +45,7 @@ constexpr std::optional<weights::ExpertFormat> storage_to_expert(weights::Storag
         case weights::Storage::mxfp4: return weights::ExpertFormat::mxfp4;
         case weights::Storage::q5_0: return weights::ExpertFormat::q5_0;
         case weights::Storage::q5_1: return weights::ExpertFormat::q5_1;
+        case weights::Storage::iq3_xxs: return weights::ExpertFormat::iq3_xxs;
         default: return std::nullopt;
     }
 }

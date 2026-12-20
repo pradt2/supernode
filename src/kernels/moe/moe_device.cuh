@@ -4,6 +4,7 @@
 #include "kernels/common/convert.cuh"
 #include "kernels/common/dispatch.cuh"
 #include "kernels/common/fp8x.cuh"
+#include "kernels/common/iq3xxs_grid.cuh"
 #include "kernels/common/l2.cuh"
 #include "kernels/common/mma.cuh"
 #include "kernels/common/pdl.cuh"
@@ -506,6 +507,7 @@ __host__ __device__ constexpr int expert_block_qk(ExpertFormat fmt) noexcept {
         case ExpertFormat::q6_k:   return 256;
         case ExpertFormat::iq4_nl: return 32;
         case ExpertFormat::iq4_xs: return 256;
+        case ExpertFormat::iq3_xxs: return 256;
         case ExpertFormat::mxfp4:  return 32;
         case ExpertFormat::exl3:   return 128;
     }
@@ -530,6 +532,7 @@ __host__ __device__ constexpr std::size_t expert_row_bytes(ExpertFormat fmt,
         case ExpertFormat::q6_k:   return (c / 256) * sizeof(BlockQ6_K);
         case ExpertFormat::iq4_nl: return (c / 32) * sizeof(BlockIQ4_NL);
         case ExpertFormat::iq4_xs: return (c / 256) * sizeof(BlockIQ4_XS);
+        case ExpertFormat::iq3_xxs: return (c / 256) * 98;
         case ExpertFormat::mxfp4:  return (c / 32) * sizeof(BlockMXFP4);
         case ExpertFormat::exl3:   return 0;
     }
@@ -655,6 +658,28 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
             for (int j = 0; j < 16; ++j) {
                 vals[j] = dl * static_cast<float>(iq4nl_value(q[j] & 0x0Fu));
                 vals[j + 16] = dl * static_cast<float>(iq4nl_value(q[j] >> 4));
+            }
+        } else if constexpr (k_fmt == ExpertFormat::iq3_xxs) {
+            const uint8_t* blk = row_data + static_cast<std::size_t>(chunk32 >> 3) * 98;
+            const int ib = chunk32 & 7;
+            const float d = quant_f16_to_f32(load_u16_unaligned(blk));
+            const uint8_t* qs = blk + 2 + 8 * ib;
+            const uint8_t* signs_scales = blk + 66 + 4 * ib;
+            const uint32_t aux = load_u32_unaligned(signs_scales);
+            const float db = d * (0.5f + static_cast<float>(aux >> 28)) * 0.5f;
+#pragma unroll
+            for (int l = 0; l < 4; ++l) {
+                const uint32_t packed = (aux >> (7 * l)) & 0x7Fu;
+                const uint32_t signs = packed | (static_cast<uint32_t>(__popc(packed) & 1u) << 7);
+                const uint32_t g0 = iq::iq3xxs_grid[qs[2 * l]];
+                const uint32_t g1 = iq::iq3xxs_grid[qs[2 * l + 1]];
+#pragma unroll
+                for (int j = 0; j < 4; ++j) {
+                    const float v0 = db * static_cast<float>((g0 >> (8 * j)) & 0xFFu);
+                    const float v1 = db * static_cast<float>((g1 >> (8 * j)) & 0xFFu);
+                    vals[8 * l + j] = (signs & (1u << j)) ? -v0 : v0;
+                    vals[8 * l + j + 4] = (signs & (1u << (j + 4))) ? -v1 : v1;
+                }
             }
         }
 #pragma unroll
@@ -2249,6 +2274,7 @@ inline void dispatch_expert_format(ExpertFormat fmt, Fn&& fn) {
         case ExpertFormat::iq4_nl: fn(std::integral_constant<ExpertFormat, ExpertFormat::iq4_nl>{}); return;
         case ExpertFormat::iq4_xs: fn(std::integral_constant<ExpertFormat, ExpertFormat::iq4_xs>{}); return;
         case ExpertFormat::mxfp4:  fn(std::integral_constant<ExpertFormat, ExpertFormat::mxfp4>{}); return;
+        case ExpertFormat::iq3_xxs: fn(std::integral_constant<ExpertFormat, ExpertFormat::iq3_xxs>{}); return;
     }
     SEPPIA_UNREACHABLE();
 }

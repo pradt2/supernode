@@ -9,7 +9,7 @@ import urllib.request
 
 
 SYSTEM = (
-    "Write clear literary English. Follow paragraph counts exactly. Each requested paragraph should have 4 sentences. "
+    "Write clear, literary English. Follow paragraph counts exactly. Each requested paragraph should have 4 sentences. "
     "Do not add titles, headings, numbering, bullet points, or commentary outside the requested paragraphs."
 )
 REQUESTS = [
@@ -37,6 +37,8 @@ def main() -> None:
     parser.add_argument("label", help="label saved in the result")
     parser.add_argument("model", help="model name sent to the API")
     parser.add_argument("output", help="path for the JSON result")
+    parser.add_argument("--top-k", type=int, help="optional top-k sampling cutoff")
+    parser.add_argument("--reasoning-off", action="store_true", help="disable model reasoning for a prose-only comparison")
     args = parser.parse_args()
 
     messages = [{"role": "system", "content": SYSTEM}]
@@ -52,6 +54,10 @@ def main() -> None:
             "seed": 42,
             "stream": False,
         }
+        if args.top_k is not None:
+            body["top_k"] = args.top_k
+        if args.reasoning_off:
+            body["chat_template_kwargs"] = {"enable_thinking": False, "reasoning_effort": "off"}
         request = urllib.request.Request(
             args.base_url.rstrip("/") + "/v1/chat/completions",
             data=json.dumps(body).encode(),
@@ -92,6 +98,8 @@ def main() -> None:
             "top_p": 0.95,
             "seed": 42,
             "vision": False,
+            "top_k": args.top_k,
+            "reasoning_off": args.reasoning_off,
         },
         "records": records,
     }
