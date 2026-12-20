@@ -604,11 +604,12 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
         const uint8_t* qs = blk->qs + half * 8;
 #pragma unroll
         for (int i = 0; i < 16; ++i) {
-            const uint8_t a = qs[i / 4];
-            const uint8_t q0 = static_cast<uint8_t>((a >> ((i % 4) * 2)) & 0x03u);
-            const uint8_t b = qs[(i + 16) / 4];
-            const uint8_t q1 =
-                static_cast<uint8_t>((b >> (((i + 16) % 4) * 2)) & 0x03u);
+            const int j0 = 2 * i;
+            const int j1 = j0 + 1;
+            const uint8_t q0 = static_cast<uint8_t>(
+                (qs[j0 / 4] >> ((j0 % 4) * 2)) & 0x03u);
+            const uint8_t q1 = static_cast<uint8_t>(
+                (qs[j1 / 4] >> ((j1 % 4) * 2)) & 0x03u);
             out_bf16x2[i] = pack_bf16x2((static_cast<int>(q0) - 1) * d,
                                         (static_cast<int>(q1) - 1) * d);
         }
