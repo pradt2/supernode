@@ -417,7 +417,7 @@ bool test_real_q3_token_embedding(const char* path, const GpuContext& ctx) {
     std::vector<uint8_t> raw(tensor.bytes);
     file.read_bytes(tensor.name, raw.data(), raw.size());
     DeviceArray<uint8_t> d_raw(raw);
-    DeviceArray<int32_t> d_rows(std::span<const int32_t>(rows));
+    DeviceArray<int32_t> d_rows{std::span<const int32_t>(rows)};
     const weights::Dense w{d_raw.get(), nullptr, nullptr, d_rows.get(),
                            static_cast<int>(rows.size()), cols, 0, weights::DenseFormat::q3_k};
     DeviceArray<uint16_t> out(rows.size() * static_cast<std::size_t>(cols));
