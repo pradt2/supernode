@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace seppia::kernels::moe::cache {
 namespace {
@@ -117,6 +118,27 @@ __global__ void seed_kernel(Table t) {
         t.ctl[tid] = tid == 3 ? static_cast<uint32_t>(t.slots) : 0u;
     }
     if (tid == 0) *t.stats = Stats{};
+    if (t.route_counts != nullptr && tid < t.experts) t.route_counts[tid] = 0;
+}
+
+__global__ void seed_order_kernel(Table t) {
+    const int tid = static_cast<int>(threadIdx.x);
+    if (tid < t.experts) {
+        t.expert_slot[tid] = -1;
+        if (t.route_counts != nullptr) t.route_counts[tid] = 0;
+    }
+    __syncthreads();
+    if (tid < t.slots) {
+        const int expert = t.job_expert[tid];
+        t.expert_slot[expert] = tid;
+        t.slot_expert[tid] = expert;
+        t.slot_stamp[tid] = 0;
+        t.job_slot[tid] = tid;
+    }
+    if (tid < k_ctl_words) {
+        t.ctl[tid] = (tid == 2 || tid == 3) ? static_cast<uint32_t>(t.slots) : 0u;
+    }
+    if (tid == 0) *t.stats = Stats{};
 }
 
 __global__ void resize_kernel(Table t, int new_live) {
@@ -145,6 +167,7 @@ remap_kernel(Table t, const int32_t* __restrict__ idx, int n, int32_t* __restric
     const int tid = static_cast<int>(threadIdx.x);
     const int stride = static_cast<int>(blockDim.x);
     const uint32_t clock = t.ctl[0] + 1u;
+    if (t.route_counts != nullptr && tid < n) atomicAdd(&t.route_counts[idx[tid]], 1ULL);
 
     static_assert(1 + k_max_experts / 32 <= 33);
     if (n <= 64 && n <= stride) {
@@ -418,16 +441,17 @@ void validate(const Table& t) {
 
 }  // namespace
 
-std::size_t bytes(int experts, int slots) noexcept {
+std::size_t bytes(int experts, int slots, bool track_routes) noexcept {
     const auto e = static_cast<std::size_t>(experts);
     const auto s = static_cast<std::size_t>(slots);
     return math::align_up(e * sizeof(int32_t), k_align_bytes) +
            math::align_up(s * sizeof(int32_t), k_align_bytes) * 4 +
            math::align_up(k_ctl_words * sizeof(uint32_t), k_align_bytes) +
-           math::align_up(sizeof(Stats), k_align_bytes);
+           math::align_up(sizeof(Stats), k_align_bytes) +
+           (track_routes ? math::align_up(e * sizeof(unsigned long long), k_align_bytes) : 0);
 }
 
-Table bind(void* base, int experts, int slots) {
+Table bind(void* base, int experts, int slots, bool track_routes) {
     SEPPIA_CHECK(base != nullptr, "moe::cache::bind: null base");
     auto* p = static_cast<std::byte*>(base);
     std::size_t off = 0;
@@ -446,6 +470,9 @@ Table bind(void* base, int experts, int slots) {
     t.job_expert = static_cast<int32_t*>(take(s * sizeof(int32_t)));
     t.ctl = static_cast<uint32_t*>(take(k_ctl_words * sizeof(uint32_t)));
     t.stats = static_cast<Stats*>(take(sizeof(Stats)));
+    t.route_counts = track_routes
+                         ? static_cast<unsigned long long*>(take(e * sizeof(unsigned long long)))
+                         : nullptr;
     t.experts = experts;
     t.slots = slots;
     t.live_slots = slots;
@@ -469,6 +496,25 @@ void seed(const Table& t, cudaStream_t stream) {
                                    static_cast<std::size_t>(t.slots) * pl.stride_bytes,
                                    cudaMemcpyDefault, stream));
     }
+}
+
+void seed_order(const Table& t, const int32_t* ordered_experts, cudaStream_t stream) {
+    validate(t);
+    SEPPIA_CHECK(ordered_experts != nullptr, "moe::cache::seed_order: null expert order");
+    std::vector<uint8_t> seen(static_cast<std::size_t>(t.experts), 0);
+    for (int slot = 0; slot < t.slots; ++slot) {
+        const int expert = ordered_experts[slot];
+        SEPPIA_CHECK(expert >= 0 && expert < t.experts &&
+                         seen[static_cast<std::size_t>(expert)] == 0,
+                     "moe::cache::seed_order: expert order must contain unique valid IDs");
+        seen[static_cast<std::size_t>(expert)] = 1;
+    }
+    CUDA_CHECK(cudaMemcpy(t.job_expert, ordered_experts,
+                          static_cast<std::size_t>(t.slots) * sizeof(int32_t),
+                          cudaMemcpyHostToDevice));
+    seed_order_kernel<<<1, block_threads(t.experts), 0, stream>>>(t);
+    CUDA_CHECK(cudaGetLastError());
+    fill(t, 132, stream);
 }
 
 void resize(Table& t, int live_slots, cudaStream_t stream) {

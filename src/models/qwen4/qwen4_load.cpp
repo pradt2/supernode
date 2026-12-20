@@ -22,8 +22,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <limits>
 #include <optional>
 #include <stdexcept>
@@ -1433,8 +1435,56 @@ std::size_t pinned_bytes(const std::vector<cuda::PinnedHost>& pool, const void* 
 
 constexpr std::size_t k_vmm_plane_min_bytes = std::size_t{2} << 20;
 
+using MoeExpertProfile = std::vector<std::vector<int32_t>>;
+
+std::optional<MoeExpertProfile> load_moe_expert_profile(const ModelConfig& model) {
+    const char* profile_path = std::getenv("SEPPIA_MOE_EXPERT_PROFILE");
+    if (profile_path == nullptr || profile_path[0] == '\0') return std::nullopt;
+    std::ifstream input(profile_path);
+    if (!input) {
+        throw std::runtime_error(std::string("qwen4: cannot open MoE expert profile: ") +
+                                 profile_path);
+    }
+    std::vector<std::vector<unsigned long long>> counts(
+        static_cast<std::size_t>(model.num_layers),
+        std::vector<unsigned long long>(static_cast<std::size_t>(model.experts), 0));
+    std::string line;
+    std::size_t line_no = 0;
+    while (std::getline(input, line)) {
+        ++line_no;
+        if (line.empty() || line[0] == '#') continue;
+        int layer = -1;
+        int expert = -1;
+        unsigned long long count = 0;
+        if (std::sscanf(line.c_str(), "%d,%d,%llu", &layer, &expert, &count) != 3) {
+            if (line_no == 1) continue;
+            throw std::runtime_error("qwen4: malformed MoE expert profile row at line " +
+                                     std::to_string(line_no));
+        }
+        if (layer < 0 || layer >= model.num_layers || expert < 0 || expert >= model.experts) {
+            throw std::runtime_error("qwen4: MoE expert profile shape does not match model");
+        }
+        counts[static_cast<std::size_t>(layer)][static_cast<std::size_t>(expert)] = count;
+    }
+    MoeExpertProfile ranked(static_cast<std::size_t>(model.num_layers));
+    for (int layer = 0; layer < model.num_layers; ++layer) {
+        auto& order = ranked[static_cast<std::size_t>(layer)];
+        order.resize(static_cast<std::size_t>(model.experts));
+        for (int expert = 0; expert < model.experts; ++expert) {
+            order[static_cast<std::size_t>(expert)] = expert;
+        }
+        const auto& layer_counts = counts[static_cast<std::size_t>(layer)];
+        std::sort(order.begin(), order.end(), [&](int32_t a, int32_t b) {
+            const auto ca = layer_counts[static_cast<std::size_t>(a)];
+            const auto cb = layer_counts[static_cast<std::size_t>(b)];
+            return ca != cb ? ca > cb : a < b;
+        });
+    }
+    return ranked;
+}
+
 std::size_t cache_layer(Weights& w, LayerWeights& lw, int experts, int slots, int floor_slots,
-                        Stream stream) {
+                        Stream stream, const int32_t* expert_order, bool track_routes) {
     namespace cache = kernels::moe::cache;
     weights::Expert& ex = lw.moe.experts;
     if (ex.w13_format == weights::ExpertFormat::exl3 ||
@@ -1456,8 +1506,8 @@ std::size_t cache_layer(Weights& w, LayerWeights& lw, int experts, int slots, in
     for (std::size_t i = 0; i < src.size(); ++i) {
         if (src[i] != nullptr && (total[i] == 0 || total[i] % e != 0)) return 0;
     }
-    std::size_t vram = cache::bytes(experts, slots);
-    cache::Table t = cache::bind(w.heap.alloc(vram, 256), experts, slots);
+    std::size_t vram = cache::bytes(experts, slots, track_routes);
+    cache::Table t = cache::bind(w.heap.alloc(vram, 256), experts, slots, track_routes);
     std::array<void*, cache::k_max_planes> dst{};
     std::size_t layer_slot_bytes = 0;
     const int floor_clamped = std::min(floor_slots, slots);
@@ -1492,13 +1542,18 @@ std::size_t cache_layer(Weights& w, LayerWeights& lw, int experts, int slots, in
     ex.w2 = dst[3] != nullptr ? dst[3] : ex.w2;
     ex.w2_scale = dst[4] != nullptr ? dst[4] : ex.w2_scale;
     ex.w2_factor = dst[5] != nullptr ? static_cast<const float*>(dst[5]) : ex.w2_factor;
-    cache::seed(t, stream);
+    if (expert_order != nullptr) {
+        cache::seed_order(t, expert_order, stream);
+    } else {
+        cache::seed(t, stream);
+    }
     lw.moe.cache = t;
     w.moe_cache_slot_bytes += layer_slot_bytes;
     return vram;
 }
 
-void build_caches(Weights& w, const ResidencyPlan& residency, int experts, Stream stream) {
+void build_caches(Weights& w, const ResidencyPlan& residency, int experts, Stream stream,
+                  const MoeExpertProfile* expert_profile, bool track_routes) {
     const moe_host::Plan& plan = residency.plan;
     std::size_t vram = 0;
     int cached = 0;
@@ -1507,8 +1562,11 @@ void build_caches(Weights& w, const ResidencyPlan& residency, int experts, Strea
     for (std::size_t il = 0; il < w.layers.size(); ++il) {
         if (!plan.is_cached(static_cast<int>(il)) && !residency.elastic_full) continue;
         const int layer_slots = residency.elastic_full ? experts : plan.slots[il];
-        const std::size_t b =
-            cache_layer(w, w.layers[il], experts, layer_slots, residency.floor_slots, stream);
+        const int32_t* order = expert_profile != nullptr
+                                   ? (*expert_profile)[il].data()
+                                   : nullptr;
+        const std::size_t b = cache_layer(w, w.layers[il], experts, layer_slots,
+                                          residency.floor_slots, stream, order, track_routes);
         if (b == 0) {
             perf::state().note("moe_cache", "unsupported expert layout: layer stays zero-copy");
             continue;
@@ -1928,7 +1986,16 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, const ModelConfi
                       static_cast<int>(head_s.size()), head_s.data());
         log::info(msg);
     }
-    build_caches(*w, residency, experts, stream);
+    const auto expert_profile = load_moe_expert_profile(model);
+    const char* route_trace_path = std::getenv("SEPPIA_MOE_ROUTE_TRACE");
+    const bool track_routes = route_trace_path != nullptr && route_trace_path[0] != '\0';
+    build_caches(*w, residency, experts, stream,
+                 expert_profile.has_value() ? &*expert_profile : nullptr, track_routes);
+    if (expert_profile.has_value()) {
+        log::info(std::string("qwen4: seeded MoE cache from ") +
+                  std::getenv("SEPPIA_MOE_EXPERT_PROFILE"));
+    }
+    if (track_routes) log::info("qwen4: MoE route trace collection enabled");
     w->heap.trim();
     ld.release_scratch();
 

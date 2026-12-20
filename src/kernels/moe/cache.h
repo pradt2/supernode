@@ -37,6 +37,7 @@ struct Table {
     int32_t* job_expert = nullptr;
     uint32_t* ctl = nullptr;
     Stats* stats = nullptr;
+    unsigned long long* route_counts = nullptr;
     int experts = 0;
     int slots = 0;
     int live_slots = 0;
@@ -52,9 +53,10 @@ struct Table {
 static_assert(std::is_trivially_copyable_v<Table>);
 static_assert(std::is_trivially_copyable_v<StagePlanes>);
 
-std::size_t bytes(int experts, int slots) noexcept;
-Table bind(void* base, int experts, int slots);
+std::size_t bytes(int experts, int slots, bool track_routes = false) noexcept;
+Table bind(void* base, int experts, int slots, bool track_routes = false);
 void seed(const Table& t, cudaStream_t stream);
+void seed_order(const Table& t, const int32_t* ordered_experts, cudaStream_t stream);
 void resize(Table& t, int live_slots, cudaStream_t stream);
 void remap(const Table& t, const int32_t* idx, int n, int32_t* out, cudaStream_t stream);
 void split_tiles(const Table& t, const RouteWork& work, TileDesc* hit_tiles, int32_t* hit_n,

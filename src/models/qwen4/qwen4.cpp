@@ -16,12 +16,15 @@
 #include <cuda_runtime.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace seppia::models::qwen4 {
 namespace {
@@ -106,6 +109,36 @@ void report_cache(const Weights& w) noexcept {
         sum.hits += s.hits;
         sum.misses += s.misses;
         ++layers;
+    }
+    const char* trace_path = std::getenv("SEPPIA_MOE_ROUTE_TRACE");
+    if (trace_path != nullptr && trace_path[0] != '\0') {
+        std::ofstream trace(trace_path, std::ios::out | std::ios::trunc);
+        if (trace) {
+            trace << "layer,expert,count\n";
+            std::vector<unsigned long long> counts;
+            for (std::size_t layer = 0; layer < w.layers.size(); ++layer) {
+                const auto& cache = w.layers[layer].moe.cache;
+                if (cache.route_counts == nullptr) continue;
+                counts.resize(static_cast<std::size_t>(cache.experts));
+                if (cudaMemcpy(counts.data(), cache.route_counts,
+                               counts.size() * sizeof(unsigned long long),
+                               cudaMemcpyDeviceToHost) != cudaSuccess) {
+                    log::warn("qwen4: failed to read MoE route trace counters");
+                    break;
+                }
+                for (int expert = 0; expert < cache.experts; ++expert) {
+                    trace << layer << ',' << expert << ','
+                          << counts[static_cast<std::size_t>(expert)] << '\n';
+                }
+            }
+            if (trace) {
+                log::info(std::string("qwen4: wrote MoE route trace to ") + trace_path);
+            } else {
+                log::warn(std::string("qwen4: failed writing MoE route trace to ") + trace_path);
+            }
+        } else {
+            log::warn(std::string("qwen4: cannot write MoE route trace to ") + trace_path);
+        }
     }
     const unsigned long long loads = sum.hits + sum.misses;
     if (layers == 0 || loads == 0) return;
