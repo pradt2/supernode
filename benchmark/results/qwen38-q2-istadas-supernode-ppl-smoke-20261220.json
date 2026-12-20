@@ -1,0 +1,43 @@
+{
+  "model": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "corpus": "/tmp/supernode-qwen38-smoke.txt",
+  "mode": "decode",
+  "prefill_eval_stride": 0,
+  "prefill_tail_tokens": 0,
+  "prefill_tokens_processed": 1,
+  "corpus_token_ids_fnv1a64": "f02269c1ab8b0f57",
+  "vocab_size": 248320,
+  "window": 4096,
+  "stride": 2048,
+  "docs": 1,
+  "tokens": 24,
+  "sum_nll": 172.27672913132744,
+  "mean_nll": 7.178197047138643,
+  "ppl": 1310.5432791583057,
+  "elapsed_s": 1.390262962,
+  "tok_per_s": 17.26292122856683,
+  "domains": [
+    {
+      "domain": "default",
+      "docs": 1,
+      "tokens": 24,
+      "sum_nll": 172.27672913132744,
+      "mean_nll": 7.178197047138643,
+      "ppl": 1310.5432791583057
+    }
+  ],
+  "documents": [
+    {
+      "index": 0,
+      "id": "supernode-qwen38-smoke.txt",
+      "domain": "default",
+      "total_tokens": 25,
+      "token_ids_fnv1a64": "0d8619f97de52f8b",
+      "eval_start": 1,
+      "scored_tokens": 24,
+      "sum_nll": 172.27672913132744,
+      "mean_nll": 7.178197047138643,
+      "ppl": 1310.5432791583057
+    }
+  ]
+}

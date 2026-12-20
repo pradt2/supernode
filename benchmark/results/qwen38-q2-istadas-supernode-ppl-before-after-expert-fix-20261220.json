@@ -1,0 +1,34 @@
+{
+  "label": "qwen38-q2-istadas-supernode-ppl-before-after-expert-fix",
+  "hardware": "workstation-01 / RTX 4090",
+  "model": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "corpus": "/tmp/supernode-qwen38-smoke.txt",
+  "same_work": {
+    "tokens": 24,
+    "corpus_token_ids_fnv1a64": "f02269c1ab8b0f57",
+    "window": 4096,
+    "stride": 2048
+  },
+  "before": {
+    "source_commit": "a456490",
+    "mean_nll": 7.053077209929268,
+    "ppl": 1156.4117950939292,
+    "elapsed_s": 0.738941889,
+    "tok_per_s": 32.47887331503005
+  },
+  "after_default_dense_int8": {
+    "source_commit": "72fd268 (included in a23d268)",
+    "mean_nll": 2.0054666207746474,
+    "ppl": 7.429559875030379,
+    "elapsed_s": 0.798585623,
+    "tok_per_s": 30.053133075249463
+  },
+  "after_dense_bf16": {
+    "source_commit": "72fd268 (included in a23d268)",
+    "mean_nll": 2.0252445343573426,
+    "ppl": 7.5779637905908634,
+    "elapsed_s": 0.807220189,
+    "tok_per_s": 29.731664701959033
+  },
+  "note": "The model-specific quality failure came from Q2_0 expert pair ordering, not the dense GEMV path. This 24-token PPL corpus is a smoke check, not a broad quality benchmark."
+}

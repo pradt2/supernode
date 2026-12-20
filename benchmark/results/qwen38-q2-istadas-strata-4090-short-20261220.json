@@ -1,0 +1,43 @@
+{
+  "label": "qwen38-q2-istadas-strata-4090-short",
+  "runtime": "Strata 0.1.73 (control 0.2.28)",
+  "model": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "config": {
+    "context": 4096,
+    "kv": "fp16",
+    "drafting": "off",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning_off": true
+  },
+  "finish_reason": "stop",
+  "text": "Hamlet is a melancholy prince of Denmark who is consumed by grief and indecision following the sudden death of his father. The ghost of the late king reveals to him that his uncle Claudius has murdered him and seized the throne, demanding swift vengeance for this treachery. Torn between his duty to avenge his father and his own moral qualms about violence, Hamlet delays action while feigning madness to investigate the court's corruption. Ultimately, his hesitation leads to a tragic chain of events that culminates in the deaths of almost every major character within the royal household.",
+  "usage": {
+    "prompt_tokens": 68,
+    "completion_tokens": 118,
+    "total_tokens": 186,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 68,
+    "prompt_ms": 222.7,
+    "prompt_per_token_ms": 3.275,
+    "prompt_per_second": 305.3,
+    "predicted_n": 118,
+    "predicted_ms": 964.6,
+    "predicted_per_token_ms": 8.175,
+    "predicted_per_second": 122.3,
+    "draft_n": 0,
+    "draft_n_accepted": 0
+  },
+  "wall_seconds": 1.1913868929841556,
+  "wall_tokens_per_second": 99.04423214228638
+}

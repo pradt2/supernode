@@ -1,0 +1,40 @@
+{
+  "label": "qwen38-q2-istadas-supernode-4090-short",
+  "runtime": "Supernode / Seppia v0.6.3",
+  "commit": "06d4dcb",
+  "model": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+  "system": "Write clear, literary English. Follow paragraph counts exactly. Each requested paragraph should have 4 sentences. Do not add titles, headings, numbering, bullet points, or commentary outside the requested paragraphs.",
+  "common_config": {
+    "context": 4096,
+    "kv": "bf16",
+    "drafting": "off",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning_off": true,
+    "prompt_tokens": 68,
+    "max_tokens": 128
+  },
+  "runs": [
+    {
+      "dense": "int8",
+      "finish_reason": "length",
+      "completion_tokens": 128,
+      "wall_seconds": 5.543574035982601,
+      "wall_tokens_per_second": 23.09,
+      "quality_passed": false,
+      "text_excerpt": "4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4. 4."
+    },
+    {
+      "dense": "bf16",
+      "finish_reason": "length",
+      "completion_tokens": 128,
+      "wall_seconds": 5.317346,
+      "wall_tokens_per_second": 24.07,
+      "quality_passed": false,
+      "text_excerpt": "(lye) = 4, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,"
+    }
+  ]
+}

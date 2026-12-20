@@ -1,0 +1,42 @@
+{
+  "label": "qwen38-q2-istadas-supernode-fixed-4090-short",
+  "runtime": "Supernode",
+  "model": "/opt/inference-lab/models/ista-qwen38-q2/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+  "ple": "built into split GGUF checkpoint",
+  "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+  "system": "Write clear, literary English. Follow paragraph counts exactly. Each requested paragraph should have 4 sentences. Do not add titles, headings, numbering, bullet points, or commentary outside the requested paragraphs.",
+  "settings": {
+    "context": 4096,
+    "dense": "int8 default",
+    "drafting": "off",
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning_off": true
+  },
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 68,
+    "completion_tokens": 90,
+    "total_tokens": 158,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "wall_seconds": 1.9200100129819475,
+  "wall_tokens_per_second": 46.874755543707785,
+  "timings": {},
+  "quality": {
+    "paragraph_count": 1,
+    "sentence_counts": [
+      4
+    ],
+    "passed": true
+  },
+  "text": "Hamlet stands as a tragic figure consumed by the weight of his duty to avenge his father\u2019s murder. His hesitation stems not from cowardice but from a profound moral and philosophical uncertainty about the nature of action. The ghost\u2019s command forces him to confront the corrupting influence of power and the fragility of truth within the court. Ultimately, his indecision leads to a cascade of deaths that reveal the destructive consequences of unchecked grief and revenge.",
+  "source_commit": "72fd268 (included in a23d268)"
+}
