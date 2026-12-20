@@ -158,6 +158,7 @@ class Dspark final : public DeviceDrafter {
     const float* f_norm_f32_ = nullptr;
     float* f_rnn_f32_ = nullptr;
     const uint16_t* embed_bf16_dev_ = nullptr;
+    const float* mask_embed_f32_ = nullptr;
     cuda::Heap heap_;
     cuda::MappedHost w1_host_;
     std::optional<cuda::MappedHost> checkpoint_host_;

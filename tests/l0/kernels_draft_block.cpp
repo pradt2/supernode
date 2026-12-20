@@ -77,6 +77,153 @@ bool test_mix_rmsnorm(const GpuContext& ctx, Rng& rng) {
     return OracleCheck{"draft::mix_rmsnorm", 1.0 / 64.0, 2e-3, 0.02}(bf16_download(d_out), ref, &ref);
 }
 
+bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
+    constexpr int rows = 3;
+    const auto taps_f = randn_bf16(rng, static_cast<std::size_t>(rows) * 4 * k_h, 0.5);
+    const auto alpha = randn(rng, 4, 0.5);
+    const auto mix_weight = randn(rng, k_h, 0.3);
+    std::vector<uint16_t> taps = to_bf16(taps_f);
+    std::vector<double> mix_ref(static_cast<std::size_t>(rows) * k_h);
+    for (int r = 0; r < rows; ++r) {
+        std::vector<double> mixed(k_h);
+        for (int c = 0; c < k_h; ++c) {
+            for (int j = 0; j < 4; ++j) {
+                const std::size_t at = std::size_t(r) * 4 * k_h + std::size_t(j) * k_h + c;
+                mixed[c] += static_cast<double>(bf16_to_f32(taps[at])) * alpha[j];
+            }
+        }
+        double ss = 0.0;
+        for (const double x : mixed) ss += x * x;
+        const double rs = 1.0 / std::sqrt(ss / k_h + kd::k_eps);
+        for (int c = 0; c < k_h; ++c) {
+            mix_ref[std::size_t(r) * k_h + c] = mixed[c] * rs * mix_weight[c];
+        }
+    }
+    DeviceArray<uint16_t> d_taps(taps);
+    DeviceArray<float> d_alpha(alpha), d_mix_weight(mix_weight), d_mix(std::size_t(rows) * k_h);
+    for (int r = 0; r < rows; ++r) {
+        kd::mix_rmsnorm_f32(d_taps.get() + std::size_t(r) * 4 * k_h, d_alpha.get(),
+                            d_mix_weight.get(), d_mix.get() + std::size_t(r) * k_h,
+                            ctx.stream.get());
+    }
+
+    DeviceArray<kd::Params> d_params(1);
+    kd::set_commit(d_params.get(), d_taps.get(), rows, 0, ctx.stream.get());
+    DeviceArray<float> d_commit(k_h);
+    kd::commit_mix_f32(d_params.get(), d_alpha.get(), d_mix_weight.get(), d_commit.get(),
+                       ctx.stream.get());
+
+    const auto initial = randn(rng, std::size_t(2) * k_h, 1.0);
+    const auto delta = randn(rng, std::size_t(2) * k_h, 0.2);
+    const auto norm = randn_bf16(rng, k_h, 0.3);
+    DeviceArray<float> d_res(initial), d_delta(delta), d_norm_in(std::size_t(2) * k_h);
+    DeviceArray<uint16_t> d_norm(to_bf16(norm));
+    kd::add_rmsnorm_f32(d_res.get(), d_delta.get(), d_norm.get(), d_norm_in.get(), 2,
+                        ctx.stream.get());
+    const auto got_res = d_res.download();
+    const auto got_norm = bf16_download(d_norm_in);
+    std::vector<float> res_ref(initial.size());
+    std::vector<double> norm_ref(initial.size());
+    for (int r = 0; r < 2; ++r) {
+        double ss = 0.0;
+        for (int c = 0; c < k_h; ++c) {
+            const std::size_t at = std::size_t(r) * k_h + c;
+            res_ref[at] = initial[at] + delta[at];
+            ss += static_cast<double>(res_ref[at]) * res_ref[at];
+        }
+        const double rs = 1.0 / std::sqrt(ss / k_h + kd::k_eps);
+        for (int c = 0; c < k_h; ++c) {
+            const std::size_t at = std::size_t(r) * k_h + c;
+            norm_ref[at] = rbf(res_ref[at] * rs * bf16_to_f32(f32_to_bf16(norm[c])));
+        }
+    }
+
+    const auto norm_input = randn_bf16(rng, std::size_t(2) * k_h, 1.0);
+    const auto norm_input_bf16 = to_bf16(norm_input);
+    std::vector<float> norm_input_f32(norm_input.size());
+    for (std::size_t i = 0; i < norm_input.size(); ++i) {
+        norm_input_f32[i] = bf16_to_f32(norm_input_bf16[i]);
+    }
+    DeviceArray<float> d_norm_src(norm_input_f32), d_norm_out(std::size_t(2) * k_h);
+    kd::rmsnorm_f32(d_norm_src.get(), d_norm.get(), d_norm_out.get(), 2, ctx.stream.get());
+    std::vector<double> norm_out_ref(norm_input.size());
+    for (int r = 0; r < 2; ++r) {
+        double ss = 0.0;
+        for (int c = 0; c < k_h; ++c) {
+            const double x = norm_input_f32[std::size_t(r) * k_h + c];
+            ss += x * x;
+        }
+        const double rs = 1.0 / std::sqrt(ss / k_h + kd::k_eps);
+        for (int c = 0; c < k_h; ++c) {
+            const std::size_t at = std::size_t(r) * k_h + c;
+            norm_out_ref[at] = norm_input_f32[at] * rs * bf16_to_f32(f32_to_bf16(norm[c]));
+        }
+    }
+    ctx.sync();
+
+    bool ok = true;
+    ok &= OracleCheck{"draft::mix_rmsnorm_f32", 2e-5, 2e-5, 0.01}(d_mix.download(), mix_ref);
+    const std::vector<double> mix_last(mix_ref.end() - k_h, mix_ref.end());
+    ok &= OracleCheck{"draft::commit_mix_f32", 2e-5, 2e-5, 0.01}(d_commit.download(), mix_last);
+    ok &= OracleCheck{"draft::add_rmsnorm_f32 residual", 1e-7, 1e-6, 0.01}(got_res, res_ref);
+    ok &= OracleCheck{"draft::add_rmsnorm_f32 norm", 1.0 / 64.0, 2e-3, 0.02}(got_norm, norm_ref);
+    ok &= OracleCheck{"draft::rmsnorm_f32", 2e-5, 2e-5, 0.01}(d_norm_out.download(), norm_out_ref);
+
+    const int anchor = 1;
+    const auto embedding = randn_bf16(rng, std::size_t(2) * k_h, 1.0);
+    const auto embedding_norm = randn(rng, k_h, 0.3);
+    const auto mask_embedding = randn(rng, k_h, 0.5);
+    const auto input_norm = randn_bf16(rng, k_h, 0.3);
+    DeviceArray<uint16_t> d_embedding(to_bf16(embedding)), d_input_norm(to_bf16(input_norm));
+    DeviceArray<float> d_embedding_norm(embedding_norm), d_mask_embedding(mask_embedding),
+        d_embedding_res(std::size_t(kd::k_block_tokens) * k_h);
+    DeviceArray<uint16_t> d_embedding_xn(std::size_t(kd::k_block_tokens) * k_h);
+    DeviceArray<uint64_t> d_embedding_picks(kd::k_gamma);
+    set_params(ctx, d_params.get(), anchor, 101, 0.6f, 0, 42);
+    kd::embed_block_f32(d_embedding.get(), d_embedding_norm.get(), d_mask_embedding.get(),
+                        d_input_norm.get(), d_params.get(), d_embedding_res.get(),
+                        d_embedding_xn.get(), d_embedding_picks.get(), ctx.stream.get());
+    ctx.sync();
+    std::vector<double> embed_ref(std::size_t(kd::k_block_tokens) * k_h);
+    std::vector<double> embed_xn_ref(std::size_t(kd::k_block_tokens) * k_h);
+    for (int r = 0; r < kd::k_block_tokens; ++r) {
+        for (int c = 0; c < k_h; ++c) {
+            const std::size_t at = std::size_t(r) * k_h + c;
+            const double x = r == 0 ? bf16_to_f32(f32_to_bf16(embedding[std::size_t(anchor) * k_h + c]))
+                                    : mask_embedding[c];
+            embed_ref[at] = x;
+        }
+        if (r == 0) {
+            double source_ss = 0.0;
+            for (int c = 0; c < k_h; ++c) {
+                const double x = bf16_to_f32(f32_to_bf16(embedding[std::size_t(anchor) * k_h + c]));
+                source_ss += x * x;
+            }
+            const double rs = 1.0 / std::sqrt(source_ss / k_h + kd::k_eps);
+            for (int c = 0; c < k_h; ++c) {
+                const std::size_t at = c;
+                embed_ref[at] *= rs * embedding_norm[c];
+            }
+        }
+        double ss = 0.0;
+        for (int c = 0; c < k_h; ++c) {
+            const double x = embed_ref[std::size_t(r) * k_h + c];
+            ss += x * x;
+        }
+        const double rs = 1.0 / std::sqrt(ss / k_h + kd::k_eps);
+        for (int c = 0; c < k_h; ++c) {
+            const std::size_t at = std::size_t(r) * k_h + c;
+            const double x = embed_ref[at];
+            embed_xn_ref[at] = rbf(x * rs * bf16_to_f32(f32_to_bf16(input_norm[c])));
+        }
+    }
+    ok &= OracleCheck{"draft::embed_block_f32 residual", 2e-5, 2e-5, 0.01}(
+        d_embedding_res.download(), embed_ref);
+    ok &= OracleCheck{"draft::embed_block_f32 norm", 1.0 / 64.0, 2e-3, 0.02}(
+        bf16_download(d_embedding_xn), embed_xn_ref);
+    return ok;
+}
+
 bool test_qkv_rope(const GpuContext& ctx, Rng& rng) {
     const int p_pos = 37;
     const int ctx_slots = 64;
@@ -421,6 +568,7 @@ int main() {
         Rng rng(999);
         bool ok = true;
         ok &= test_mix_rmsnorm(ctx, rng);
+        ok &= test_fp32_path(ctx, rng);
         ok &= test_qkv_rope(ctx, rng);
         ok &= test_block_attention(ctx, rng);
         ok &= test_markov_and_accept(ctx, rng);

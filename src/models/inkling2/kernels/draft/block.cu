@@ -114,6 +114,48 @@ __global__ void set_commit_kernel(Params* p, const uint16_t* taps, int rows, int
 }
 
 __global__ void __launch_bounds__(k_row_threads)
+    embed_block_f32_kernel(const uint16_t* embed, const float* embed_norm,
+                           const float* mask_embed, const uint16_t* in_norm,
+                           const Params* p, float* res, uint16_t* xn, uint64_t* picks) {
+    __shared__ float scratch[33];
+    pdl_trigger();
+    const int row = blockIdx.x;
+    const int col = 8 * threadIdx.x;
+    float x[8];
+    float e[8];
+    float n[8];
+    if (row == 0) {
+        unpack_bf16x8(*reinterpret_cast<const uint4*>(
+                          embed + std::size_t(p->anchor) * k_hidden + col), e);
+        const float4 n0 = __ldg(reinterpret_cast<const float4*>(embed_norm + col));
+        const float4 n1 = __ldg(reinterpret_cast<const float4*>(embed_norm + col + 4));
+        n[0] = n0.x; n[1] = n0.y; n[2] = n0.z; n[3] = n0.w;
+        n[4] = n1.x; n[5] = n1.y; n[6] = n1.z; n[7] = n1.w;
+    } else {
+        const float4 x0 = __ldg(reinterpret_cast<const float4*>(mask_embed + col));
+        const float4 x1 = __ldg(reinterpret_cast<const float4*>(mask_embed + col + 4));
+        e[0] = x0.x; e[1] = x0.y; e[2] = x0.z; e[3] = x0.w;
+        e[4] = x1.x; e[5] = x1.y; e[6] = x1.z; e[7] = x1.w;
+    }
+    const uint4 norm = ld_weight_cg(in_norm + col);
+    pdl_wait();
+    if (row == 0) {
+        const float rs = rms_scale(e, scratch);
+#pragma unroll
+        for (int j = 0; j < 8; ++j) x[j] = e[j] * rs * n[j];
+    } else {
+#pragma unroll
+        for (int j = 0; j < 8; ++j) x[j] = e[j];
+    }
+    *reinterpret_cast<float4*>(res + std::size_t(row) * k_hidden + col) =
+        make_float4(x[0], x[1], x[2], x[3]);
+    *reinterpret_cast<float4*>(res + std::size_t(row) * k_hidden + col + 4) =
+        make_float4(x[4], x[5], x[6], x[7]);
+    *reinterpret_cast<uint4*>(xn + std::size_t(row) * k_hidden + col) = rms_norm(x, norm, scratch);
+    if (row == 0 && threadIdx.x < k_gamma) picks[threadIdx.x] = 0ull;
+}
+
+__global__ void __launch_bounds__(k_row_threads)
     mix_rmsnorm_kernel(const uint16_t* taps, const uint16_t* __restrict__ alpha,
                        const uint16_t* __restrict__ weight, uint16_t* out) {
     __shared__ float scratch[33];
@@ -899,6 +941,23 @@ void embed_block(const uint16_t* embed_bf16, const float* embed_norm_f32,
     const RowOutputs out{nullptr, nullptr, res_bf16, xn_bf16, picks};
     launch_pdl(round_rows_kernel<false>, dim3(k_block_tokens, 1), dim3(k_row_threads), stream,
                enable_pdl, const_cast<Params*>(p), RoundInputs{}, w, CtxLayers{}, out, 4);
+}
+
+void embed_block_f32(const uint16_t* embed_bf16, const float* embed_norm_f32,
+                     const float* mask_embed_f32, const uint16_t* in_norm_bf16,
+                     const Params* p, float* res_f32, uint16_t* xn_bf16, uint64_t* picks,
+                     Stream stream, bool enable_pdl) {
+    SEPPIA_CHECK(p != nullptr && picks != nullptr, "draft::embed_block_f32: null params/picks");
+    require_aligned16(embed_bf16, "draft::embed_block_f32: embed_bf16 must be 16B-aligned");
+    require_aligned16(embed_norm_f32, "draft::embed_block_f32: embed_norm_f32 must be 16B-aligned");
+    require_aligned16(mask_embed_f32, "draft::embed_block_f32: mask_embed_f32 must be 16B-aligned");
+    require_aligned16(in_norm_bf16, "draft::embed_block_f32: in_norm_bf16 must be 16B-aligned");
+    require_aligned16(res_f32, "draft::embed_block_f32: res_f32 must be 16B-aligned");
+    require_aligned16(xn_bf16, "draft::embed_block_f32: xn_bf16 must be 16B-aligned");
+    const unsigned grid = static_cast<unsigned>(k_block_tokens);
+    launch_pdl(embed_block_f32_kernel, dim3(grid), dim3(k_row_threads), stream, enable_pdl,
+               embed_bf16, embed_norm_f32, mask_embed_f32, in_norm_bf16, p, res_f32, xn_bf16,
+               picks);
 }
 
 void round_begin(Params* p, const RoundInputs& in, const uint16_t* alpha_bf16,

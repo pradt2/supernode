@@ -682,6 +682,11 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
         copy_small_host_pinned(mask_embed, mask_bf16.data(), mask_bf16.size() * sizeof(uint16_t),
                                stream);
         mask_embed_ = mask_embed;
+        auto* mask_embed_f32 = static_cast<float*>(
+            heap_.alloc(static_cast<std::size_t>(k_hidden) * sizeof(float)));
+        copy_small_host_pinned(mask_embed_f32, mask_values.data(),
+                               static_cast<std::size_t>(k_hidden) * sizeof(float), stream);
+        mask_embed_f32_ = mask_embed_f32;
         markov_out_ =
             persist_bf16({{"markov_head.markov_w2.weight", {vocab_, kd::k_rank}}});
         markov_out_bias_ = persist_f32({{"markov_head.markov_w2.bias", {vocab_}}});
@@ -1286,10 +1291,13 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
 }
 
 void Dspark::run_draft(int bucket, bool tree_mode, Stream stream) {
-    kd::embed_block(embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
-                    params_, res_, xn_, picks_, stream, enable_pdl_);
     if (fp32_markov_) {
-        kd::bf16_to_f32(res_, res_f32_, std::size_t(k_block) * k_hidden, stream, enable_pdl_);
+        kd::embed_block_f32(embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_f32_,
+                            layers_[0].in_norm, params_, res_f32_, xn_, picks_, stream,
+                            enable_pdl_);
+    } else {
+        kd::embed_block(embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
+                        params_, res_, xn_, picks_, stream, enable_pdl_);
     }
     run_layers(bucket, tree_mode, stream);
 }
@@ -1311,7 +1319,9 @@ void Dspark::run_advance(int bucket, Stream stream) {
                     embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
                     commit_xin_, f_rnn_, res_, xn_, picks_, stream, enable_pdl_);
     if (fp32_markov_) {
-        kd::bf16_to_f32(res_, res_f32_, std::size_t(k_block) * k_hidden, stream, enable_pdl_);
+        kd::embed_block_f32(embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_f32_,
+                            layers_[0].in_norm, params_, res_f32_, xn_, picks_, stream,
+                            enable_pdl_);
         kd::commit_mix_f32(params_, alpha_f32_ + 12, f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
     }
     project_wkv_all(stream);

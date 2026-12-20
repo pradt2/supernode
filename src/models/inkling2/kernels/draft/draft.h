@@ -323,6 +323,11 @@ void embed_block(const uint16_t* embed_bf16, const float* embed_norm_f32,
                  uint16_t* res_bf16, uint16_t* xn_bf16, uint64_t* picks, Stream stream,
                  bool enable_pdl = false);
 
+void embed_block_f32(const uint16_t* embed_bf16, const float* embed_norm_f32,
+                     const float* mask_embed_f32, const uint16_t* in_norm_bf16,
+                     const Params* p, float* res_f32, uint16_t* xn_bf16, uint64_t* picks,
+                     Stream stream, bool enable_pdl = false);
+
 void round_begin(Params* p, const RoundInputs& in, const uint16_t* alpha_bf16,
                  const CtxLayers& layers, const uint16_t* f_norm_bf16, const uint16_t* embed_bf16,
                  const float* embed_norm_f32, const uint16_t* mask_embed_bf16,
