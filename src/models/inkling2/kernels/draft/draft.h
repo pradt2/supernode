@@ -372,6 +372,10 @@ void topk_candidates(const float* base_f32, int rows, int cols, const int32_t* r
 void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16_t* f_rnn_bf16,
                 float* part_f32, Stream stream, bool enable_pdl = false);
 
+void markov_pre_f32(const float* rnn_w_f32, const uint16_t* h_bf16,
+                    const uint16_t* f_rnn_bf16, float* part_f32, Stream stream,
+                    bool enable_pdl = false);
+
 void markov_step(int step, const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                  const uint16_t* w1_rows_bf16, const uint16_t* w1_anchor_bf16,
                  const float* part_f32, const uint64_t* picks, const int32_t* cand_row,
@@ -400,6 +404,19 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                    float min_confidence = -1.0f, bool direct_head = false,
                    TreeProposal* tree_out = nullptr,
                    void* tree_ws = nullptr);
+
+void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
+                       const uint16_t* w1_rows_bf16, const uint16_t* w1_anchor_bf16,
+                       const int32_t* tok_to_row, const float* part_f32, const void* fold_w,
+                       const float* fold_scales, const float* fold_b_f32,
+                       const float* cand_val, const int32_t* cand_idx,
+                       const int32_t* cand_row, float* state_f32, float* latent_f32,
+                       float* cand_logits, uint64_t* picks, int32_t* prev_cand,
+                       float* draft_logits, int logits_stride_elems, int32_t* tokens,
+                       float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
+                       int grid_ctas, Stream stream, bool enable_pdl = false,
+                       float min_confidence = -1.0f, bool direct_head = true,
+                       TreeProposal* tree_out = nullptr, void* tree_ws = nullptr);
 
 void tree_graft_suffix(TreeProposal* prop, const SuffixGraft& graft, Stream stream,
                        bool enable_pdl = false);

@@ -151,6 +151,7 @@ class Dspark final : public DeviceDrafter {
     uint64_t active_seed_ = 0;
     bool has_seed_ = false;
     bool min_confidence_explicit_ = false;
+    bool fp32_markov_ = false;
 
     SharedWeights shared_{};
     const uint16_t* embed_bf16_dev_ = nullptr;
@@ -164,15 +165,15 @@ class Dspark final : public DeviceDrafter {
     const uint16_t* mask_embed_ = nullptr;
     const uint16_t* f_norm_ = nullptr;
     uint16_t* markov_out_ = nullptr;
-    uint16_t* markov_out_bias_ = nullptr;
-    const uint16_t* rnn_w_ = nullptr;
-    const uint16_t* rnn_b_ = nullptr;
+    void* markov_out_bias_ = nullptr;
+    const void* rnn_w_ = nullptr;
+    const void* rnn_b_ = nullptr;
     const uint16_t* hw_ = nullptr;
     const uint16_t* hb_ = nullptr;
     uint16_t* w1_rows_ = nullptr;
     void* fold_w_ = nullptr;
     float* fold_s_ = nullptr;
-    uint16_t* fold_b_ = nullptr;
+    void* fold_b_ = nullptr;
     weights::Dense short_head_{};
     kernels::draft::Int4Matrix short_i4_{};
     weights::Dense wkv_all_{};
@@ -201,8 +202,8 @@ class Dspark final : public DeviceDrafter {
     uint16_t* attn_o_ = nullptr;
     uint16_t* act_ = nullptr;
     uint16_t* f_rnn_ = nullptr;
-    uint16_t* state_ = nullptr;
-    uint16_t* latent_ = nullptr;
+    void* state_ = nullptr;
+    void* latent_ = nullptr;
     float* qkv_out_ = nullptr;
     float* gu_out_ = nullptr;
     float* delta_ = nullptr;
