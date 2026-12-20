@@ -1,11 +1,14 @@
 #include "models/common/dflash2.h"
 
 #include "core/host/check.h"
+#include "core/host/checkpoint.h"
+#include "core/host/gguf.h"
 #include "core/host/os.h"
 
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <climits>
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
@@ -17,6 +20,77 @@ namespace {
 bool is_dflash2_arch_name(std::string_view arch) noexcept {
     return arch == "DFlash2DraftModel" || arch == "DFlash2BeamDraftModel" ||
            arch == "MiniMaxDFlash2DraftModel";
+}
+
+int gguf_int(const gguf::File& file, std::string_view key, int fallback = 0) {
+    const auto value = file.kv_i64(key);
+    if (!value) return fallback;
+    if (*value < 0 || *value > INT32_MAX) {
+        throw std::runtime_error("dflash2: invalid GGUF integer metadata " + std::string(key));
+    }
+    return static_cast<int>(*value);
+}
+
+float gguf_float(const gguf::File& file, std::string_view key, float fallback) {
+    return static_cast<float>(file.kv_f64(key).value_or(static_cast<double>(fallback)));
+}
+
+int gguf_mask_token(const gguf::File& file, int vocab) {
+    for (const std::string_view key : {"tokenizer.ggml.mask_token_id", "dflash.mask_token_id"}) {
+        if (const auto id = file.kv_i64(key); id && *id >= 0 && *id < vocab) {
+            return static_cast<int>(*id);
+        }
+    }
+    if (const auto* tokens = file.kv_string_array("tokenizer.ggml.tokens")) {
+        for (const std::string_view candidate : {"<|mask|>", "<|mask_token|>", "<|dflash_mask|>"}) {
+            const auto it = std::find(tokens->begin(), tokens->end(), candidate);
+            if (it != tokens->end()) return static_cast<int>(it - tokens->begin());
+        }
+    }
+    // The exported Muse Glimmer DFlash2 checkpoint uses this tokenizer mask id.
+    return 201818;
+}
+
+Config parse_gguf_config(const gguf::File& file) {
+    const std::string_view arch = file.kv_string("general.architecture").value_or("");
+    if (arch != "dflash") throw std::invalid_argument("dflash2: GGUF architecture is not dflash");
+    Config cfg{};
+    cfg.num_layers = gguf_int(file, "dflash.block_count");
+    cfg.hidden_size = gguf_int(file, "dflash.embedding_length");
+    cfg.intermediate_size = gguf_int(file, "dflash.feed_forward_length");
+    cfg.num_attention_heads = gguf_int(file, "dflash.attention.head_count");
+    cfg.num_kv_heads = gguf_int(file, "dflash.attention.head_count_kv", cfg.num_attention_heads);
+    cfg.head_dim = gguf_int(file, "dflash.attention.key_length",
+                            cfg.num_attention_heads > 0
+                                ? cfg.hidden_size / cfg.num_attention_heads
+                                : 0);
+    cfg.vocab_size = gguf_int(file, "dflash.vocab_size", 0);
+    if (cfg.vocab_size <= 0) {
+        if (const auto* tokens = file.kv_string_array("tokenizer.ggml.tokens")) {
+            cfg.vocab_size = static_cast<int>(tokens->size());
+        }
+    }
+    if (cfg.vocab_size <= 0) cfg.vocab_size = 202048;
+    cfg.block_size = gguf_int(file, "dflash.block_size", 8);
+    cfg.mask_token_id = gguf_mask_token(file, cfg.vocab_size);
+    cfg.conv_kernel_size = gguf_int(file, "dflash.conv_kernel_size");
+    cfg.conv_group_size = gguf_int(file, "dflash.conv_group_size");
+    cfg.selector_rank = gguf_int(file, "dflash.selector_rank");
+    cfg.selector_top_k = gguf_int(file, "dflash.selector_top_k", 16);
+    cfg.num_target_layers = cfg.num_layers;
+    cfg.sliding_window = gguf_int(file, "dflash.attention.sliding_window");
+    cfg.use_sliding_window = cfg.sliding_window > 0;
+    cfg.is_causal = file.kv_bool("dflash.attention.causal").value_or(false);
+    cfg.rms_norm_eps = gguf_float(file, "dflash.attention.layer_norm_rms_epsilon", 1e-6f);
+    cfg.rope_theta = gguf_float(file, "dflash.rope.freq_base", 10000.0f);
+    if (const auto* layers = file.kv_i32_array("dflash.target_layers")) {
+        cfg.target_layer_ids.assign(layers->begin(), layers->end());
+    }
+    if (cfg.target_layer_ids.empty()) {
+        for (int i = 0; i < cfg.num_layers; ++i) cfg.target_layer_ids.push_back(i);
+    }
+    cfg.validate();
+    return cfg;
 }
 
 template <class T>
@@ -120,22 +194,48 @@ Config parse_config_json(std::string_view json_text) {
 }
 
 Config load_config(const std::filesystem::path& checkpoint_dir) {
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(checkpoint_dir, ec)) {
+        checkpoint::Bundle bundle(checkpoint_dir);
+        if (bundle.container() == weights::Container::gguf && bundle.gguf() != nullptr) {
+            return parse_gguf_config(*bundle.gguf());
+        }
+    }
     return parse_config_json(os::read_text(checkpoint_dir / "config.json"));
 }
 
 std::optional<std::filesystem::path> resolve_checkpoint_dir(const std::filesystem::path& path) {
     std::error_code ec;
     if (path.empty() || !std::filesystem::exists(path, ec)) return std::nullopt;
-    std::filesystem::path dir = path;
     if (std::filesystem::is_regular_file(path, ec)) {
-        dir = path.parent_path();
+        if (path.extension() == ".gguf") {
+            try {
+                checkpoint::Bundle bundle(path);
+                if (bundle.container() == weights::Container::gguf && bundle.gguf() != nullptr &&
+                    bundle.gguf()->kv_string("general.architecture").value_or("") == "dflash") {
+                    return path;
+                }
+            } catch (...) {
+            }
+        }
+        return std::nullopt;
     }
-    if (!std::filesystem::is_directory(dir, ec)) return std::nullopt;
-    if (!std::filesystem::is_regular_file(dir / "config.json", ec)) return std::nullopt;
-    return dir;
+    if (!std::filesystem::is_directory(path, ec)) return std::nullopt;
+    if (!std::filesystem::is_regular_file(path / "config.json", ec)) return std::nullopt;
+    return path;
 }
 
 bool is_dflash2_checkpoint(const std::filesystem::path& path) {
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(path, ec) && path.extension() == ".gguf") {
+        try {
+            checkpoint::Bundle bundle(path);
+            return bundle.container() == weights::Container::gguf && bundle.gguf() != nullptr &&
+                   bundle.gguf()->kv_string("general.architecture").value_or("") == "dflash";
+        } catch (...) {
+            return false;
+        }
+    }
     const auto dir = resolve_checkpoint_dir(path);
     if (!dir.has_value()) return false;
     try {

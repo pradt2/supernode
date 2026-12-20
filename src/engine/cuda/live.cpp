@@ -147,10 +147,15 @@ class LiveEngine final : public Engine {
             draft_settings.weight_format = *resolved.options.overrides.draft;
         } else if (drafter_kind == draft::Kind::dflash2 ||
                    (drafter_kind == draft::Kind::hybrid && has_dflash2_path)) {
-            draft_settings.weight_format =
-                (resolved.profile.precision.dense == weights::DenseFormat::bf16)
-                    ? weights::DenseFormat::bf16
-                    : weights::DenseFormat::int8;
+            if (draft_settings.weights_path.has_value() &&
+                draft_settings.weights_path->extension() == ".gguf") {
+                draft_settings.weight_format = weights::DenseFormat::q4_k;
+            } else {
+                draft_settings.weight_format =
+                    (resolved.profile.precision.dense == weights::DenseFormat::bf16)
+                        ? weights::DenseFormat::bf16
+                        : weights::DenseFormat::int8;
+            }
         } else {
             draft_settings.weight_format =
                 (resolved.profile.precision.dense == weights::DenseFormat::int8)
@@ -486,9 +491,19 @@ std::optional<std::filesystem::path> find_dflash2(const std::filesystem::path& m
     for (const auto& [root, name] : wanted) {
         if (root.empty()) continue;
         for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
-            if (!it->is_directory(ec)) continue;
-            if (parse::ascii_lower(it->path().filename().string()) != name) continue;
-            if (dflash2::is_dflash2_checkpoint(it->path())) return it->path();
+            if (it->is_directory(ec)) {
+                if (parse::ascii_lower(it->path().filename().string()) == name &&
+                    dflash2::is_dflash2_checkpoint(it->path())) {
+                    return it->path();
+                }
+                continue;
+            }
+            const std::string file_name = parse::ascii_lower(it->path().filename().string());
+            if (it->is_regular_file(ec) && it->path().extension() == ".gguf" &&
+                file_name.find("dflash") != std::string::npos &&
+                dflash2::is_dflash2_checkpoint(it->path())) {
+                return it->path();
+            }
         }
         ec.clear();
     }
