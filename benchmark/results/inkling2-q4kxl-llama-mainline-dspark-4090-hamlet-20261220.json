@@ -1,0 +1,100 @@
+{
+  "label": "llama-mainline-inkling-q4xl-dspark-20261220",
+  "base_url": "http://127.0.0.1:8190",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who watches his family and kingdom unravel after his father’s death. His grief, doubt, and moral suspicion make him seem paralyzed, yet his hesitation becomes a form of intense self-examination. Through delay, deception, and theatrical performance, he tests the truth of loyalty, love, and authority. His tragedy turns personal suffering into a wider meditation on revenge, conscience, and the cost of knowing too much.",
+      "usage": {
+        "completion_tokens": 365,
+        "prompt_tokens": 72,
+        "total_tokens": 437,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 72,
+        "prompt_ms": 598.305,
+        "prompt_per_token_ms": 8.309791666666666,
+        "prompt_per_second": 120.33996038809639,
+        "predicted_n": 365,
+        "predicted_ms": 2852.048,
+        "predicted_per_token_ms": 7.835296703296702,
+        "predicted_per_second": 127.62758551048229,
+        "draft_n": 826,
+        "draft_n_accepted": 246
+      },
+      "wall_seconds": 3.4533553589717485,
+      "wall_tokens_per_second": 105.6943065681721
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s wound is not only the loss of his father but the collapse of the order that made a father, a court, and a world legible. His famous delay is often misread as weakness, yet it marks a mind that refuses to mistake grief for command. By questioning whether the world can be trusted, he turns private mourning into a public study of doubt. In that study, the human self appears fragile, divided, and continually remade by fear.\n\nThe ghost’s demand for revenge gives Hamlet a duty that is both sacred and corrosive. Yet the duty cannot be carried out as a simple act of justice, because Hamlet must ask what revenge can restore after betrayal has already destroyed the throne. His hesitation protects him from becoming the exact tyrant he hates, but it also strands him between inaction and ruin. The tragedy lies in the fact that his conscience is both his strength and his prison.\n\nHis speeches are not merely descriptions of emotion but instruments that expose the gap between thought and deed. When he speaks of the world as a stage, he turns human life into a performance where identity is both chosen and betrayed. His closeness to madness, irony, and theater gives his words a double edge, allowing meaning to emerge only under pressure. In the end, Hamlet remains a figure who forces the audience to confront the cost of truth, the danger of certainty, and the loneliness of choosing.",
+      "usage": {
+        "completion_tokens": 892,
+        "prompt_tokens": 203,
+        "total_tokens": 1095,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        }
+      },
+      "timings": {
+        "cache_n": 68,
+        "prompt_n": 135,
+        "prompt_ms": 131.299,
+        "prompt_per_token_ms": 0.9725851851851852,
+        "prompt_per_second": 1028.1875718779274,
+        "predicted_n": 892,
+        "predicted_ms": 7688.491,
+        "predicted_per_token_ms": 8.629058361391694,
+        "predicted_per_second": 115.8874999008258,
+        "draft_n": 2240,
+        "draft_n_accepted": 571
+      },
+      "wall_seconds": 7.83691654202994,
+      "wall_tokens_per_second": 113.82027551475643
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince forced to inherit a world that has already begun to rot. His grief is immediate, but it never settles into simple mourning. The death of his father becomes the opening wound in a larger crisis of meaning. Every choice he makes is shaped by the need to distinguish love from loyalty, madness from clarity, and revenge from justice.\n\nClaudius’s reign turns the court into a place of masks and appetite. Hamlet sees too clearly that appearances are not evidence of character. The king’s marriage, his public grief, and his private desire all collapse into one uneasy performance. This confusion makes the palace feel less like a home than a stage where truth is constantly staged away.\n\nThe ghost gives Hamlet a command, but it also gives him a test. The demand for revenge is urgent, yet it arrives wrapped in uncertainty. Hamlet must decide whether the dead can still direct the living. His answer becomes a measure of how far he can trust memory, duty, and certainty.\n\nHamlet’s delay is often treated as a flaw, but it is also a discipline of thought. He cannot act as if the past can be erased or the present restored by violence alone. His hesitation forces him to ask what kind of revenge would still be honorable. In that question, his inner life becomes the real action of the play.\n\nHis interaction with Ophelia reveals a love that is both tender and frightened. He speaks with a cruelty that seems to destroy the very person he wants to protect. Her silence and withdrawal show how quickly his emotional wound can wound others. The tragedy is that his need to be understood becomes a way of alienating the people closest to him.\n\nHis relationship with his mother is charged with guilt, desire, and disbelief. She has moved from mourning to marriage with a speed that astonishes him. Hamlet cannot reconcile her love for him with her acceptance of Claudius. This contradiction makes family seem less like a shelter than a battlefield of competing truths.\n\nThe play’s theater is not decoration but a way of exposing thought. Hamlet uses performance to test whether others are sincere, frightened, or deceiving. The players’ rehearsal becomes a mirror for the court’s own posturing. Through this mirror, the audience sees that truth is often hidden inside a well-made lie.\n\nHamlet’s madness is never simple insanity, but a crisis of perception. He moves between reason and illusion, often unsure whether he is speaking to himself or to the world. This instability gives his words a strange force, capable of both lucidity and delusion. His language becomes a way of trying to hold together what the world keeps pulling apart.\n\nHis revenge is complicated by the fact that it may not restore anything. Killing Claudius would remove a tyrant, but it would not undo the corruption that surrounds him. Hamlet knows that action can create new suffering rather than clean resolution. His conscience therefore resists the temptation to turn a private wound into a public triumph.\n\nThe duel and the deaths around him show how quickly personal grief becomes collective ruin. Love, loyalty, and ambition are entangled in a web that no single choice can untangle. Hamlet’s suffering is individual, but its effects spread through the court like poison. By the end, the question is not only what he does but what is left of him after the world has consumed him.\n\nHamlet’s language is dense with irony, questioning, and hesitation. He does not speak as a hero who has already found the answer. His speeches move from doubt to accusation and from grief to philosophical inquiry. That movement gives his words an unsettling power, because they reveal both the weakness and the force of human thought.\n\nIn the end, Hamlet stands for the burden of knowing too much. He is not merely a man seeking revenge but a figure trying to make sense of a broken world. His tragedy is that he cannot fully escape the conflict between feeling and duty, doubt and action. That conflict is what keeps his name alive as a study of conscience, desire, and the cost of truth.",
+      "usage": {
+        "completion_tokens": 2228,
+        "prompt_tokens": 548,
+        "total_tokens": 2776,
+        "prompt_tokens_details": {
+          "cached_tokens": 199
+        }
+      },
+      "timings": {
+        "cache_n": 199,
+        "prompt_n": 349,
+        "prompt_ms": 178.618,
+        "prompt_per_token_ms": 0.5117994269340974,
+        "prompt_per_second": 1953.8904253770618,
+        "predicted_n": 2228,
+        "predicted_ms": 19324.62,
+        "predicted_per_token_ms": 8.677422541535698,
+        "predicted_per_second": 115.24159336638962,
+        "draft_n": 5572,
+        "draft_n_accepted": 1431
+      },
+      "wall_seconds": 19.53871487401193,
+      "wall_tokens_per_second": 114.03001755061281
+    }
+  ]
+}

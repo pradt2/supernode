@@ -1,0 +1,94 @@
+{
+  "label": "llama-mainline-inkling-q4xl-fp8-20261220",
+  "base_url": "http://127.0.0.1:8189",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who watches his family and kingdom unravel, carrying grief like a wound that will not close. His delay is not mere weakness but a stubborn inquiry into guilt, honor, and the possibility that action may only repeat the wound. Through soliloquies and disguised tests, he interrogates the world until moral certainty dissolves into doubt. In the end, his tragedy becomes universal: the cost of loving too deeply, judging too slowly, and choosing between vengeance and self-knowledge.",
+      "usage": {
+        "completion_tokens": 403,
+        "prompt_tokens": 72,
+        "total_tokens": 475,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 72,
+        "prompt_ms": 191.083,
+        "prompt_per_token_ms": 2.6539305555555557,
+        "prompt_per_second": 376.7996106404023,
+        "predicted_n": 403,
+        "predicted_ms": 3814.704,
+        "predicted_per_token_ms": 9.489313432835822,
+        "predicted_per_second": 105.3817019616725
+      },
+      "wall_seconds": 4.008908360963687,
+      "wall_tokens_per_second": 100.52611926083645
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet moves through Elsinore as a mind asking questions in a court built for obedience. His grief is private, yet it changes the sound of every familiar word, so that greeting and accusation begin to sound alike. The ghost gives him a mission, but the mission keeps returning him to a deeper question: whether truth can be acted upon without becoming another lie. In that tension, delay becomes not an inability but a form of thought.\n\nHis wit is a fencing instrument, turning insults into mirrors and madness into a language. When he speaks, he tests others as carefully as he tests himself, forcing Claudius, Gertrude, Ophelia, and Rosencrantz and Guildenstern to reveal what they fear. His irony lets him survive a world that would destroy him for feeling too openly. Yet the same intelligence that protects him also isolates him, because every mask he wears risks becoming the only self he can trust.\n\nOphelia gives his sorrow a human shape, and her decline shows what it means to be loved by someone who cannot make the world legible. Laertes answers with fury, proving that grief can harden into a hunger for revenge as destructive as the crime it serves. The final duel concentrates the play’s moral weight: honor, love, betrayal, and death are braided into one irreversible moment. Hamlet’s ending is not triumph but revelation, leaving the audience to ask what remains when justice arrives too late to heal.",
+      "usage": {
+        "completion_tokens": 960,
+        "prompt_tokens": 215,
+        "total_tokens": 1175,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        }
+      },
+      "timings": {
+        "cache_n": 68,
+        "prompt_n": 147,
+        "prompt_ms": 130.205,
+        "prompt_per_token_ms": 0.885748299319728,
+        "prompt_per_second": 1128.988902115894,
+        "predicted_n": 960,
+        "predicted_ms": 9198.541,
+        "predicted_per_token_ms": 9.591805005213764,
+        "predicted_per_second": 104.25566402324021
+      },
+      "wall_seconds": 9.344973215018399,
+      "wall_tokens_per_second": 102.72902638791672
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet inherits a throne that feels less like a crown than a wound, and the strangeness of that inheritance shapes everything he says. His mother's marriage to Claudius turns private grief into public suspicion, so affection, duty, and betrayal blur together. The ghost's account of murder gives the play its engine, but it also leaves him with a burden he cannot simply obey. In that burden, Hamlet becomes both son and judge, unable to decide whether to mourn, punish, or understand.\n\nHis delay is often misread as weakness, yet it functions as a slow investigation of motive and consequence. He watches the court's performances of loyalty with a suspicion that makes ordinary courtesy feel staged. By refusing immediate revenge, he forces the others to reveal what they hide beneath their masks. The result is a drama of perception in which truth keeps slipping from the mouths of those who speak it.\n\nHis language is double-edged, moving between grief and irony so that laughter often stands in for despair. The soliloquies make his interior life visible, but they also show how even self-knowledge can become a trap. He can scorn the world and still be drawn toward the people who wound it, which keeps his judgment unstable. That instability is what makes him tragic rather than merely clever.\n\nClaudius appears as a ruler who has mistaken survival for stability, ruling by fear and by the appearance of virtue. His public calm depends on the illusion that Denmark is orderly, while his private guilt rots beneath the surface. Hamlet recognizes this illusion quickly, but recognition does not automatically produce action. The villain is therefore not only a murderer but a man who has built a court around denial.\n\nGertrude complicates the moral map because she is not simply a fool or a traitor but a woman caught between love and obedience. Her marriage to Claudius is both a personal choice and a political act, and Hamlet cannot separate the two without hurting her. When he confronts her, his language becomes almost tender and almost cruel, revealing how little he can untangle desire from grief. Her death then turns private intimacy into public catastrophe, showing how quickly love can become spectacle.\n\nOphelia represents the cost of being loved by a mind that cannot offer a stable world. Her devotion is real, but it is squeezed between filial duty, courtly expectation, and Hamlet's unpredictable moods. As the pressure increases, her speech fragments, and her madness becomes a language of longing and loss. Her death turns personal sorrow into a public warning about the price of emotional isolation.\n\nLaertes embodies the opposite temperament, a grief that moves from pain to rage with almost no hesitation. His sorrow is fierce and public, and it gives Hamlet a mirror in which to see what uncontrolled passion can become. The duel with Claudius makes their rivalry personal, but it also exposes the larger conflict between honor and mercy. In that confrontation, grief does not disappear; it hardens into a demand for justice.\n\nThe play's setting matters because Elsinore is a place where appearance rules and truth must be smuggled through disguise. Hamlet's madness is part performance and part self-protection, allowing him to move through a court that would otherwise crush him. Yet the mask also isolates him, since every truth he speaks risks being read as another tactic. The result is a world in which insight is dangerous and survival depends on concealment.\n\nThe Ghost gives Hamlet a command, but the command is also a test of what he is willing to do with the truth. His hesitation shows that moral urgency is not enough when the cost of action is so high. The play suggests that vengeance can become a mirror for the self, returning violence to the one who seeks it. In that sense, Hamlet's dilemma is as much metaphysical as political.\n\nThe duel concentrates the play's themes into a single irreversible scene. Love, honor, betrayal, and death are braided together until no single cause can be separated from the others. Hamlet's death does not settle the question of justice but multiplies it, leaving the audience to judge the costs of action and delay. The ending is therefore not a resolution but a final revelation of how little order remains.\n\nHamlet's tragedy is universal because it speaks to anyone who has loved too deeply, feared too much, or delayed too long. His mind keeps returning to the question of whether action can heal or only repeat the wound. He is not simply a victim of circumstance but a thinker who must carry the consequences of his own insight. That burden is what makes his story resonate beyond the stage.\n\nThe play's power lies in its refusal to reduce grief to a simple moral lesson. Hamlet is neither a hero nor a villain but a figure caught between desire, duty, and doubt. His language, his delay, and his deaths all point toward the same unsettling truth: moral clarity is rare, and action is rarely clean. In the end, his story remains a mirror for the human capacity to suffer, to question, and to be undone by the truth.",
+      "usage": {
+        "completion_tokens": 2807,
+        "prompt_tokens": 572,
+        "total_tokens": 3379,
+        "prompt_tokens_details": {
+          "cached_tokens": 211
+        }
+      },
+      "timings": {
+        "cache_n": 211,
+        "prompt_n": 361,
+        "prompt_ms": 183.597,
+        "prompt_per_token_ms": 0.5085789473684211,
+        "prompt_per_second": 1966.2630653006313,
+        "predicted_n": 2807,
+        "predicted_ms": 27378.242,
+        "predicted_per_token_ms": 9.757035637918746,
+        "predicted_per_second": 102.49014527667629
+      },
+      "wall_seconds": 27.594534359988756,
+      "wall_tokens_per_second": 101.72304280916099
+    }
+  ]
+}
