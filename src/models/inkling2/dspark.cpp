@@ -447,7 +447,8 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
                 const std::size_t row_bytes = static_cast<std::size_t>(cols / 32) * 34;
                 std::vector<cuda::UploadSlice> slices;
                 std::size_t byte_off = 0;
-                auto* base = static_cast<std::byte*>(cat.data());
+                auto* base = static_cast<std::byte*>(
+                    heap_.alloc(static_cast<std::size_t>(rows) * row_bytes));
                 for (const auto& [name, r] : parts) {
                     const checkpoint::TensorInfo& t = require_checked(name, {r, cols});
                     const std::size_t bytes = static_cast<std::size_t>(r) * row_bytes;
@@ -464,7 +465,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
                 }
                 uploader.upload(slices, stream);
                 return weights::Dense{
-                    cat.data(), nullptr, nullptr, nullptr, static_cast<int>(rows),
+                    base, nullptr, nullptr, nullptr, static_cast<int>(rows),
                     static_cast<int>(cols), 0, weights::DenseFormat::q8_0,
                 };
             }
