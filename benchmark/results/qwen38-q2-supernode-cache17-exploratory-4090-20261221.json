@@ -1,0 +1,62 @@
+{
+  "label": "qwen38-q2-static-cache17-repeat1",
+  "runtime": "Supernode static-shape 397e3e1; --moe-host-mb 17gb",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "settings": {
+    "context": 4096,
+    "kv": "bf16",
+    "profile": "same trace-seeded expert cache",
+    "drafting": "shared Q8 MTP width 1",
+    "moe_host_mb": "17gb"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 1.433272365015
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 3.555130897962954,
+      "text": "Hamlet’s relationship with his mother is defined by profound disillusionment, as he views Gertrude’s hasty remarriage to Claudius as a betrayal of his late father. His intense disgust stems from seeing her as morally weak and sexually impulsive, leading him to condemn her actions with harsh, often misogynistic language. Despite his anger, Hamlet remains emotionally dependent on her, seeking her validation while simultaneously demanding that she acknowledge her guilt. Ultimately, their bond is fractured by",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 3.371
+    },
+    {
+      "finish_reason": "stop",
+      "completion_tokens": 96,
+      "wall_seconds": 5.342725919035729,
+      "text": "The \"play-within-the-play\" serves as a crucial trap designed to expose the guilt of King Claudius by mirroring the events of the murder. Hamlet observes Claudius’s reaction to the scene, interpreting his visible distress and abrupt departure as definitive proof of his culpability. This confirmation transforms Hamlet’s lingering doubts into absolute certainty, shifting his mindset from hesitation to decisive action. Consequently, the performance solidifies Hamlet’s resolve to pursue vengeance against Claudius.",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 5.155
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 3.2789395669824444,
+      "text": "The Ghost’s revelation of his murder by Claudius transforms Hamlet’s vague sense of duty into a specific, urgent mandate for vengeance. By exposing the king’s guilt, the Ghost frames revenge not as a personal grievance but as a moral imperative to restore cosmic order. However, the spectral nature of this command introduces a layer of ambiguity that causes Hamlet to question the Ghost’s motives and the legitimacy of the act itself. Ultimately, the Ghost’s influence drives Hamlet toward a",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 3.131
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 12.176796383981127,
+    "api_wall_tokens_per_second": 23.651541088333467,
+    "engine_decode_seconds": 11.657,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 24.44882902976752,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "cache": {
+    "slots_per_cached_layer": 236,
+    "experts_per_layer": 512,
+    "cached_layers": 48,
+    "vram_gib": 14.63,
+    "pinned_host_gib": 32.02
+  },
+  "notes": [
+    "One exploratory fresh-process holdout after the same unrelated 96-token warmup. All scored requests reached 96 tokens, but the measured decode was extremely slow and the cause was not isolated; do not use this as a framework ranking result."
+  ]
+}

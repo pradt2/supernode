@@ -1,0 +1,81 @@
+{
+  "label": "qwen38-q2-istadas-cache-target-sweep-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "comparison_reference": {
+    "settings": "Supernode static shape, --moe-host-mb 16gb",
+    "pooled": {
+      "completion_tokens": 576,
+      "api_wall_seconds": 6.762902632995974,
+      "api_wall_tokens_per_second": 85.17052976479587,
+      "engine_decode_seconds": 5.779999999999999,
+      "engine_decode_tokens": 570,
+      "engine_decode_tokens_per_second": 98.61591695501731,
+      "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+    }
+  },
+  "host_target_15gb": {
+    "process_runs": [
+      {
+        "completion_tokens": 288,
+        "api_wall_seconds": 3.176091280998662,
+        "api_wall_tokens_per_second": 90.6774946057104,
+        "engine_decode_seconds": 2.7119999999999997,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 105.08849557522124,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      },
+      {
+        "completion_tokens": 288,
+        "api_wall_seconds": 3.6629227680386975,
+        "api_wall_tokens_per_second": 78.62573639635019,
+        "engine_decode_seconds": 3.072,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 92.7734375,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    ],
+    "pooled": {
+      "completion_tokens": 576,
+      "api_wall_seconds": 6.83901404903736,
+      "engine_decode_seconds": 5.784,
+      "api_wall_tokens_per_second": 84.22266658175327,
+      "engine_decode_tokens": 570,
+      "engine_decode_tokens_per_second": 98.54771784232365
+    },
+    "cache_layout": "14.77 GiB across 45 cached layers; 253/512 slots per cached layer; 30.04 GiB pinned host",
+    "vs_16gb_reference_api_wall_percent": -1.112900419499785,
+    "vs_16gb_reference_engine_decode_percent": -0.06915629322269412
+  },
+  "host_target_17gb": {
+    "process_run": {
+      "completion_tokens": 288,
+      "api_wall_seconds": 12.176796383981127,
+      "api_wall_tokens_per_second": 23.651541088333467,
+      "engine_decode_seconds": 11.657,
+      "engine_decode_tokens": 285,
+      "engine_decode_tokens_per_second": 24.44882902976752,
+      "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+    },
+    "cache_layout": {
+      "slots_per_cached_layer": 236,
+      "experts_per_layer": 512,
+      "cached_layers": 48,
+      "vram_gib": 14.63,
+      "pinned_host_gib": 32.02
+    },
+    "vs_16gb_reference_api_wall_percent": -72.2303698783502,
+    "vs_16gb_reference_engine_decode_percent": -75.20802951016556,
+    "status": "exploratory regression; cause not isolated"
+  },
+  "notes": [
+    "Two independent runs at 15gb pooled to roughly the 16gb reference; no reliable gain was shown.",
+    "The 17gb run used fewer slots and was dramatically slower. Its cause may involve expert residency or paging; more profiling is required before changing the default target.",
+    "No setting in this sweep met the Strata speed gate."
+  ],
+  "evidence_files": [
+    "qwen38-q2-supernode-cache15-repeat1-4090-20261221.json",
+    "qwen38-q2-supernode-cache15-repeat2-4090-20261221.json",
+    "qwen38-q2-supernode-cache17-exploratory-4090-20261221.json"
+  ]
+}

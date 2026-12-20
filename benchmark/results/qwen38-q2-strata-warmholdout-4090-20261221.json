@@ -1,0 +1,60 @@
+{
+  "label": "qwen38-q2-istadas-strata-warmholdout-4090-20261221",
+  "runtime": "Strata Control 0.2.28 / engine 0.1.73",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp16",
+    "profile": "q2_0-4k, spec=4 with suffix speculation"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 0.8800938639906235
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8696903949603438,
+      "text": "Hamlet's relationship with Gertrude is defined by profound grief, betrayal, and moral outrage following her hasty remarriage to his uncle Claudius. He views her actions as a disturbing violation of natural order, describing their union as \"incestuous\" and questioning the integrity of her character. This tension culminates in the intense confrontation in her bedchamber, where Hamlet attempts to shame her into repentance without killing her. Ultimately, while he retains a complex bond",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 0.761
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8427093719947152,
+      "text": "Hamlet uses the play-within-the-play as a psychological trap to test Claudius’s guilt without revealing his own intentions. By staging \"The Murder of Gonzago,\" which mirrors the alleged murder of King Hamlet, he creates a controlled environment where Claudius's reaction serves as evidence. The king's visible agitation and abrupt departure from the performance confirm Hamlet’s suspicions that Claudius is indeed responsible for the regicide. This public display of guilt solidifies Hamlet’s confidence",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 0.737
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8662102760281414,
+      "text": "The Ghost’s revelation of King Hamlet’s murder transforms Hamlet’s vague sense of duty into a specific, urgent command for immediate action. By exposing Claudius as the culprit, the spectral visit defines the moral framework of revenge as a sacred obligation to restore justice and honor. However, the ambiguity surrounding the Ghost’s nature also introduces doubt, forcing Hamlet to question whether his pursuit of vengeance is divinely sanctioned or merely a demonic temptation. Ultimately, this internal conflict delays Hamlet",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 0.739
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 2.5786100429832004,
+    "api_wall_tokens_per_second": 111.68807815035579,
+    "engine_decode_seconds": 2.237,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 127.4027715690657,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "notes": [
+    "Each process received the same unrelated 96-token warmup before the three scored holdout prompts.",
+    "Scored prompts were independent conversations and each reached the 96-token cap; this is throughput evidence, not output parity or a quality check."
+  ]
+}

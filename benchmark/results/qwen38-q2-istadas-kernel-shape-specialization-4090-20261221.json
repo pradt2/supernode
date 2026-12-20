@@ -1,0 +1,35 @@
+{
+  "label": "qwen38-q2-istadas-kernel-shape-specialization-4090-20261221",
+  "hardware": "workstation-01 / RTX 4090, sm_89",
+  "source_change": "397e3e1 adds a compile-time Qwen38 shape (hidden 2560, intermediate 640, experts 512, top-k 10) to the existing generic Q2_0 up/down kernels.",
+  "commands": [
+    "SEPPIA_MOE_Q2_ONLY=1 ./build/sm89/test_kernels_moe_experts",
+    "SEPPIA_MOE_BENCH=1 ./build/sm89/test_kernels_moe_experts"
+  ],
+  "correctness": "Targeted Q2_0 up/down checks passed for M=1 and M=4.",
+  "benchmark": {
+    "unit": "microseconds per kernel",
+    "baseline_runtime_shape": {
+      "m1_up_us": 16.03,
+      "m1_down_us": 14.62,
+      "m8_up_us": 95.68,
+      "m8_down_us": 97.19
+    },
+    "static_shape_specialization": {
+      "m1_up_us": 15.91,
+      "m1_down_us": 14.26,
+      "m8_up_us": 93.72,
+      "m8_down_us": 96.49
+    },
+    "percent_faster": {
+      "m1_up_percent_faster": 0.7485963817841609,
+      "m1_down_percent_faster": 2.4623803009575886,
+      "m8_up_percent_faster": 2.0484949832776,
+      "m8_down_percent_faster": 0.7202387076859789
+    }
+  },
+  "notes": [
+    "Kernel timings improved by about 0.7% to 2.5% across the sampled M=1 and M=8 cases.",
+    "Two-process end-to-end warm holdout later measured a larger 9.1% engine decode gain; see qwen38-q2-istadas-warmholdout-specialization-4090-20261221.json."
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "label": "qwen38-q2-istadas-warmholdout-specialization-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_file": "ISTA-DAS Q2_0 exact shard pair",
+  "workload": {
+    "context": 4096,
+    "prompts_per_run": 3,
+    "completion_tokens_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "api_cached_prompt_tokens": 0,
+    "warmup": "same unrelated 96-token prompt before each process run"
+  },
+  "specialization": "Compile-time Qwen38 shape (hidden 2560, intermediate 640, experts 512, top-k 10) dispatched through existing generic Q2_0 MoE up/down kernels.",
+  "runs": {
+    "runtime_shape_baseline": {
+      "source_commit": "e99c7e4",
+      "runs": [
+        {
+          "completion_tokens": 288,
+          "api_wall_seconds": 3.6900242610136047,
+          "api_wall_tokens_per_second": 78.04826733602286,
+          "engine_decode_seconds": 3.09,
+          "engine_decode_tokens": 285,
+          "engine_decode_tokens_per_second": 92.23300970873787,
+          "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+        },
+        {
+          "completion_tokens": 288,
+          "api_wall_seconds": 3.8189832560019568,
+          "api_wall_tokens_per_second": 75.41274226520265,
+          "engine_decode_seconds": 3.216,
+          "engine_decode_tokens": 285,
+          "engine_decode_tokens_per_second": 88.61940298507461,
+          "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+        }
+      ],
+      "pooled": {
+        "completion_tokens": 576,
+        "api_wall_seconds": 7.5090075170155615,
+        "api_wall_tokens_per_second": 76.70787366969236,
+        "engine_decode_seconds": 6.306,
+        "engine_decode_tokens": 570,
+        "engine_decode_tokens_per_second": 90.39010466222645,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    },
+    "static_shape_specialization": {
+      "source_commit": "397e3e1",
+      "runs": [
+        {
+          "completion_tokens": 288,
+          "api_wall_seconds": 3.3297392720123753,
+          "api_wall_tokens_per_second": 86.49325862260173,
+          "engine_decode_seconds": 2.839,
+          "engine_decode_tokens": 285,
+          "engine_decode_tokens_per_second": 100.3874603733709,
+          "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+        },
+        {
+          "completion_tokens": 288,
+          "api_wall_seconds": 3.433163360983599,
+          "api_wall_tokens_per_second": 83.88764813029118,
+          "engine_decode_seconds": 2.941,
+          "engine_decode_tokens": 285,
+          "engine_decode_tokens_per_second": 96.90581434886094,
+          "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+        }
+      ],
+      "pooled": {
+        "completion_tokens": 576,
+        "api_wall_seconds": 6.762902632995974,
+        "api_wall_tokens_per_second": 85.17052976479587,
+        "engine_decode_seconds": 5.779999999999999,
+        "engine_decode_tokens": 570,
+        "engine_decode_tokens_per_second": 98.61591695501731,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    },
+    "strata_reference": {
+      "runtime": "Strata Control 0.2.28 / engine 0.1.73",
+      "run": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 2.5786100429832004,
+        "api_wall_tokens_per_second": 111.68807815035579,
+        "engine_decode_seconds": 2.237,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 127.4027715690657,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    }
+  },
+  "comparison": {
+    "specialization_vs_runtime_shape_api_wall_percent_faster": 11.03231740139754,
+    "specialization_vs_runtime_shape_engine_decode_percent_faster": 9.100346020761263,
+    "specialization_vs_strata_api_wall_percent_slower": 23.742505757742276,
+    "specialization_vs_strata_engine_decode_percent_slower": 22.59515570934255,
+    "compatibility_gate": "not passed: both rates remain more than 5% below Strata; the 5% pass* allowance does not apply"
+  },
+  "notes": [
+    "Two fresh Supernode processes per source were measured with identical settings, profile and prompt sequence. The second runtime-shape then static-shape pair reproduced the gain.",
+    "All scored prompts reached 96 tokens, so these results measure throughput only and do not establish output parity or quality.",
+    "Strata receives one warmup and three scored prompts in the same workload; its server-side decode values are from its engine log.",
+    "The specialization reuses existing MoE kernels and changes compile-time shape dispatch; it adds no external runtime dependency."
+  ],
+  "evidence_files": [
+    "qwen38-q2-supernode-runtime-shape-warmholdout-4090-20261221.json",
+    "qwen38-q2-supernode-runtime2-4090-20261221.json",
+    "qwen38-q2-supernode-static-shape-warmholdout-4090-20261221.json",
+    "qwen38-q2-supernode-static2-4090-20261221.json",
+    "qwen38-q2-strata-warmholdout-4090-20261221.json"
+  ]
+}

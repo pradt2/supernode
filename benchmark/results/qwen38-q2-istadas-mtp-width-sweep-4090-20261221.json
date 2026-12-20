@@ -1,0 +1,49 @@
+{
+  "label": "qwen38-q2-istadas-mtp-width-sweep-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "baseline": {
+    "drafting": "shared Q8 MTP width 1",
+    "pooled_two_processes": {
+      "completion_tokens": 576,
+      "api_wall_seconds": 6.762902632995974,
+      "api_wall_tokens_per_second": 85.17052976479587,
+      "engine_decode_seconds": 5.779999999999999,
+      "engine_decode_tokens": 570,
+      "engine_decode_tokens_per_second": 98.61591695501731,
+      "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+    }
+  },
+  "exploratory_widths": {
+    "2": {
+      "run": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 3.6753266159794293,
+        "api_wall_tokens_per_second": 78.36038265220996,
+        "engine_decode_seconds": 3.185,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 89.48194662480377,
+        "mean_accepted_draft_tokens_per_round": 0.9933333333333333
+      },
+      "api_wall_percent_slower_vs_width1": 7.995896152568954,
+      "engine_decode_percent_slower_vs_width1": 9.262166405023557
+    },
+    "4": {
+      "run": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 3.8591909470269457,
+        "api_wall_tokens_per_second": 74.62704073294695,
+        "engine_decode_seconds": 3.39,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 84.070796460177,
+        "mean_accepted_draft_tokens_per_round": 1.3399999999999999
+      },
+      "api_wall_percent_slower_vs_width1": 12.379269051120701,
+      "engine_decode_percent_slower_vs_width1": 14.749262536873164
+    }
+  },
+  "conclusion": "Width 1 remains the fastest measured option. Widths 2 and 4 accepted more tokens per round in these single runs but had lower API and engine decode throughput; retain width 1 pending a different scheduler or draft path.",
+  "evidence_files": [
+    "qwen38-q2-supernode-mtp2-holdout-4090-20261221.json",
+    "qwen38-q2-supernode-mtp4-holdout-4090-20261221.json"
+  ]
+}

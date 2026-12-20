@@ -1,0 +1,59 @@
+{
+  "label": "qwen38-q2-mtp4-repeat1",
+  "runtime": "Supernode static-shape 397e3e1; MTP width 4",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "settings": {
+    "context": 4096,
+    "kv": "bf16",
+    "profile": "same trace-seeded expert cache",
+    "drafting": "shared Q8 MTP width 4",
+    "moe_host_mb": "16gb"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 89,
+    "wall_seconds": 1.7409945339895785
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.3759718870278448,
+      "text": "Hamlet's relationship with his mother, Gertrude, is defined by profound betrayal and disillusionment following her hasty marriage to his uncle Claudius. He views her actions as a moral failure that tarnishes his perception of women and compromises his grief for his father. This tension culminates in the intense confrontation in her bedroom, where Hamlet seeks to expose her complicity in the regicide. Ultimately, his love for her remains entangled with his anger, leading to a",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 1.201,
+      "accepted_draft_tokens_per_round": 1.44
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.316233313002158,
+      "text": "Hamlet uses the play-within-the-play, \"The Murder of Gonzago,\" as a deliberate trap to observe Claudius’s reaction to a reenactment of his own crime. By inserting specific details mirroring the actual murder, Hamlet creates a psychological test that forces Claudius to reveal his guilt through visible distress. Claudius’s abrupt interruption and angry departure serve as the definitive proof Hamlet needed, transforming his suspicions into certainty. This public confirmation empowers Hamlet to",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 1.157,
+      "accepted_draft_tokens_per_round": 1.26
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.166985746996943,
+      "text": "The Ghost’s revelation of King Hamlet’s murder transforms Hamlet’s vague sense of injustice into a specific moral imperative, compelling him to act as an avenger. By identifying Claudius as the culprit, the supernatural figure provides Hamlet with a clear target and legitimizes his desire for retribution. However, the Ghost’s command to \"revenge his foul and most unnatural murder\" also introduces a complex ethical burden, forcing Hamlet to weigh the righteousness of vengeance against the risks",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 1.032,
+      "accepted_draft_tokens_per_round": 1.32
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 3.8591909470269457,
+    "api_wall_tokens_per_second": 74.62704073294695,
+    "engine_decode_seconds": 3.39,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 84.070796460177,
+    "mean_accepted_draft_tokens_per_round": 1.3399999999999999
+  },
+  "notes": [
+    "Fresh process; same unrelated warmup then the three independent 96-token holdouts.",
+    "Single exploratory run per width; throughput only, not a quality/parity comparison."
+  ]
+}

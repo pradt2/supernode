@@ -1,0 +1,59 @@
+{
+  "label": "qwen38-q2-mtp2-repeat1",
+  "runtime": "Supernode static-shape 397e3e1; MTP width 2",
+  "model": "ISTA-DAS Q2_0 exact shard pair",
+  "settings": {
+    "context": 4096,
+    "kv": "bf16",
+    "profile": "same trace-seeded expert cache",
+    "drafting": "shared Q8 MTP width 2",
+    "moe_host_mb": "16gb"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 62,
+    "wall_seconds": 1.284531022014562
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.350139734975528,
+      "text": "Hamlet's relationship with Gertrude is defined by intense grief and profound disillusionment, as her hasty remarriage to Claudius shatters his idealized image of maternal virtue. He views her actions as a betrayal of his late father’s memory, interpreting her quick acceptance of the new king as a moral failing that compromises her integrity. This perceived weakness fuels his obsessive desire to confront her, leading to the pivotal scene in her bedroom where he demands she acknowledge her shame. Ultimately",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 1.165,
+      "accepted_draft_tokens_per_round": 1.02
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.1910194350057282,
+      "text": "Hamlet stages \"The Mousetrap\" specifically to observe Claudius's reaction to a reenactment of his brother's murder, using the performance as a test for the king's guilt. When Claudius visibly reacts with distress and abruptly leaves the scene, Hamlet interprets this behavior as definitive proof of his uncle's culpability. This confirmation solidifies Hamlet's confidence that Claudius is the murderer, removing his previous hesitation and moral ambiguity regarding the Ghost's command.",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 1.027,
+      "accepted_draft_tokens_per_round": 0.94
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.1341674459981732,
+      "text": "The Ghost’s revelation of King Hamlet’s murder provides Hamlet with the moral justification and specific target for his quest for vengeance. By demanding that Hamlet \"avenge his foul and most unnatural murder,\" the Ghost transforms Hamlet’s personal grief into a sacred duty to restore justice. However, the Ghost’s ambiguous nature also introduces a layer of uncertainty, forcing Hamlet to question whether the command for revenge is a divine mandate or a demonic trick. Ultimately, the Ghost’s influence",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 0.993,
+      "accepted_draft_tokens_per_round": 1.02
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 3.6753266159794293,
+    "api_wall_tokens_per_second": 78.36038265220996,
+    "engine_decode_seconds": 3.185,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 89.48194662480377,
+    "mean_accepted_draft_tokens_per_round": 0.9933333333333333
+  },
+  "notes": [
+    "Fresh process; same unrelated warmup then the three independent 96-token holdouts.",
+    "Single exploratory run per width; throughput only, not a quality/parity comparison."
+  ]
+}
