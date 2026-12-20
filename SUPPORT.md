@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Evidence baseline:** `833e2da`
+**Updated:** 2026-12-20 · **Evidence baseline:** `7956358`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Source presence or compilation alone does not pass this gate.
 
@@ -10,7 +10,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 |---|---|---|---|
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; three exact-setting runs averaged 460.7 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.8% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
-| Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL perplexity matches NInfer; automatic no-draft Hamlet quality passes at 188.0 wall tok/s. Explicit DSpark passes quality at 151.5 tok/s with low acceptance | Pending matched cache comparison with NInfer at 185.4 wall tok/s using rk4v4 |
+| Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL perplexity matches NInfer; automatic no-draft Hamlet quality passes at 188.0 wall tok/s. DSpark7 taps now match configured visit inputs; latest quality run measured 134.9/137.1/138.3 wall tok/s and 0.05–0.08 accepted tokens/round | Not passed for DSpark; automatic no-draft remains the faster Supernode path |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
 
 ## Quant inventory
@@ -30,7 +30,7 @@ At most five candidates are tracked per model. The lab already has some older re
 |---|---|---|---|
 | Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Seppia v0.6.3 rerun: 469.0 tok/s; Supernode Q4_K_XL three-run mean: 460.7 tok/s on matching 80-prompt short+code suite | Seppia remains the current Q4_K_XL reference |
 | Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo, stock, Meta, and Supernode measured; Supernode remains slower | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
-| Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp mainline and Unsloth build, [NInfer-all](https://github.com/iamwavecut/ninfer-all) | Strata 0.1.83: 114.8 weighted decode tok/s; llama.cpp `7b923e60a`: 103.2 without drafting, 116.7 with DSpark; RustingStrata 1.8.6: 108.1 plain, 109.2 with n-gram draft; Unsloth b12588: 30.7; NInfer-all `06df21e774fd`: 185.4 wall tok/s with DSpark7 | NInfer-all is the fastest external reference. Supernode auto no-draft k8v4 reached 188.0 wall tok/s; cache formats differ |
+| Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp mainline and Unsloth build, [NInfer-all](https://github.com/iamwavecut/ninfer-all) | Strata 0.1.83: 114.8 weighted decode tok/s; llama.cpp `7b923e60a`: 103.2 without drafting, 116.7 with DSpark; RustingStrata 1.8.6: 108.1 plain, 109.2 with n-gram draft; Unsloth b12588: 30.7; NInfer-all `06df21e774fd`: 185.4 wall tok/s with DSpark7 | NInfer-all remains the fastest external DSpark reference. Supernode auto no-draft k8v4 reached 188.0 wall tok/s; cache formats differ |
 | Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Historical lab files for Seppia, Strata, Adamant; controlled rerun pending | Strata is the first candidate to reproduce |
 
 ## Muse Glimmer comparison
@@ -71,6 +71,8 @@ Supernode was 1.8% below the direct Seppia rerun. Detailed metrics are in [`benc
 
 Supernode's fixed-corpus PPL is 2.8124 (mean NLL 1.0341) against NInfer's 2.8105 (1.0334); both use the same 2,723 target tokens and token-ID digest `19094e4e612a12b1`. This closes the target quality mismatch. The DSpark port loads and produces valid text, but its low acceptance makes decode slower than plain Supernode. Switching from k8v4 to FP8 KV did not help (152.7 wall tok/s). Automatic Inkling startup now leaves the drafter off, which retains the measured plain decode speed. NInfer's cache is rk4v4; Supernode's runs used k8v4 or FP8. Results: [NInfer Hamlet](benchmark/results/inkling2-q4kxl-ninfer-all-4090-hamlet-20261220.json), [Supernode automatic](benchmark/results/inkling2-q4kxl-supernode-833e2da-auto-k8v4-4090-hamlet-20261220.json), [Supernode DSpark k8v4](benchmark/results/inkling2-q4kxl-supernode-9e32087-dspark-k8v4-4090-hamlet-20261220.json), [Supernode DSpark FP8](benchmark/results/inkling2-q4kxl-supernode-9e32087-dspark-fp8-4090-hamlet-20261220.json), and [Supernode PPL](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json).
 
+DSpark target IDs `[5, 23, 41]` refer to the residual entering those visits. Prompt prefill captured that state, while decode had captured the following visit's output. Commits `6477577` and `7956358` align both paths and retain FP32 taps through context mixing. The latest three-turn run passed structure checks but remains slower than no-draft; see [latest DSpark run](benchmark/results/inkling2-q4kxl-supernode-7956358-dspark-inputtap-f32-k8v4-4090-hamlet-20261220.json) and [prior BF16 context run](benchmark/results/inkling2-q4kxl-supernode-785c0b8-repeat-k8v4-4090-hamlet-20261220.json).
+
 ## Build and test evidence
 
 | Check | Result | Evidence |
@@ -87,6 +89,7 @@ Supernode's fixed-corpus PPL is 2.8124 (mean NLL 1.0341) against NInfer's 2.8105
 | Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
 | Inkling target PPL | Passed | 2.8124 vs NInfer 2.8105 on the same 2,723 tokens; [result](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json) |
 | Supernode Inkling Hamlet generation | Passed quality; speed gate pending | Auto no-draft: 188.0 wall tok/s; explicit DSpark7: 151.5 wall tok/s and low acceptance |
+| DSpark tap alignment | Corrected and built | Prompt and decode retain the FP32 state entering each configured target visit; `test_kernels_draft_block` passes. Latest Q4_K_XL run: 134.9/137.1/138.3 wall tok/s, 0.05–0.08 accepted tokens/round; [result](benchmark/results/inkling2-q4kxl-supernode-7956358-dspark-inputtap-f32-k8v4-4090-hamlet-20261220.json) |
 | Strata Inkling Q4_K_XL rerun | Measured | RTX 4090, FP16 KV + DFlash2, coherent answers, 114.8 weighted decode tok/s |
 | RustingStrata Inkling Q4_K_XL | Measured | RTX 4090, 108.1 tok/s plain and 109.2 with n-gram draft; both structurally valid |
 | Unsloth llama.cpp Inkling Q4_K_XL | Measured | Old-layout target and Q8 KV; structurally valid at 30.7 tok/s with automatic CPU/GPU fit |
@@ -97,6 +100,6 @@ Supernode's fixed-corpus PPL is 2.8124 (mean NLL 1.0341) against NInfer's 2.8105
 
 ## Next gates
 
-1. Match the Inkling DSpark acceptance rate and speed, then compare with NInfer using matched cache settings.
+1. Compare Inkling DSpark taps and recurrent state with NInfer, then keep the draft path only if repeated matched runs beat Supernode's no-draft baseline.
 2. Close the Qwen4 Q4_K_XL gap and reproduce the fastest Qwen 3.8 Flash Next and Muse Glimmer candidates with recorded revisions/settings.
 3. Inventory Q2–Q6 files per source and model, then run load, quality, and comparative checks before marking compatibility.
