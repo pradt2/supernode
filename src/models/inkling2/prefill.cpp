@@ -894,6 +894,20 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
                                   edit_.mlp_at(prev_v), nullptr, weights_->final_query, 1,
                                   weights_->final_norm, xf.data, nullptr);
     dense::block_residual_prefill(fp, c.stream);
+    if (t_len <= 24) {
+        if (const char* dump_path = std::getenv("SEPPIA_INKLING_DUMP_FINAL_HIDDEN_BF16")) {
+            std::vector<uint16_t> host(k_hidden);
+            CUDA_CHECK(cudaMemcpyAsync(host.data(), xf.data +
+                                                      static_cast<std::size_t>(t_len - 1) * k_hidden,
+                                       host.size() * sizeof(uint16_t), cudaMemcpyDeviceToHost,
+                                       c.stream));
+            cuda::sync_download(c.stream);
+            std::ofstream dump(dump_path, std::ios::binary | std::ios::app);
+            dump.write(reinterpret_cast<const char*>(&t_len), sizeof(t_len));
+            dump.write(reinterpret_cast<const char*>(host.data()),
+                       static_cast<std::streamsize>(host.size() * sizeof(uint16_t)));
+        }
+    }
 
     if (record_taps) {
         CUDA_CHECK(cudaMemcpy2DAsync(
@@ -917,8 +931,23 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
     if (emit_last_logits) {
         dense::head(xf.data + static_cast<std::size_t>(t_len - 1) * k_hidden, 1, weights_->unembed,
                     scratch_->checkpoint_logits_dev, cfg_.facts, no_pdl_paths, c.stream);
+        auto dump_logits = [&](const char* env_name) {
+            const char* dump_path = std::getenv(env_name);
+            if (dump_path == nullptr || t_len > 24) return;
+            std::vector<float> host(k_vocab_unpadded);
+            CUDA_CHECK(cudaMemcpyAsync(host.data(), scratch_->checkpoint_logits_dev,
+                                       host.size() * sizeof(float), cudaMemcpyDeviceToHost,
+                                       c.stream));
+            cuda::sync_download(c.stream);
+            std::ofstream dump(dump_path, std::ios::binary | std::ios::app);
+            dump.write(reinterpret_cast<const char*>(&t_len), sizeof(t_len));
+            dump.write(reinterpret_cast<const char*>(host.data()),
+                       static_cast<std::streamsize>(host.size() * sizeof(float)));
+        };
+        dump_logits("SEPPIA_INKLING_DUMP_LOGITS_RAW_F32");
         kernels::head::softcap_logits(scratch_->checkpoint_logits_dev, k_vocab_unpadded,
                                       k_final_logit_softcap, c.stream);
+        dump_logits("SEPPIA_INKLING_DUMP_LOGITS_CAPPED_F32");
     }
 }
 
