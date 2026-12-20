@@ -244,7 +244,7 @@ bool test_block_attention(const GpuContext& ctx, Rng& rng) {
 }
 
 bool test_markov_and_accept(const GpuContext& ctx, Rng& rng) {
-    const int v_len = 2048;
+    const int v_len = std::max(2048, 2 * kd::k_candidates);
     const auto rnn_w = randn_bf16(rng, static_cast<std::size_t>(kd::k_rnn_out) * kd::k_rnn_in, 0.02);
     const auto rnn_b = randn_bf16(rng, kd::k_rnn_out, 0.5);
     const auto w1 = randn_bf16(rng, static_cast<std::size_t>(v_len) * kd::k_rank, 1.0);
