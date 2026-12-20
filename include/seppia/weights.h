@@ -41,6 +41,7 @@ enum class Storage : uint8_t {
     mxfp4,
     nvfp4_ggml,
     iq3_xxs,
+    iq3_s,
 };
 
 enum class DenseFormat : uint8_t {
@@ -96,6 +97,7 @@ inline constexpr auto k_expert_names = std::to_array<std::pair<std::string_view,
     {"iq4_xs", ExpertFormat::iq4_xs},
     {"mxfp4", ExpertFormat::mxfp4},
     {"iq3_xxs", ExpertFormat::iq3_xxs},
+    {"iq3_s", ExpertFormat::iq3_s},
     {"exl3", ExpertFormat::exl3},
 });
 
@@ -181,6 +183,7 @@ constexpr std::optional<std::size_t> storage_bytes(Storage type, std::size_t row
         case Storage::mxfp4:      qk = 32;  block_bytes = 17;  break;
         case Storage::nvfp4_ggml: qk = 64;  block_bytes = 36;  break;
         case Storage::iq3_xxs:    qk = 256; block_bytes = 98;  break;
+        case Storage::iq3_s:      qk = 256; block_bytes = 110; break;
     }
     if (block_bytes == 0 || (row_elems % qk) != 0) return std::nullopt;
     if (rows == 0) return std::size_t{0};
