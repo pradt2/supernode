@@ -348,7 +348,7 @@ __global__ void __launch_bounds__(k_gather_threads)
 
 __global__ void __launch_bounds__(k_pre_threads)
     markov_pre_kernel(const uint16_t* __restrict__ rnn_w, const uint16_t* h, const uint16_t* f_rnn,
-                      float* part) {
+                      float* part, int steps) {
     pdl_trigger();
     const int row = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
     const int lane = threadIdx.x & 31;
@@ -359,7 +359,7 @@ __global__ void __launch_bounds__(k_pre_threads)
     pdl_wait();
     float acc[k_gamma];
 #pragma unroll
-    for (int i = 0; i < k_gamma; ++i) acc[i] = 0.0f;
+    for (int i = 0; i < steps; ++i) acc[i] = 0.0f;
 #pragma unroll
     for (int j = 0; j < k_pre_per_lane; ++j) {
         const int col = 8 * (lane + 32 * j);
@@ -367,7 +367,7 @@ __global__ void __launch_bounds__(k_pre_threads)
         unpack_bf16x8(wv[j], w);
         if (col < k_hidden) {
 #pragma unroll
-            for (int i = 0; i < k_gamma; ++i) {
+            for (int i = 0; i < steps; ++i) {
                 float z[8];
                 unpack_bf16x8(*reinterpret_cast<const uint4*>(h + std::size_t(i) * k_hidden + col),
                               z);
@@ -381,11 +381,11 @@ __global__ void __launch_bounds__(k_pre_threads)
 #pragma unroll
             for (int e = 0; e < 8; ++e) s = fmaf(w[e], z[e], s);
 #pragma unroll
-            for (int i = 0; i < k_gamma; ++i) acc[i] += s;
+            for (int i = 0; i < steps; ++i) acc[i] += s;
         }
     }
 #pragma unroll
-    for (int i = 0; i < k_gamma; ++i) {
+    for (int i = 0; i < steps; ++i) {
         const float t = warp_reduce_sum(acc[i]);
         if (lane == 0) part[i * k_rnn_out + row] = t;
     }
@@ -393,14 +393,14 @@ __global__ void __launch_bounds__(k_pre_threads)
 
 __global__ void __launch_bounds__(k_pre_threads)
     markov_pre_f32_kernel(const float* __restrict__ rnn_w, const uint16_t* h,
-                          const uint16_t* f_rnn, float* part) {
+                          const uint16_t* f_rnn, float* part, int steps) {
     pdl_trigger();
     const int row = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
     const int lane = threadIdx.x & 31;
     const float* wr = rnn_w + std::size_t(row) * k_rnn_in + 2 * k_rank;
     float acc[k_gamma];
 #pragma unroll
-    for (int i = 0; i < k_gamma; ++i) acc[i] = 0.0f;
+    for (int i = 0; i < steps; ++i) acc[i] = 0.0f;
     for (int j = 0; j < k_pre_per_lane; ++j) {
         const int col = 8 * (lane + 32 * j);
         float w[8];
@@ -410,7 +410,7 @@ __global__ void __launch_bounds__(k_pre_threads)
         w[4] = w1.x; w[5] = w1.y; w[6] = w1.z; w[7] = w1.w;
         if (col < k_hidden) {
 #pragma unroll
-            for (int i = 0; i < k_gamma; ++i) {
+            for (int i = 0; i < steps; ++i) {
                 float z[8];
                 unpack_bf16x8(*reinterpret_cast<const uint4*>(h + std::size_t(i) * k_hidden + col),
                               z);
@@ -424,11 +424,11 @@ __global__ void __launch_bounds__(k_pre_threads)
 #pragma unroll
             for (int e = 0; e < 8; ++e) s = fmaf(w[e], z[e], s);
 #pragma unroll
-            for (int i = 0; i < k_gamma; ++i) acc[i] += s;
+            for (int i = 0; i < steps; ++i) acc[i] += s;
         }
     }
 #pragma unroll
-    for (int i = 0; i < k_gamma; ++i) {
+    for (int i = 0; i < steps; ++i) {
         const float t = warp_reduce_sum(acc[i]);
         if (lane == 0) part[i * k_rnn_out + row] = t;
     }
@@ -991,7 +991,7 @@ __global__ void __launch_bounds__(256, 2)
                          float* cand_logits, uint64_t* picks, int32_t* prev_cand,
                          float* draft_logits, int logits_stride_elems, int32_t* tokens,
                          float* confidences, float* qstats, Params* p, uint32_t* bar,
-                         float min_confidence, TreeProposal* tree_out, TreeWs* tw) {
+                         int steps, float min_confidence, TreeProposal* tree_out, TreeWs* tw) {
     __shared__ uint64_t sh_pick[16];
     __shared__ uint64_t sh_top[k_tree ? 16 : 1][k_tree ? 3 : 1];
     __shared__ float scratch[33];
@@ -1003,7 +1003,7 @@ __global__ void __launch_bounds__(256, 2)
 
     float* sum_buf = reinterpret_cast<float*>(bar + 4);
     if (threadIdx.x == 0) sh_gen = ld_acquire_u32(&bar[1]);
-    if (blockIdx.x == 0 && threadIdx.x < k_gamma) {
+    if (blockIdx.x == 0 && threadIdx.x < steps) {
         picks[threadIdx.x] = 0ull;
         sum_buf[threadIdx.x] = 0.0f;
     }
@@ -1048,7 +1048,7 @@ __global__ void __launch_bounds__(256, 2)
     const int g_local = k_is_int8 ? (threadIdx.x >> 4) : warp_local;
     const int g_lane = k_is_int8 ? (threadIdx.x & 15) : lane;
 
-    for (int step = 0; step < k_gamma; ++step) {
+    for (int step = 0; step < steps; ++step) {
         const int cur_depth = k_tree ? ((step == 0) ? 0 : static_cast<int>(tw->node_depth[step])) : step;
         const int in_state = k_tree ? ((step == 0) ? 0 : (static_cast<int>(tw->node_parent[step]) + 1)) : step;
         if (do_rnn) {
@@ -1152,7 +1152,7 @@ __global__ void __launch_bounds__(256, 2)
                 tw->node_reach[nxt] = pick.reach;
                 tw->node_raw_p[nxt] = pick.raw_p;
             }
-            if (step < k_gamma - 1) grid_barrier(bar, gridDim.x, gen);
+            if (step < steps - 1) grid_barrier(bar, gridDim.x, gen);
         } else {
             const bool store_logit = !is_greedy || (step == k_gamma - 1);
             uint64_t best = 0ull;
@@ -1191,7 +1191,7 @@ __global__ void __launch_bounds__(256, 2)
             }
             grid_barrier(bar, gridDim.x, gen);
 
-            if (is_greedy && step < k_gamma - 1) {
+            if (is_greedy && step < steps - 1) {
                 markov_accum_softmax_sum<k_groups>(g_local, g_lane, m_local, l_local,
                                                    unpack_argmax_score(picks[step]), scratch,
                                                    &sum_buf[step]);
@@ -1222,21 +1222,27 @@ __global__ void __launch_bounds__(256, 2)
         if (blockIdx.x == 0) {
             const int t = threadIdx.x;
             constexpr int k_per = k_candidates / 256;
-            const float m_last = unpack_argmax_score(picks[k_gamma - 1]);
+            const int last = steps - 1;
+            const float m_last = unpack_argmax_score(picks[last]);
             float sum_e = 0.0f;
 #pragma unroll
             for (int m = 0; m < k_per; ++m) {
-                const int at = (k_gamma - 1) * k_candidates + m * 256 + t;
+                const int at = last * k_candidates + m * 256 + t;
                 sum_e += __expf(cand_logits[at] - m_last);
             }
             const float s_last = block_reduce_sum(sum_e, scratch);
             if (t < k_gamma) {
-                const float s_all = t < k_gamma - 1 ? sum_buf[t] : s_last;
-                confidences[t] = threshold_conf(1.0f / s_all, min_confidence);
+                const float s_all = t < steps - 1 ? sum_buf[t] : (t == last ? s_last : 1.0f);
+                confidences[t] = t < steps ? threshold_conf(1.0f / s_all, min_confidence) : 0.0f;
                 qstats[2 * t] = 0.0f;
                 qstats[2 * t + 1] = 0.0f;
-                const int best_k = static_cast<int>(unpack_argmax_index(picks[t]));
-                tokens[t] = cand_idx[t * k_candidates + best_k];
+                if (t < steps) {
+                    const int best_k = static_cast<int>(unpack_argmax_index(picks[t]));
+                    tokens[t] = cand_idx[t * k_candidates + best_k];
+                } else {
+                    const int last_best = static_cast<int>(unpack_argmax_index(picks[last]));
+                    tokens[t] = cand_idx[last * k_candidates + last_best];
+                }
                 if (t == 0) {
                     p->draws += 1;
                     p->round_start = p->pos;
@@ -1252,7 +1258,7 @@ __global__ void __launch_bounds__(256, 2)
                     tree_out->reach_prob[0] = 1.0f;
                     const float th = min_confidence >= 0.0f ? 0.5f : 0.80f;
                     int lead = 0;
-                    while (lead < k_gamma && confidences[lead] > th) ++lead;
+                    while (lead < steps && confidences[lead] > th) ++lead;
                     for (int i = 0; i < k_gamma; ++i) {
                         tree_out->tokens[i + 1] = tokens[i];
                         tree_out->mask[i + 1] = static_cast<uint8_t>((1u << (i + 2)) - 1u);
@@ -1268,6 +1274,16 @@ __global__ void __launch_bounds__(256, 2)
     } else if (static_cast<int>(blockIdx.x) < k_gamma) {
         const int i = static_cast<int>(blockIdx.x);
         const int t = threadIdx.x;
+        if (i >= steps) {
+            if (t == 0) {
+                const int last_best = static_cast<int>(unpack_argmax_index(picks[steps - 1]));
+                tokens[i] = cand_idx[(steps - 1) * k_candidates + last_best];
+                confidences[i] = 0.0f;
+                qstats[2 * i] = 0.0f;
+                qstats[2 * i + 1] = 0.0f;
+            }
+            return;
+        }
         constexpr int k_per = k_candidates / 256;
         float lv[k_per];
         float max_l = -INFINITY;
@@ -1478,25 +1494,28 @@ void topk_candidates(const float* base_f32, int rows, int cols, const int32_t* r
 }
 
 void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16_t* f_rnn_bf16,
-                float* part_f32, Stream stream, bool enable_pdl) {
+                float* part_f32, int steps, Stream stream, bool enable_pdl) {
+    SEPPIA_CHECK(steps >= 1 && steps <= k_gamma, "draft::markov_pre: steps must be in [1, 7]");
     require_aligned16(rnn_w_bf16, "draft::markov_pre: rnn_w_bf16 must be 16B-aligned");
     require_aligned16(h_bf16, "draft::markov_pre: h_bf16 must be 16B-aligned");
     require_aligned16(f_rnn_bf16, "draft::markov_pre: f_rnn_bf16 must be 16B-aligned");
     SEPPIA_CHECK(part_f32 != nullptr, "draft::markov_pre: null part_f32");
     launch_pdl(markov_pre_kernel, dim3(k_rnn_out * 32 / k_pre_threads), dim3(k_pre_threads), stream,
-               enable_pdl, rnn_w_bf16, h_bf16, f_rnn_bf16, part_f32);
+               enable_pdl, rnn_w_bf16, h_bf16, f_rnn_bf16, part_f32, steps);
 }
 
 void markov_pre_f32(const float* rnn_w_f32, const uint16_t* h_bf16,
-                    const uint16_t* f_rnn_bf16, float* part_f32, Stream stream,
+                    const uint16_t* f_rnn_bf16, float* part_f32, int steps, Stream stream,
                     bool enable_pdl) {
+    SEPPIA_CHECK(steps >= 1 && steps <= k_gamma,
+                 "draft::markov_pre_f32: steps must be in [1, 7]");
     require_aligned16(rnn_w_f32, "draft::markov_pre_f32: rnn_w_f32 must be 16B-aligned");
     require_aligned16(h_bf16, "draft::markov_pre_f32: h_bf16 must be 16B-aligned");
     require_aligned16(f_rnn_bf16, "draft::markov_pre_f32: f_rnn_bf16 must be 16B-aligned");
     SEPPIA_CHECK(part_f32 != nullptr, "draft::markov_pre_f32: null part_f32");
     launch_pdl(markov_pre_f32_kernel, dim3(k_rnn_out * 32 / k_pre_threads),
                dim3(k_pre_threads), stream, enable_pdl, rnn_w_f32, h_bf16, f_rnn_bf16,
-               part_f32);
+               part_f32, steps);
 }
 
 void markov_step(int step, const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
@@ -1560,12 +1579,14 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                    uint16_t* latent_bf16, float* cand_logits, uint64_t* picks, int32_t* prev_cand,
                    float* draft_logits, int logits_stride_elems, int32_t* tokens,
                    float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
-                   int grid_ctas, Stream stream, bool enable_pdl, float min_confidence,
+                   int grid_ctas, int steps, Stream stream, bool enable_pdl, float min_confidence,
                    bool direct_head, TreeProposal* tree_out, void* tree_ws) {
     SEPPIA_CHECK(grid_ctas >= 32 && grid_ctas <= 128 && (grid_ctas % 32) == 0,
                  "draft::markov_decode: grid_ctas must be a multiple of 32 in [32, 128]");
     SEPPIA_CHECK(logits_stride_elems >= k_candidates && (logits_stride_elems % 4) == 0,
                  "draft::markov_decode: logits_stride_elems must be >= 1024 and 16B-aligned");
+    SEPPIA_CHECK(steps >= 1 && steps <= k_gamma,
+                 "draft::markov_decode: steps must be in [1, 7]");
     require_aligned16(rnn_w_bf16, "draft::markov_decode: rnn_w_bf16 must be 16B-aligned");
     require_aligned16(w1_rows_bf16, "draft::markov_decode: w1_rows_bf16 must be 16B-aligned");
     require_aligned16(w1_anchor_bf16, "draft::markov_decode: w1_anchor_bf16 must be 16B-aligned");
@@ -1582,6 +1603,8 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
     const dim3 grid(static_cast<unsigned>(grid_ctas));
     const dim3 block(256);
     const bool use_tree = (tree_out != nullptr && tree_ws != nullptr);
+    SEPPIA_CHECK(!use_tree || steps == k_gamma,
+                 "draft::markov_decode: tree proposals require all seven steps");
     dispatch_bool(fold_scales != nullptr, [&](auto i8_c) {
         dispatch_bool(use_tree, [&](auto tree_c) {
             dispatch_bool(direct_head, [&](auto direct_c) {
@@ -1591,7 +1614,7 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                        w1_anchor_bf16, tok_to_row, part_f32, fold_w, fold_scales, fold_b_bf16,
                        cand_val, cand_idx, cand_row, state_bf16, latent_bf16, cand_logits, picks,
                        prev_cand, draft_logits, logits_stride_elems, tokens, confidences, qstats, p,
-                       barrier_ws, min_confidence, tree_out, static_cast<TreeWs*>(tree_ws));
+                       barrier_ws, steps, min_confidence, tree_out, static_cast<TreeWs*>(tree_ws));
             });
         });
     });
@@ -1605,13 +1628,15 @@ void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
                        float* latent_f32, float* cand_logits, uint64_t* picks,
                        int32_t* prev_cand, float* draft_logits, int logits_stride_elems,
                        int32_t* tokens, float* confidences, float* qstats, Params* p,
-                       uint32_t* barrier_ws, int grid_ctas, Stream stream, bool enable_pdl,
+                       uint32_t* barrier_ws, int grid_ctas, int steps, Stream stream, bool enable_pdl,
                        float min_confidence, bool direct_head, TreeProposal* tree_out,
                        void* tree_ws) {
     SEPPIA_CHECK(grid_ctas >= 32 && grid_ctas <= 128 && (grid_ctas % 32) == 0,
                  "draft::markov_decode_f32: grid_ctas must be a multiple of 32 in [32, 128]");
     SEPPIA_CHECK(logits_stride_elems >= k_candidates && (logits_stride_elems % 4) == 0,
                  "draft::markov_decode_f32: logits_stride_elems must be >= 1024 and 16B-aligned");
+    SEPPIA_CHECK(steps >= 1 && steps <= k_gamma,
+                 "draft::markov_decode_f32: steps must be in [1, 7]");
     require_aligned16(rnn_w_f32, "draft::markov_decode_f32: rnn_w_f32 must be 16B-aligned");
     require_aligned16(w1_rows_bf16, "draft::markov_decode_f32: w1_rows_bf16 must be 16B-aligned");
     require_aligned16(w1_anchor_bf16, "draft::markov_decode_f32: w1_anchor_bf16 must be 16B-aligned");
@@ -1628,6 +1653,8 @@ void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
     const dim3 grid(static_cast<unsigned>(grid_ctas));
     const dim3 block(256);
     const bool use_tree = (tree_out != nullptr && tree_ws != nullptr);
+    SEPPIA_CHECK(!use_tree || steps == k_gamma,
+                 "draft::markov_decode_f32: tree proposals require all seven steps");
     dispatch_bool(fold_scales != nullptr, [&](auto i8_c) {
         dispatch_bool(use_tree, [&](auto tree_c) {
             dispatch_bool(direct_head, [&](auto direct_c) {
@@ -1637,7 +1664,8 @@ void markov_decode_f32(const float* rnn_w_f32, const float* rnn_b_f32,
                            w1_anchor_bf16, tok_to_row, part_f32, fold_w, fold_scales, fold_b_f32,
                            cand_val, cand_idx, cand_row, state_f32, latent_f32, cand_logits, picks,
                            prev_cand, draft_logits, logits_stride_elems, tokens, confidences, qstats,
-                           p, barrier_ws, min_confidence, tree_out, static_cast<TreeWs*>(tree_ws));
+                           p, barrier_ws, steps, min_confidence, tree_out,
+                           static_cast<TreeWs*>(tree_ws));
             });
         });
     });
