@@ -474,20 +474,15 @@ bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
     check_rows.push_back(static_cast<int>(
         std::distance(got.begin(), std::max_element(got.begin(), got.end()))));
     std::vector<double> ref;
-    std::vector<double> selected;
+    std::vector<float> selected;
     ref.reserve(check_rows.size());
     selected.reserve(check_rows.size());
-    std::array<float, kq::k_qk_q5_k> block_f32{};
+    std::array<float, kq::k_qk_q5_k> row_f32{};
     for (int row : check_rows) {
         const uint8_t* src = raw.data() + static_cast<std::size_t>(row) * *row_bytes_opt;
+        model::dequant_row_f32(weights::Storage::q5_k, src, cols, row_f32.data());
         double sum = 0.0;
-        for (int b = 0; b < cols / kq::k_qk_q5_k; ++b) {
-            const auto block = kq::load_block_unaligned<kq::BlockQ5_K>(src, b);
-            kq::dequant_block(block, block_f32.data());
-            for (int k = 0; k < kq::k_qk_q5_k; ++k) {
-                sum += static_cast<double>(block_f32[k]) * x[b * kq::k_qk_q5_k + k];
-            }
-        }
+        for (int k = 0; k < cols; ++k) sum += static_cast<double>(row_f32[k]) * x[k];
         ref.push_back(sum);
         selected.push_back(got[static_cast<std::size_t>(row)]);
     }
