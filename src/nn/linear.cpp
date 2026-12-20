@@ -26,7 +26,12 @@ void run_linear(const Linear& lin, Ctx& c, detail::NormSpec norm, Tensor<const _
     const gpu::Facts& facts = detail::resolve_facts(lin.facts);
     const gpu::Paths& paths = detail::resolve_paths(lin.paths);
 
-    const int step = detail::effective_chunk(rows, lin.chunk_rows);
+    int step = detail::effective_chunk(rows, lin.chunk_rows);
+    if (rows <= 2 * kernels::dense::k_max_decode_m &&
+        step > kernels::dense::k_max_decode_m &&
+        kernels::dense::supports_gemv(lin.w, kernels::dense::k_max_decode_m)) {
+        step = kernels::dense::k_max_decode_m;
+    }
     const bool use_gemv = kernels::dense::supports_gemv(lin.w, step);
     const bool need_dequant =
         !use_gemv && (lin.w.format != weights::DenseFormat::bf16 || lin.w.row_map != nullptr);
