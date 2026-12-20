@@ -145,6 +145,47 @@ void stage_bf16_upload(const checkpoint::Bundle& bundle, const checkpoint::Tenso
         });
         return;
     }
+    if (info.storage == weights::Storage::q8_0 &&
+        bundle.container() == weights::Container::gguf) {
+        SEPPIA_CHECK(info.shape.size() == 2,
+                     "draft::dspark: expected a matrix for GGUF Q8_0 tensor " + info.name);
+        const int64_t rows = tensor_rows(bundle, info);
+        const int64_t cols = tensor_cols(bundle, info);
+        SEPPIA_CHECK(rows > 0 && cols > 0 && cols % 32 == 0,
+                     "draft::dspark: invalid GGUF Q8_0 matrix dimensions for " + info.name);
+        const std::size_t row_elems = static_cast<std::size_t>(cols);
+        const std::size_t row_bytes = row_elems / 32 * 34;
+        SEPPIA_CHECK(static_cast<std::size_t>(rows) <=
+                         std::numeric_limits<std::size_t>::max() / row_bytes &&
+                         info.bytes == static_cast<std::size_t>(rows) * row_bytes,
+                     "draft::dspark: invalid GGUF Q8_0 byte count for " + info.name);
+
+        std::vector<uint16_t> bf16(static_cast<std::size_t>(rows) * row_elems);
+        const std::byte* src_row = info.data;
+        for (int64_t row = 0; row < rows; ++row, src_row += row_bytes) {
+            const std::byte* block = src_row;
+            uint16_t* dst_row = bf16.data() + static_cast<std::size_t>(row) * row_elems;
+            for (int64_t col = 0; col < cols; col += 32, block += 34) {
+                uint16_t scale_bits = 0;
+                std::memcpy(&scale_bits, block, sizeof(scale_bits));
+                const float scale = f16_to_f32(scale_bits);
+                const auto* qs = reinterpret_cast<const int8_t*>(block + sizeof(scale_bits));
+                for (int i = 0; i < 32; ++i) {
+                    dst_row[col + i] = f32_to_bf16(scale * static_cast<float>(qs[i]));
+                }
+            }
+        }
+        converted_host.push_back(std::move(bf16));
+        const std::vector<uint16_t>& owned = converted_host.back();
+        slices.push_back(cuda::UploadSlice{
+            nullptr,
+            0,
+            owned.size() * sizeof(uint16_t),
+            dst_dev,
+            reinterpret_cast<const std::byte*>(owned.data()),
+        });
+        return;
+    }
     const std::vector<float> values = bundle.read_f32(info.name);
     std::vector<uint16_t> bf16(values.size());
     for (std::size_t i = 0; i < values.size(); ++i) bf16[i] = f32_to_bf16(values[i]);
