@@ -444,11 +444,62 @@ bool test_real_q3_token_embedding(const char* path, const GpuContext& ctx) {
                                                                                      &rnd);
 }
 
+bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
+    constexpr int cols = 2560;
+    gguf::File file(path);
+    const gguf::TensorInfo& tensor = file.require("output.weight");
+    const auto row_bytes_opt = weights::storage_bytes(weights::Storage::q5_k, cols);
+    if (tensor.storage != weights::Storage::q5_k || tensor.ne.size() != 2 ||
+        tensor.ne[0] != cols || !row_bytes_opt.has_value() ||
+        tensor.bytes != static_cast<std::size_t>(tensor.ne[1]) * *row_bytes_opt) {
+        std::printf("FAIL real Q5_K output head: unexpected storage or shape in %s\n", path);
+        return false;
+    }
+
+    const int rows = static_cast<int>(tensor.ne[1]);
+    std::vector<uint8_t> raw(tensor.bytes);
+    file.read_bytes(tensor.name, raw.data(), raw.size());
+    DeviceArray<uint8_t> d_raw(raw);
+    const weights::Dense w{d_raw.get(), nullptr, nullptr, nullptr, rows, cols, 0,
+                           weights::DenseFormat::q5_k};
+    Rng rng(20261221);
+    const std::vector<float> x = randn_bf16(rng, cols, 0.5);
+    DeviceArray<uint16_t> dx(to_bf16(x));
+    DeviceArray<float> out(rows);
+    dense::gemv(dx.get(), 1, cols, w, out.get(), ctx.facts, ctx.paths, ctx.stream.get());
+    ctx.sync();
+    const auto got = out.download();
+
+    std::vector<int> check_rows{0, 1, 123, 10000, rows - 1};
+    check_rows.push_back(static_cast<int>(
+        std::distance(got.begin(), std::max_element(got.begin(), got.end()))));
+    std::vector<double> ref;
+    std::vector<double> selected;
+    ref.reserve(check_rows.size());
+    selected.reserve(check_rows.size());
+    std::array<float, kq::k_qk_q5_k> block_f32{};
+    for (int row : check_rows) {
+        const uint8_t* src = raw.data() + static_cast<std::size_t>(row) * *row_bytes_opt;
+        double sum = 0.0;
+        for (int b = 0; b < cols / kq::k_qk_q5_k; ++b) {
+            const auto block = kq::load_block_unaligned<kq::BlockQ5_K>(src, b);
+            kq::dequant_block(block, block_f32.data());
+            for (int k = 0; k < kq::k_qk_q5_k; ++k) {
+                sum += static_cast<double>(block_f32[k]) * x[b * kq::k_qk_q5_k + k];
+            }
+        }
+        ref.push_back(sum);
+        selected.push_back(got[static_cast<std::size_t>(row)]);
+    }
+    return OracleCheck{"real Q5_K output head GEMV", 1.0 / 64.0, 2e-5, 0.02}(selected, ref);
+}
+
 bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
     const char* path = std::getenv("SEPPIA_TEST_Q2_PLE_GGUF");
     if (path == nullptr || path[0] == '\0') return true;
 
     const bool q3_ok = test_real_q3_token_embedding(path, ctx);
+    const bool q5_ok = test_real_q5_output_head(path, ctx);
     constexpr int rows = 10240;
     constexpr int cols = 2560;
     constexpr std::size_t row_bytes = (cols / kq::k_qk_q2_0) * sizeof(kq::BlockQ2_0);
@@ -489,7 +540,7 @@ bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
         ref[r] = sum;
         rnd[r] = rbf(sum);
     }
-    return q3_ok &&
+    return q3_ok && q5_ok &&
            OracleCheck{"real Q2_0 PLE key BF16 GEMV", 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
 }
 
