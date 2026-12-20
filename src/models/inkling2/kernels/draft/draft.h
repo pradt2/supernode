@@ -78,10 +78,13 @@ struct RoundInputs {
     const int32_t* accepted_dev = nullptr;
     const int32_t* next_greedy_dev = nullptr;
     const int32_t* next_sampled_dev = nullptr;
+    const float* alpha_f32 = nullptr;
+    const float* f_norm_f32 = nullptr;
 };
 
 struct CtxLayers {
     const uint16_t* ctx_norm_bf16[k_layers] = {};
+    const float* ctx_norm_f32[k_layers] = {};
     const uint16_t* k_norm_ctx_bf16[k_layers] = {};
     void* k_cache[k_layers] = {};
     void* v_cache[k_layers] = {};
@@ -309,7 +312,8 @@ void ctx_kv_store(const uint16_t* kv_bf16, int rows, const Params* p, int row0, 
                   int ring_slots, int32_t* ctx_pos, Stream stream, bool enable_pdl = false);
 
 void commit_mix(const Params* p, const uint16_t* alpha_bf16, const CtxLayers& layers,
-                const uint16_t* f_norm_bf16, uint16_t* xin_bf16, uint16_t* f_rnn_bf16,
+                const float* alpha_f32, const uint16_t* f_norm_bf16,
+                const float* f_norm_f32, uint16_t* xin_bf16, uint16_t* f_rnn_bf16,
                 Stream stream, bool enable_pdl = false);
 
 void commit_mix_f32(const Params* p, const float* alpha_f32, const float* f_norm_f32,
@@ -319,6 +323,9 @@ void mix_rmsnorm_f32(const uint16_t* taps_bf16, const float* alpha_f32,
                      const float* taps_f32, int rows, int row, const float* weight_f32,
                      float* out_f32, Stream stream,
                      bool enable_pdl = false);
+void mix_rmsnorm_f32_bf16(const float* taps_f32, int source_rows, int start_row, int rows,
+                          const float* alpha_f32, const float* weight_f32, uint16_t* out_bf16,
+                          Stream stream, bool enable_pdl = false);
 
 void commit_store(const float* kv_f32, const Params* p, const CtxLayers& layers, Stream stream,
                   bool enable_pdl = false);

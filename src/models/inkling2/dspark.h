@@ -107,6 +107,7 @@ class Dspark final : public DeviceDrafter {
         const uint16_t* in_norm = nullptr;
         const uint16_t* post_norm = nullptr;
         const uint16_t* ctx_norm = nullptr;
+        const float* ctx_norm_f32 = nullptr;
         const uint16_t* q_norm = nullptr;
         const uint16_t* k_norm = nullptr;
         const uint16_t* k_norm_ctx = nullptr;

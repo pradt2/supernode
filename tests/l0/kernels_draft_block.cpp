@@ -103,11 +103,14 @@ bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
     DeviceArray<uint16_t> d_taps(taps);
     DeviceArray<float> d_alpha(alpha), d_taps_f32(taps_f32), d_mix_weight(mix_weight),
         d_mix(std::size_t(rows) * k_h);
+    DeviceArray<uint16_t> d_mix_bf16(std::size_t(rows) * k_h);
     for (int r = 0; r < rows; ++r) {
         kd::mix_rmsnorm_f32(d_taps.get() + std::size_t(r) * 4 * k_h, d_alpha.get(),
                             d_taps_f32.get(), rows, r, d_mix_weight.get(),
                             d_mix.get() + std::size_t(r) * k_h, ctx.stream.get());
     }
+    kd::mix_rmsnorm_f32_bf16(d_taps_f32.get(), rows, 0, rows, d_alpha.get(),
+                             d_mix_weight.get(), d_mix_bf16.get(), ctx.stream.get());
 
     DeviceArray<kd::Params> d_params(1);
     kd::set_commit(d_params.get(), d_taps.get(), rows, 0, ctx.stream.get(), d_taps_f32.get(), rows);
@@ -165,6 +168,8 @@ bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
 
     bool ok = true;
     ok &= OracleCheck{"draft::mix_rmsnorm_f32", 2e-5, 2e-5, 0.01}(d_mix.download(), mix_ref);
+    ok &= OracleCheck{"draft::mix_rmsnorm_f32_bf16", 1.0 / 64.0, 2e-3, 0.02}(
+        bf16_download(d_mix_bf16), mix_ref);
     const std::vector<double> mix_last(mix_ref.end() - k_h, mix_ref.end());
     ok &= OracleCheck{"draft::commit_mix_f32", 2e-5, 2e-5, 0.01}(d_commit.download(), mix_last);
     ok &= OracleCheck{"draft::add_rmsnorm_f32 residual", 1e-7, 1e-6, 0.01}(got_res, res_ref);

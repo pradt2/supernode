@@ -194,7 +194,9 @@ __device__ __forceinline__ void mix_rmsnorm_f32_body(const uint16_t* taps,
             unpack_bf16x8(*reinterpret_cast<const uint4*>(taps + std::size_t(j) * k_hidden + col), x);
         }
 #pragma unroll
-        for (int e = 0; e < 8; ++e) m[e] = fmaf(x[e], alpha[j], m[e]);
+        for (int e = 0; e < 8; ++e) {
+            m[e] = __fadd_rn(m[e], __fmul_rn(x[e], alpha[j]));
+        }
     }
     const float rs = rms_scale(m, scratch);
     const float4 w0 = __ldg(reinterpret_cast<const float4*>(weight + col));
@@ -207,6 +209,34 @@ __device__ __forceinline__ void mix_rmsnorm_f32_body(const uint16_t* taps,
     *reinterpret_cast<float4*>(out + col + 4) = make_float4(y[4], y[5], y[6], y[7]);
 }
 
+__device__ __forceinline__ void mix_rmsnorm_f32_bf16_body(const float* taps_f32, int source_rows,
+                                                           int row, const float* alpha,
+                                                           const float* weight, uint16_t* out,
+                                                           float* scratch) {
+    const int col = 8 * threadIdx.x;
+    float m[8]{};
+#pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        const float* tap = taps_f32 + std::size_t(j) * source_rows * k_hidden +
+                           std::size_t(row) * k_hidden;
+        const float4 x0 = __ldg(reinterpret_cast<const float4*>(tap + col));
+        const float4 x1 = __ldg(reinterpret_cast<const float4*>(tap + col + 4));
+        const float x[8] = {x0.x, x0.y, x0.z, x0.w, x1.x, x1.y, x1.z, x1.w};
+#pragma unroll
+        for (int e = 0; e < 8; ++e) {
+            m[e] = __fadd_rn(m[e], __fmul_rn(x[e], alpha[j]));
+        }
+    }
+    const float rs = rms_scale(m, scratch);
+    const float4 w0 = __ldg(reinterpret_cast<const float4*>(weight + col));
+    const float4 w1 = __ldg(reinterpret_cast<const float4*>(weight + col + 4));
+    const float w[8] = {w0.x, w0.y, w0.z, w0.w, w1.x, w1.y, w1.z, w1.w};
+    float y[8];
+#pragma unroll
+    for (int e = 0; e < 8; ++e) y[e] = m[e] * rs * w[e];
+    *reinterpret_cast<uint4*>(out + col) = pack_bf16x8(y);
+}
+
 __global__ void __launch_bounds__(k_row_threads)
     mix_rmsnorm_f32_kernel(const uint16_t* taps, const float* taps_f32, int rows, int row,
                            const float* alpha,
@@ -215,6 +245,18 @@ __global__ void __launch_bounds__(k_row_threads)
     pdl_trigger();
     pdl_wait();
     mix_rmsnorm_f32_body(taps, taps_f32, rows, row, alpha, weight, out, scratch);
+}
+
+__global__ void __launch_bounds__(k_row_threads)
+    mix_rmsnorm_f32_bf16_kernel(const float* taps_f32, int source_rows, int start_row, int rows,
+                                const float* alpha, const float* weight, uint16_t* out) {
+    __shared__ float scratch[33];
+    const int row = static_cast<int>(blockIdx.x);
+    if (row >= rows) return;
+    pdl_trigger();
+    pdl_wait();
+    mix_rmsnorm_f32_bf16_body(taps_f32, source_rows, start_row + row, alpha, weight,
+                              out + std::size_t(row) * k_hidden, scratch);
 }
 
 __global__ void __launch_bounds__(k_row_threads)
@@ -309,13 +351,14 @@ __global__ void __launch_bounds__(k_row_threads)
     int anchor = 0;
     const uint16_t* taps = nullptr;
     const float* taps_f32 = nullptr;
+    int taps_f32_rows = 0;
     if constexpr (k_round) {
         const int width = *in.width_dev;
         const int start = p->round_start;
         n = *in.accepted_dev + 1;
         taps = in.taps_bf16[0];
         taps_f32 = in.taps_f32[0];
-        int taps_f32_rows = in.widths[0];
+        taps_f32_rows = in.widths[0];
 #pragma unroll
         for (int i = 0; i < k_max_round_widths; ++i) {
             if (i < in.num_widths && in.widths[i] == width) {
@@ -338,6 +381,7 @@ __global__ void __launch_bounds__(k_row_threads)
         n = p->commit_rows;
         taps = p->commit_taps_bf16;
         taps_f32 = p->commit_taps_f32;
+        taps_f32_rows = p->commit_taps_f32_rows;
         anchor = p->anchor;
     }
 
@@ -365,9 +409,20 @@ __global__ void __launch_bounds__(k_row_threads)
     }
 
     const uint16_t* row_taps = taps + std::size_t(r) * 4 * k_hidden;
+    const float* alpha_f32 = in.alpha_f32 != nullptr
+                                 ? in.alpha_f32 + static_cast<std::size_t>(part) * 4
+                                 : nullptr;
+    const float* norm_f32 = part < 3 ? layers.ctx_norm_f32[part] : in.f_norm_f32;
+    const bool use_f32_taps = taps_f32 != nullptr && taps_f32_rows > 0 && alpha_f32 != nullptr &&
+                              norm_f32 != nullptr;
     if (part == 3) {
         if (r == n - 1) {
-            *reinterpret_cast<uint4*>(out.f_rnn + col) = mix_row(row_taps, col, a, wv, scratch);
+            if (use_f32_taps) {
+                mix_rmsnorm_f32_bf16_body(taps_f32, taps_f32_rows, r, alpha_f32, norm_f32,
+                                          out.f_rnn, scratch);
+            } else {
+                *reinterpret_cast<uint4*>(out.f_rnn + col) = mix_row(row_taps, col, a, wv, scratch);
+            }
         }
         return;
     }
@@ -377,7 +432,12 @@ __global__ void __launch_bounds__(k_row_threads)
         *dst = make_uint4(0, 0, 0, 0);
         return;
     }
-    *dst = mix_row(row_taps, col, a, wv, scratch);
+    if (use_f32_taps) {
+        mix_rmsnorm_f32_bf16_body(taps_f32, taps_f32_rows, r, alpha_f32, norm_f32,
+                                  reinterpret_cast<uint16_t*>(dst), scratch);
+    } else {
+        *dst = mix_row(row_taps, col, a, wv, scratch);
+    }
 }
 
 __global__ void __launch_bounds__(32 * k_rope_cta_warps)
@@ -907,7 +967,8 @@ void ctx_kv_store(const uint16_t* kv_bf16, int rows, const Params* p, int row0, 
 }
 
 void commit_mix(const Params* p, const uint16_t* alpha_bf16, const CtxLayers& layers,
-                const uint16_t* f_norm_bf16, uint16_t* xin_bf16, uint16_t* f_rnn_bf16,
+                const float* alpha_f32, const uint16_t* f_norm_bf16,
+                const float* f_norm_f32, uint16_t* xin_bf16, uint16_t* f_rnn_bf16,
                 Stream stream, bool enable_pdl) {
     SEPPIA_CHECK(p != nullptr, "draft::commit_mix: null params");
     require_aligned16(alpha_bf16, "draft::commit_mix: alpha_bf16 must be 16B-aligned");
@@ -919,8 +980,11 @@ void commit_mix(const Params* p, const uint16_t* alpha_bf16, const CtxLayers& la
     }
     const RowWeights w{alpha_bf16, f_norm_bf16, nullptr, nullptr, nullptr, nullptr};
     const RowOutputs out{xin_bf16, f_rnn_bf16, nullptr, nullptr, nullptr};
+    RoundInputs in{};
+    in.alpha_f32 = alpha_f32;
+    in.f_norm_f32 = f_norm_f32;
     launch_pdl(round_rows_kernel<false>, dim3(k_block_tokens, 4), dim3(k_row_threads), stream,
-               enable_pdl, const_cast<Params*>(p), RoundInputs{}, w, layers, out, 0);
+               enable_pdl, const_cast<Params*>(p), in, w, layers, out, 0);
 }
 
 void commit_mix_f32(const Params* p, const float* alpha_f32, const float* f_norm_f32,
@@ -947,6 +1011,20 @@ void mix_rmsnorm_f32(const uint16_t* taps_bf16, const float* alpha_f32,
     require_aligned16(out_f32, "draft::mix_rmsnorm_f32: out_f32 must be 16B-aligned");
     launch_pdl(mix_rmsnorm_f32_kernel, dim3(1), dim3(k_row_threads), stream, enable_pdl,
                taps_bf16, taps_f32, rows, row, alpha_f32, weight_f32, out_f32);
+}
+
+void mix_rmsnorm_f32_bf16(const float* taps_f32, int source_rows, int start_row, int rows,
+                          const float* alpha_f32, const float* weight_f32, uint16_t* out_bf16,
+                          Stream stream, bool enable_pdl) {
+    SEPPIA_CHECK(source_rows >= 1 && start_row >= 0 && rows >= 1 &&
+                     start_row + rows <= source_rows,
+                 "draft::mix_rmsnorm_f32_bf16: invalid row range");
+    require_aligned16(taps_f32, "draft::mix_rmsnorm_f32_bf16: taps_f32 must be 16B-aligned");
+    require_aligned16(alpha_f32, "draft::mix_rmsnorm_f32_bf16: alpha_f32 must be 16B-aligned");
+    require_aligned16(weight_f32, "draft::mix_rmsnorm_f32_bf16: weight_f32 must be 16B-aligned");
+    require_aligned16(out_bf16, "draft::mix_rmsnorm_f32_bf16: out_bf16 must be 16B-aligned");
+    launch_pdl(mix_rmsnorm_f32_bf16_kernel, dim3(rows), dim3(k_row_threads), stream, enable_pdl,
+               taps_f32, source_rows, start_row, rows, alpha_f32, weight_f32, out_bf16);
 }
 
 void commit_store(const float* kv_f32, const Params* p, const CtxLayers& layers, Stream stream,

@@ -632,6 +632,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
         L.in_norm = persist_bf16({{p + "input_layernorm.weight", {k_hidden}}});
         L.post_norm = persist_bf16({{p + "post_attention_layernorm.weight", {k_hidden}}});
         L.ctx_norm = persist_bf16({{p + "dflare_norm.weight", {k_hidden}}});
+        L.ctx_norm_f32 = persist_f32({{p + "dflare_norm.weight", {k_hidden}}});
         L.q_norm = persist_bf16({{a + "q_norm.weight", {kd::k_head_dim}}});
         L.k_norm = persist_bf16({{a + "k_norm.weight", {kd::k_head_dim}}});
         L.k_norm_ctx = persist_bf16({{a + "k_norm_ctx.weight", {kd::k_head_dim}}});
@@ -985,6 +986,7 @@ void Dspark::init_scratch_and_shortlist(const std::optional<std::filesystem::pat
         CUDA_CHECK(cudaMemsetAsync(L.v_ctx, 0, kv_bytes, stream));
         L.ctx_pos = local ? alloc_i32(kd::k_window) : nullptr;
         ctx_layers_.ctx_norm_bf16[l] = L.ctx_norm;
+        ctx_layers_.ctx_norm_f32[l] = L.ctx_norm_f32;
         ctx_layers_.k_norm_ctx_bf16[l] = L.k_norm_ctx;
         ctx_layers_.k_cache[l] = L.k_ctx;
         ctx_layers_.v_cache[l] = L.v_ctx;
@@ -1220,7 +1222,8 @@ void Dspark::project_wkv_all(Stream stream) {
 }
 
 void Dspark::run_small_commit(Stream stream) {
-    kd::commit_mix(params_, alpha_, ctx_layers_, f_norm_, commit_xin_, f_rnn_, stream, enable_pdl_);
+    kd::commit_mix(params_, alpha_, ctx_layers_, alpha_f32_, f_norm_, f_norm_f32_, commit_xin_,
+                   f_rnn_, stream, enable_pdl_);
     if (fp32_markov_) {
         kd::commit_mix_f32(params_, alpha_f32_ + 12, f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
     }
@@ -1271,8 +1274,14 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
             const int first_keep = is_local_layer(l) ? std::max(0, rows - ring_slots) : 0;
             for (int r0 = first_keep; r0 < rows; r0 += k_commit_piece) {
                 const int take = std::min(k_commit_piece, rows - r0);
-                kd::mix_rmsnorm(taps_bf16_dev + std::size_t(r0) * 4 * k_hidden, take,
-                                alpha_ + 4 * l, L.ctx_norm, ctx_c_, stream, enable_pdl_);
+                if (taps_f32_dev != nullptr) {
+                    kd::mix_rmsnorm_f32_bf16(
+                        taps_f32_dev, taps_f32_rows > 0 ? taps_f32_rows : rows, r0, take,
+                        alpha_f32_ + 4 * l, L.ctx_norm_f32, ctx_c_, stream, enable_pdl_);
+                } else {
+                    kd::mix_rmsnorm(taps_bf16_dev + std::size_t(r0) * 4 * k_hidden, take,
+                                    alpha_ + 4 * l, L.ctx_norm, ctx_c_, stream, enable_pdl_);
+                }
                 kd::bf16_gemm(ctx_c_, take, wkv, 2 * kd::k_kv_dim, k_hidden, ctx_kv_, blas_ws_,
                               k_blas_ws_bytes, stream);
                 kd::ctx_kv_store(ctx_kv_, take, params_, r0, take - std::min(take, ring_slots),
@@ -1353,6 +1362,8 @@ void Dspark::bind_round(const kd::RoundInputs& in, Stream stream) {
                  "draft::dspark::bind_round: invalid width count");
     for (auto& bg : bucket_graphs_) bg.advance.reset();
     round_ = in;
+    round_.alpha_f32 = alpha_f32_;
+    round_.f_norm_f32 = f_norm_f32_;
     round_bound_ = true;
     if (!use_cuda_graphs_) return;
     for (auto& bg : bucket_graphs_) {
