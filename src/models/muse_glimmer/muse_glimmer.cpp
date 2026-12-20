@@ -455,7 +455,7 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
     struct StageEvents { cudaEvent_t start = nullptr; cudaEvent_t stop = nullptr; };
     static bool verify_profile_done = false;
     const bool profile_decode = tokens == 1 && std::getenv("SEPPIA_MUSE_PROFILE") != nullptr;
-    const bool profile_verify = tokens > 1 && !verify_profile_done &&
+    const bool profile_verify = tokens > 1 && emit_all_logits && !verify_profile_done &&
                                 std::getenv("SEPPIA_MUSE_PROFILE_VERIFY") != nullptr;
     if (profile_verify) verify_profile_done = true;
     const bool profile = emit_logits && (profile_decode || profile_verify);
