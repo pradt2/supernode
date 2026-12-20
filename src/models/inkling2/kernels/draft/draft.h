@@ -397,7 +397,8 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                    float* draft_logits, int logits_stride_elems, int32_t* tokens,
                    float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
                    int grid_ctas, Stream stream, bool enable_pdl = false,
-                   float min_confidence = -1.0f, TreeProposal* tree_out = nullptr,
+                   float min_confidence = -1.0f, bool direct_head = false,
+                   TreeProposal* tree_out = nullptr,
                    void* tree_ws = nullptr);
 
 void tree_graft_suffix(TreeProposal* prop, const SuffixGraft& graft, Stream stream,

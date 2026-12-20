@@ -191,7 +191,9 @@ Dspark::Dspark(const Settings& settings, const gpu::Facts& facts, bool use_cuda_
                      shared_.unembed.rows <= k_logits_stride_elems,
                  "draft::dspark: shared unembed has invalid dimensions");
 
-    vocab_ = shared_.unembed.rows;
+    vocab_ = shared_.valid_vocab_size > 0
+                 ? std::min(shared_.valid_vocab_size, shared_.unembed.rows)
+                 : shared_.unembed.rows;
     compact_vram_ = shared_.unembed.format != weights::DenseFormat::bf16 &&
                     shared_.unembed.format != weights::DenseFormat::fp8;
     markov_grid_ctas_ = facts_.sms >= 128 ? 128 : (facts_.sms >= 64 ? 64 : 32);
@@ -232,6 +234,46 @@ Dspark::~Dspark() noexcept {
 void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stream) {
     const checkpoint::Bundle bundle(weights_file);
     cuda::Uploader uploader(std::size_t{16} << 20, 4);
+    // The current Unsloth GGUF uses llama.cpp names and stores the folded Markov head.
+    const bool current_gguf = bundle.container() == weights::Container::gguf &&
+                              bundle.find("joint_proj.weight") != nullptr;
+    direct_markov_head_ = current_gguf;
+    const auto tensor_name = [&](std::string_view name) {
+        if (!current_gguf) return std::string(name);
+        if (name == "norm.weight") return std::string("output_norm.weight");
+        if (name == "mask_embed") return std::string("mask_embd.weight");
+        if (name == "markov_head.markov_w1.weight") return std::string("markov_w1.weight");
+        if (name == "markov_head.rnn_proj.weight") return std::string("joint_proj.weight");
+        if (name == "markov_head.rnn_proj.bias") return std::string("joint_proj.bias");
+        if (name == "markov_head.dflare_norm.weight") return std::string("markov_ctx_norm.weight");
+        if (name == "markov_head.markov_w2.weight") return std::string("markov_w2.weight");
+        if (name == "markov_head.markov_w2.bias") return std::string("markov_w2.bias");
+        if (!name.starts_with("layers.")) return std::string(name);
+        const std::size_t layer_end = name.find('.', 7);
+        if (layer_end == std::string_view::npos) return std::string(name);
+        const std::string prefix =
+            "blk." + std::string(name.substr(7, layer_end - 7)) + ".";
+        const std::string_view suffix = name.substr(layer_end + 1);
+        if (suffix == "input_layernorm.weight") return prefix + "attn_norm.weight";
+        if (suffix == "post_attention_layernorm.weight") return prefix + "ffn_norm.weight";
+        if (suffix == "dflare_norm.weight") return prefix + "ctx_norm.weight";
+        if (suffix == "self_attn.q_proj.weight") return prefix + "attn_q.weight";
+        if (suffix == "self_attn.k_proj.weight") return prefix + "attn_k.weight";
+        if (suffix == "self_attn.v_proj.weight") return prefix + "attn_v.weight";
+        if (suffix == "self_attn.o_proj.weight") return prefix + "attn_output.weight";
+        if (suffix == "self_attn.k_proj_ctx.weight") return prefix + "attn_k_ctx.weight";
+        if (suffix == "self_attn.v_proj_ctx.weight") return prefix + "attn_v_ctx.weight";
+        if (suffix == "self_attn.q_norm.weight") return prefix + "attn_q_norm.weight";
+        if (suffix == "self_attn.k_norm.weight") return prefix + "attn_k_norm.weight";
+        if (suffix == "self_attn.k_norm_ctx.weight") return prefix + "attn_k_ctx_norm.weight";
+        if (suffix == "mlp.gate_proj.weight") return prefix + "ffn_gate.weight";
+        if (suffix == "mlp.up_proj.weight") return prefix + "ffn_up.weight";
+        if (suffix == "mlp.down_proj.weight") return prefix + "ffn_down.weight";
+        return std::string(name);
+    };
+    const auto require_tensor = [&](std::string_view name) -> const checkpoint::TensorInfo& {
+        return bundle.require(tensor_name(name));
+    };
 
     uint64_t fp = math::fnv1a64("seppia.draft.dspark.v2");
     fp = math::hash_combine(fp, static_cast<uint64_t>(Kind::dspark));
@@ -246,7 +288,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
         fp = math::hash_combine(fp, static_cast<uint64_t>(t.storage));
     }
 
-    const checkpoint::TensorInfo& gate0 = bundle.require("layers.0.mlp.gate_proj.weight");
+    const checkpoint::TensorInfo& gate0 = require_tensor("layers.0.mlp.gate_proj.weight");
     inter_ = static_cast<int>(tensor_rows(bundle, gate0));
     SEPPIA_CHECK(inter_ > 0 && tensor_cols(bundle, gate0) == k_hidden,
                  "draft::dspark: invalid layers.0.mlp.gate_proj.weight shape");
@@ -254,7 +296,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
 
     const auto require_checked = [&](const std::string& name,
                                      const std::vector<int64_t>& shape) -> const checkpoint::TensorInfo& {
-        const checkpoint::TensorInfo& t = bundle.require(name);
+        const checkpoint::TensorInfo& t = require_tensor(name);
         SEPPIA_CHECK(shape_matches(bundle, t, shape), "draft::dspark: shape mismatch for " + name);
         return t;
     };
@@ -277,7 +319,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
             std::vector<std::vector<uint16_t>> converted;
             std::size_t elem_off = 0;
             for (const auto& [name, shape] : parts) {
-                stage_bf16_upload(bundle, bundle.require(name), dst + elem_off, slices, converted);
+                stage_bf16_upload(bundle, require_tensor(name), dst + elem_off, slices, converted);
                 elem_off += shape_elems(shape);
             }
             uploader.upload(slices, stream);
@@ -285,20 +327,44 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
         };
 
     {
-        (void)require_checked("fuse_weight", {4, 4});
-        const std::vector<float> fw = bundle.read_f32("fuse_weight");
         std::array<uint16_t, 16> alpha_host{};
-        for (int r = 0; r < 4; ++r) {
-            float mx = -std::numeric_limits<float>::infinity();
-            for (int c = 0; c < 4; ++c) mx = std::max(mx, fw[std::size_t(r) * 4 + c]);
-            float ex[4]{};
-            float sum = 0.0f;
-            for (int c = 0; c < 4; ++c) {
-                ex[c] = std::exp(fw[std::size_t(r) * 4 + c] - mx);
-                sum += ex[c];
+        if (current_gguf) {
+            for (int r = 0; r < 4; ++r) {
+                const std::string name = r < 3
+                                             ? "blk." + std::to_string(r) + ".ctx_mix.weight"
+                                             : "markov_ctx_mix.weight";
+                const std::vector<float> mix = bundle.read_f32(name);
+                SEPPIA_CHECK(mix.size() == 4,
+                             "draft::dspark: invalid Inkling GGUF context mix shape");
+                float sum = 0.0f;
+                for (float value : mix) {
+                    SEPPIA_CHECK(std::isfinite(value) && value >= 0.0f,
+                                 "draft::dspark: invalid Inkling GGUF context mix value");
+                    sum += value;
+                }
+                SEPPIA_CHECK(std::fabs(sum - 1.0f) <= 1e-5f,
+                             "draft::dspark: Inkling GGUF context mix is not normalized");
+                for (int c = 0; c < 4; ++c) {
+                    alpha_host[std::size_t(r) * 4 + c] = f32_to_bf16(mix[c]);
+                }
             }
-            for (int c = 0; c < 4; ++c) {
-                alpha_host[std::size_t(r) * 4 + c] = f32_to_bf16(ex[c] / sum);
+        } else {
+            (void)require_checked("fuse_weight", {4, 4});
+            const std::vector<float> fw = bundle.read_f32("fuse_weight");
+            for (int r = 0; r < 4; ++r) {
+                float mx = -std::numeric_limits<float>::infinity();
+                for (int c = 0; c < 4; ++c) {
+                    mx = std::max(mx, fw[std::size_t(r) * 4 + c]);
+                }
+                float ex[4]{};
+                float sum = 0.0f;
+                for (int c = 0; c < 4; ++c) {
+                    ex[c] = std::exp(fw[std::size_t(r) * 4 + c] - mx);
+                    sum += ex[c];
+                }
+                for (int c = 0; c < 4; ++c) {
+                    alpha_host[std::size_t(r) * 4 + c] = f32_to_bf16(ex[c] / sum);
+                }
             }
         }
         auto* d_alpha = static_cast<uint16_t*>(heap_.alloc(sizeof(alpha_host)));
@@ -424,11 +490,39 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
     }
 
     final_norm_ = persist_bf16({{"norm.weight", {k_hidden}}});
-    mask_embed_ = persist_bf16({{"mask_embed", {k_hidden}}});
+    if (current_gguf) {
+        const checkpoint::TensorInfo& mask = require_tensor("mask_embed");
+        const int mask_rows = static_cast<int>(tensor_rows(bundle, mask));
+        SEPPIA_CHECK(mask_rows > 0 && tensor_cols(bundle, mask) == k_hidden,
+                     "draft::dspark: invalid Inkling GGUF mask embedding shape");
+        const std::vector<float> mask_values = bundle.read_f32(mask.name);
+        SEPPIA_CHECK(mask_values.size() == static_cast<std::size_t>(mask_rows) * k_hidden,
+                     "draft::dspark: invalid Inkling GGUF mask embedding size");
+        for (int r = 1; r < mask_rows; ++r) {
+            SEPPIA_CHECK(std::equal(mask_values.begin(), mask_values.begin() + k_hidden,
+                                    mask_values.begin() +
+                                        static_cast<std::ptrdiff_t>(r) * k_hidden),
+                         "draft::dspark: Inkling GGUF mask embedding rows differ");
+        }
+        std::vector<uint16_t> mask_bf16(k_hidden);
+        for (int i = 0; i < k_hidden; ++i) {
+            mask_bf16[static_cast<std::size_t>(i)] =
+                f32_to_bf16(mask_values[static_cast<std::size_t>(i)]);
+        }
+        mask_embed_ = static_cast<uint16_t*>(heap_.alloc(mask_bf16.size() * sizeof(uint16_t)));
+        copy_small_host_pinned(mask_embed_, mask_bf16.data(), mask_bf16.size() * sizeof(uint16_t),
+                               stream);
+        markov_out_ =
+            persist_bf16({{"markov_head.markov_w2.weight", {vocab_, kd::k_rank}}});
+        markov_out_bias_ =
+            persist_bf16({{"markov_head.markov_w2.bias", {vocab_}}});
+    } else {
+        mask_embed_ = persist_bf16({{"mask_embed", {k_hidden}}});
+    }
 
     const std::string mh = "markov_head.";
     {
-        const checkpoint::TensorInfo& w1 = bundle.require(mh + "markov_w1.weight");
+        const checkpoint::TensorInfo& w1 = require_tensor(mh + "markov_w1.weight");
         SEPPIA_CHECK(w1.shape.size() == 2 && tensor_cols(bundle, w1) == kd::k_rank &&
                          tensor_rows(bundle, w1) >= vocab_,
                      "draft::dspark: invalid markov_w1.weight shape");
@@ -455,8 +549,10 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
     rnn_w_ = persist_bf16({{mh + "rnn_proj.weight", {kd::k_rnn_out, kd::k_rnn_in}}});
     rnn_b_ = persist_bf16({{mh + "rnn_proj.bias", {kd::k_rnn_out}}});
     f_norm_ = persist_bf16({{mh + "dflare_norm.weight", {k_hidden}}});
-    hw_ = persist_bf16({{mh + "hidden_out.weight", {k_hidden, kd::k_rank}}});
-    hb_ = persist_bf16({{mh + "hidden_out.bias", {k_hidden}}});
+    if (!current_gguf) {
+        hw_ = persist_bf16({{mh + "hidden_out.weight", {k_hidden, kd::k_rank}}});
+        hb_ = persist_bf16({{mh + "hidden_out.bias", {k_hidden}}});
+    }
 
     cuda::sync_setup(stream);
 
@@ -648,14 +744,19 @@ void Dspark::init_scratch_and_shortlist(const std::optional<std::filesystem::pat
     short_map_ = alloc_i32(static_cast<std::size_t>(short_rows));
     tok_to_row_ = alloc_i32(static_cast<std::size_t>(vocab_));
     w1_rows_ = alloc_bf16(std::size_t(short_rows) * kd::k_rank);
-    fold_b_ = alloc_bf16(static_cast<std::size_t>(short_rows));
-    const bool fold_bf16 = shared_.unembed.format == weights::DenseFormat::bf16 ||
-                           shared_.unembed.format == weights::DenseFormat::fp8;
-    if (fold_bf16) {
-        fold_w_ = heap_.alloc(std::size_t(short_rows) * kd::k_rank * sizeof(uint16_t));
+    if (direct_markov_head_) {
+        fold_w_ = markov_out_;
+        fold_b_ = markov_out_bias_;
     } else {
-        fold_w_ = heap_.alloc(std::size_t(short_rows) * kd::k_rank);
-        fold_s_ = alloc_f32(static_cast<std::size_t>(short_rows));
+        fold_b_ = alloc_bf16(static_cast<std::size_t>(short_rows));
+        const bool fold_bf16 = shared_.unembed.format == weights::DenseFormat::bf16 ||
+                               shared_.unembed.format == weights::DenseFormat::fp8;
+        if (fold_bf16) {
+            fold_w_ = heap_.alloc(std::size_t(short_rows) * kd::k_rank * sizeof(uint16_t));
+        } else {
+            fold_w_ = heap_.alloc(std::size_t(short_rows) * kd::k_rank);
+            fold_s_ = alloc_f32(static_cast<std::size_t>(short_rows));
+        }
     }
 
     if (use_int4_) {
@@ -782,6 +883,8 @@ void Dspark::ensure_seed(uint64_t seed, Stream stream) {
 }
 
 void Dspark::fold_shortlist_rows(int dst_row, int count, Stream stream) {
+    // The current GGUF's Markov output is already folded and indexed by token ID.
+    if (direct_markov_head_) return;
     for (int r = 0; r < count; r += k_commit_piece) {
         const int n = std::min(k_commit_piece, count - r);
         weights::Dense slice = shared_.unembed;
@@ -1101,7 +1204,7 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
                       fold_b_, cand_val_, cand_idx_, cand_row_, state_, latent_, cand_logits_,
                       picks_, prev_cand_, draft_logits_, k_logits_stride_elems, tokens_, conf_,
                       qstats_, params_, markov_bar_, markov_grid_ctas_, stream, enable_pdl_,
-                      effective_min_confidence(),
+                      effective_min_confidence(), direct_markov_head_,
                       (tree_mode || emit_linear_tree_) ? tree_prop_ : nullptr,
                       tree_mode ? tree_ws_ : nullptr);
 }

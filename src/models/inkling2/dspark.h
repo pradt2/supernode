@@ -139,6 +139,7 @@ class Dspark final : public DeviceDrafter {
     bool enable_pdl_ = false;
     bool compact_vram_ = false;
     bool use_int4_ = false;
+    bool direct_markov_head_ = false;
     bool emit_linear_tree_ = false;
     int markov_grid_ctas_ = 0;
     int ctx_ = 0;
@@ -162,6 +163,8 @@ class Dspark final : public DeviceDrafter {
     const uint16_t* final_norm_ = nullptr;
     const uint16_t* mask_embed_ = nullptr;
     const uint16_t* f_norm_ = nullptr;
+    uint16_t* markov_out_ = nullptr;
+    uint16_t* markov_out_bias_ = nullptr;
     const uint16_t* rnn_w_ = nullptr;
     const uint16_t* rnn_b_ = nullptr;
     const uint16_t* hw_ = nullptr;

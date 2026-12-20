@@ -752,11 +752,12 @@ __device__ __forceinline__ void sync_linear_from_tree(const TreeProposal& tp, co
     }
 }
 
-template <bool k_is_int8, class OnCand>
+template <bool k_is_int8, bool k_direct_head, class OnCand>
 __device__ __forceinline__ void markov_eval_candidates(
     int depth, int g_local, int g_lane, int n_ctas, const uint16_t* __restrict__ latent,
     const void* __restrict__ fold_w, const float* __restrict__ fold_scales,
-    const int32_t* __restrict__ cand_row, OnCand&& on_cand) {
+    const int32_t* __restrict__ cand_idx, const int32_t* __restrict__ cand_row,
+    OnCand&& on_cand) {
     constexpr int k_groups = k_is_int8 ? 16 : 8;
     if constexpr (k_is_int8) {
         float l_reg[16];
@@ -767,7 +768,7 @@ __device__ __forceinline__ void markov_eval_candidates(
         for (int k = static_cast<int>(blockIdx.x) + g_local * n_ctas; k < k_candidates;
              k += n_ctas * k_groups) {
             const int at = depth * k_candidates + k;
-            const int fold_row = __ldg(cand_row + at);
+            const int fold_row = k_direct_head ? __ldg(cand_idx + at) : __ldg(cand_row + at);
             const uint4 q = __ldg(reinterpret_cast<const uint4*>(
                 static_cast<const uint8_t*>(fold_w) + std::size_t(fold_row) * k_rank + 16 * g_lane));
             float w[16];
@@ -784,7 +785,7 @@ __device__ __forceinline__ void markov_eval_candidates(
         for (int k = static_cast<int>(blockIdx.x) + g_local * n_ctas; k < k_candidates;
              k += n_ctas * k_groups) {
             const int at = depth * k_candidates + k;
-            const int fold_row = __ldg(cand_row + at);
+            const int fold_row = k_direct_head ? __ldg(cand_idx + at) : __ldg(cand_row + at);
             float w[8];
             unpack_bf16x8(__ldg(reinterpret_cast<const uint4*>(
                               static_cast<const uint16_t*>(fold_w) +
@@ -815,7 +816,7 @@ __device__ __forceinline__ void markov_accum_softmax_sum(
     }
 }
 
-template <bool k_is_int8, bool k_tree>
+template <bool k_is_int8, bool k_tree, bool k_direct_head>
 __global__ void __launch_bounds__(256, 2)
     markov_decode_kernel(const uint16_t* __restrict__ rnn_w, const uint16_t* __restrict__ rnn_b,
                          const uint16_t* __restrict__ w1_rows,
@@ -899,8 +900,9 @@ __global__ void __launch_bounds__(256, 2)
                 online_softmax_update(logit, m_local, l_local);
                 push_top3(pack_argmax(logit, static_cast<uint32_t>(k)), best0, best1, best2);
             };
-            markov_eval_candidates<k_is_int8>(cur_depth, g_local, g_lane, n_ctas, latent, fold_w,
-                                              fold_scales, cand_row, score_cand);
+            markov_eval_candidates<k_is_int8, k_direct_head>(
+                cur_depth, g_local, g_lane, n_ctas, latent, fold_w, fold_scales, cand_idx, cand_row,
+                score_cand);
             if (g_lane == 0) {
                 sh_top[g_local][0] = best0;
                 sh_top[g_local][1] = best1;
@@ -993,8 +995,9 @@ __global__ void __launch_bounds__(256, 2)
                 const uint64_t pk = pack_argmax(score, static_cast<uint32_t>(k));
                 if (pk > best) best = pk;
             };
-            markov_eval_candidates<k_is_int8>(step, g_local, g_lane, n_ctas, latent, fold_w,
-                                              fold_scales, cand_row, score_candidate);
+            markov_eval_candidates<k_is_int8, k_direct_head>(
+                step, g_local, g_lane, n_ctas, latent, fold_w, fold_scales, cand_idx, cand_row,
+                score_candidate);
             if (g_lane == 0) sh_pick[g_local] = best;
             __syncthreads();
             if (threadIdx.x == 0) {
@@ -1368,7 +1371,7 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
                    float* draft_logits, int logits_stride_elems, int32_t* tokens,
                    float* confidences, float* qstats, Params* p, uint32_t* barrier_ws,
                    int grid_ctas, Stream stream, bool enable_pdl, float min_confidence,
-                   TreeProposal* tree_out, void* tree_ws) {
+                   bool direct_head, TreeProposal* tree_out, void* tree_ws) {
     SEPPIA_CHECK(grid_ctas >= 32 && grid_ctas <= 128 && (grid_ctas % 32) == 0,
                  "draft::markov_decode: grid_ctas must be a multiple of 32 in [32, 128]");
     SEPPIA_CHECK(logits_stride_elems >= k_candidates && (logits_stride_elems % 4) == 0,
@@ -1391,12 +1394,15 @@ void markov_decode(const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,
     const bool use_tree = (tree_out != nullptr && tree_ws != nullptr);
     dispatch_bool(fold_scales != nullptr, [&](auto i8_c) {
         dispatch_bool(use_tree, [&](auto tree_c) {
-            launch_pdl(markov_decode_kernel<decltype(i8_c)::value, decltype(tree_c)::value>, grid,
-                       block, stream, enable_pdl, rnn_w_bf16, rnn_b_bf16, w1_rows_bf16,
+            dispatch_bool(direct_head, [&](auto direct_c) {
+                launch_pdl(markov_decode_kernel<decltype(i8_c)::value, decltype(tree_c)::value,
+                                                decltype(direct_c)::value>,
+                       grid, block, stream, enable_pdl, rnn_w_bf16, rnn_b_bf16, w1_rows_bf16,
                        w1_anchor_bf16, tok_to_row, part_f32, fold_w, fold_scales, fold_b_bf16,
                        cand_val, cand_idx, cand_row, state_bf16, latent_bf16, cand_logits, picks,
                        prev_cand, draft_logits, logits_stride_elems, tokens, confidences, qstats, p,
                        barrier_ws, min_confidence, tree_out, static_cast<TreeWs*>(tree_ws));
+            });
         });
     });
 }
