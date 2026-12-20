@@ -432,9 +432,17 @@ const func_builtins& global_builtins() {
          }},
         {"test_is_sameas",
          [](const func_args& args) -> value {
-             // Check if an object points to the same memory address as another object
-             (void)args;
-             throw not_implemented_exception("sameas test not implemented");
+             args.ensure_count(2, 2);
+             const value lhs = args.get_pos(0);
+             const value rhs = args.get_pos(1);
+             bool same = lhs.get() == rhs.get();
+             // Python's None and booleans are singletons; template literals need not
+             // share the same wrapper object in this runtime.
+             if (!same && is_val<value_none>(lhs) && is_val<value_none>(rhs)) same = true;
+             if (!same && is_val<value_bool>(lhs) && is_val<value_bool>(rhs)) {
+                 same = lhs->as_bool() == rhs->as_bool();
+             }
+             return mk_val<value_bool>(same);
          }},
         {"test_is_escaped",
          [](const func_args& args) -> value {
