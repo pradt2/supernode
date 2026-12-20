@@ -1,0 +1,146 @@
+{
+  "label": "strata-qwen38-iq3s-rerun-4090",
+  "engine": "Strata 0.1.73",
+  "model": "ISTA-DASLab Qwen3.8-Flash-Next GSQ-RCO IQ3_S",
+  "drafting": "MTP4 adaptive speculation",
+  "base_url": "http://127.0.0.1:8191",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who returns to Denmark to mourn his father and confront the unsettling truth that his uncle has seized the throne. His grief becomes entangled with doubt, as the ghost of his father demands vengeance for a murder hidden beneath courtly ceremony. Shakespeare renders him as a figure of restless intelligence, torn between moral conscience and the violent duties imposed by grief. The play endures because Hamlet’s hesitation reveals the painful distance between thought and action in a corrupt and uncertain world.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 103,
+        "completion_tokens": 276,
+        "total_tokens": 379,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 177
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 103,
+        "prompt_ms": 446.8,
+        "prompt_per_token_ms": 4.338,
+        "prompt_per_second": 230.5,
+        "predicted_n": 276,
+        "predicted_ms": 2176.1,
+        "predicted_per_token_ms": 7.884,
+        "predicted_per_second": 126.8,
+        "draft_n": 196,
+        "draft_n_accepted": 164
+      },
+      "wall_seconds": 2.636619383993093,
+      "wall_tokens_per_second": 104.67950045258524
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s central conflict is not simply a failure to act, but a profound moral sensitivity that makes action agonizing. He is confronted with a demand for revenge that would ordinarily define heroic duty, yet he cannot ignore the spiritual and political consequences of committing murder. His language becomes a form of self-interrogation, constantly testing the reliability of appearances, language, and even his own perceptions. Thus, the play transforms a revenge tragedy into a study of consciousness under pressure.\n\nOther characters function as mirrors and foils for Hamlet’s divided mind. Laertes acts with swift, unquestioning violence, while Fortinbras moves with disciplined public purpose, both highlighting what Hamlet lacks or refuses. Ophelia’s suffering shows how courtly corruption and patriarchal control destroy innocence, while Claudius reveals the theatrical machinery of power. Through these relationships, Shakespeare expands Hamlet’s private anguish into a broader portrait of a society in decay.\n\nThe play’s enduring power lies in its refusal to reduce Hamlet to a single explanation. He may be melancholic, philosophical, politically cautious, emotionally wounded, or strategically delaying, but Shakespeare preserves the mystery of his inner life. This openness invites audiences to see themselves in his struggle between desire, duty, and uncertainty. Henry James’s later claim that the play gives us a character rather than a plot captures why Hamlet remains endlessly interpretable.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 234,
+        "completion_tokens": 1075,
+        "total_tokens": 1309,
+        "prompt_tokens_details": {
+          "cached_tokens": 98
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 796
+        }
+      },
+      "timings": {
+        "cache_n": 98,
+        "prompt_n": 136,
+        "prompt_ms": 276.7,
+        "prompt_per_token_ms": 2.035,
+        "prompt_per_second": 491.5,
+        "predicted_n": 1075,
+        "predicted_ms": 6557.4,
+        "predicted_per_token_ms": 6.1,
+        "predicted_per_second": 163.9,
+        "draft_n": 867,
+        "draft_n_accepted": 699
+      },
+      "wall_seconds": 6.837764483992942,
+      "wall_tokens_per_second": 157.21512528203505
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet begins with a kingdom already poisoned by secrecy, where the ghost of a murdered king disturbs the night watch. The apparition transforms political anxiety into a personal command, binding the prince to a duty he did not choose. Denmark becomes a stage on which public ceremony masks private crime. The opening therefore establishes revenge not as simple justice but as a contagion spreading through family, state, and soul.\n\nHamlet’s first soliloquy reveals a mind exhausted by mourning and contempt for the world. His disgust at his mother’s remarriage makes him feel that intimate betrayal has corrupted all human bonds. He longs for dissolution rather than action, showing that his despair precedes the ghost’s demand. Shakespeare thus presents a prince already wounded before the plot of vengeance begins.\n\nThe ghost’s accusation forces Hamlet to question whether the supernatural voice is truthful or demonic. His decision to test Claudius through the play within the play shows his intelligence turning toward evidence. This delay is not mere cowardice but a moral and epistemological caution. Hamlet wants certainty in a court where language, loyalty, and appearance have all become unreliable.\n\nThe play within the play turns theater into an instrument of interrogation. By staging the murder, Hamlet creates a public mirror in which Claudius’s guilt may betray itself. The performance also exposes Hamlet’s own need to see punishment confirmed before he acts. Shakespeare thereby makes drama both a means of detection and a metaphor for self-examination.\n\nClaudius emerges as a ruler who understands the machinery of power but cannot escape his conscience. His prayer scene reveals a king who knows his crime yet cannot truly repent. He speaks of words without thought and sacrifice without sincerity, exposing the emptiness of calculated contrition. This makes him more than a villain, for he is a man trapped by his own political appetite.\n\nGertrude’s position complicates the moral world of the play because her desires are neither wholly innocent nor wholly guilty. She is drawn into the court’s corruption, yet she also suffers the consequences of its violence. Hamlet’s confrontation with her turns filial love into a painful moral inquest. Their exchange shows how family intimacy can become a theater of accusation and shame.\n\nOphelia’s tragedy arises from the collision between private feeling and patriarchal command. She obeys her father and brother while also being abandoned by Hamlet’s cruel performance of madness. Her songs after grief reveal the damage done by silencing desire and enforcing obedience. Her death becomes a symbol of innocence destroyed by a court that treats people as instruments.\n\nPolonius represents the court’s tendency to reduce life to surveillance, advice, and political maneuvering. His long speeches and spying habits show how authority depends on control and suspicion. His accidental death accelerates Hamlet’s fate and demonstrates the cost of careless action. Shakespeare uses him to show that meddling can become a form of moral blindness.\n\nLaertes and Fortinbras offer alternative models of action that sharpen Hamlet’s uncertainty. Laertes rushes toward revenge with passionate certainty, while Fortinbras moves through disciplined ambition. Both contrast with Hamlet’s reflective hesitation, yet their presence also reveals the dangers of unexamined action. The play refuses to make Hamlet’s passivity simply inferior, because rashness can be equally destructive.\n\nHamlet’s madness is deliberately ambiguous, shifting between genuine anguish and strategic performance. He tells Horatio that he will put on an antic disposition, yet his behavior often exceeds the mask. His cruelty toward women and friends suggests that grief and rage are corroding his self-command. Shakespeare keeps the boundary between sanity and madness unstable, making the audience share in uncertainty.\n\nThe graveyard scene broadens Hamlet’s grief into meditation on mortality and equality. Holding Yorick’s skull, he recognizes that death levels kings, courtiers, and fools alike. This knowledge both comforts and terrifies him, for it undermines the significance of all human ambition. Yet it also prepares him to accept fate with a steadier, though still trembling, courage.\n\nThe final duel transforms private vengeance into public catastrophe, where corruption finally consumes itself. Hamlet acts too late to prevent the deaths of those he loves, and his triumph is inseparable from loss. Fortinbras’s orderly arrival suggests that political order may return, but only after the court’s moral rot has been exposed. The play closes not with consolation but with the recognition that action, once delayed, can become fatal.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "prompt_tokens": 546,
+        "completion_tokens": 2354,
+        "total_tokens": 2900,
+        "prompt_tokens_details": {
+          "cached_tokens": 229
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1451
+        }
+      },
+      "timings": {
+        "cache_n": 229,
+        "prompt_n": 317,
+        "prompt_ms": 388.4,
+        "prompt_per_token_ms": 1.225,
+        "prompt_per_second": 816.2,
+        "predicted_n": 2354,
+        "predicted_ms": 15036.2,
+        "predicted_per_token_ms": 6.388,
+        "predicted_per_second": 156.6,
+        "draft_n": 1775,
+        "draft_n_accepted": 1424
+      },
+      "wall_seconds": 15.429455247998703,
+      "wall_tokens_per_second": 152.56533443106025
+    }
+  ]
+}

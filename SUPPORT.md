@@ -11,7 +11,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; two current-revision reruns averaged 462.4 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.4% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
 | Inkling 2 Mini | Seppia-derived backend and Unsloth GGUF/DSpark loader in `src/models/inkling2` | Q4_K_XL PPL is 2.8124 vs NInfer 2.8105; automatic no-draft Hamlet runs measured 188.0 and 187.9 wall tok/s vs NInfer's best 185.4. Matched k8v4 comparison: Supernode no-draft 187.9 vs NInfer no-draft 144.8 | Q4_K_XL passed; other quant families pending. Explicit DSpark remains slower than no-draft |
-| Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
+| Qwen 3.8 Flash Next | No Supernode backend yet | Strata IQ3_S rerun: 148.8 wall tok/s, all three Hamlet structure checks passed; NInfer comparison underway | Not passed |
 
 ## Quant inventory
 
@@ -31,7 +31,7 @@ At most five candidates are tracked per model. The lab already has some older re
 | Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Seppia v0.6.3 rerun: 469.0 tok/s; Supernode Q4_K_XL three-run mean: 460.7 tok/s on matching 80-prompt short+code suite | Seppia remains the current Q4_K_XL reference |
 | Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo, stock, Meta, and Supernode measured; Supernode remains slower | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
 | Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp mainline and Unsloth build, [NInfer-all](https://github.com/iamwavecut/ninfer-all) | Strata 0.1.83: 114.8 weighted decode tok/s; llama.cpp `7b923e60a`: 103.2 without drafting, 116.7 with DSpark; RustingStrata 1.8.6: 108.1 plain, 109.2 with n-gram draft; Unsloth b12588: 30.7; NInfer-all `06df21e774fd`: 185.4 wall tok/s with DSpark7. Current matched k8v4 runs: NInfer 144.8 plain / 156.2 DSpark; Supernode 187.9 plain / 138.6 DSpark | Supernode Q4_K_XL no-draft is faster on the matched-cache suite and narrowly above NInfer's best recorded run; other quants pending |
-| Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Historical lab files for Seppia, Strata, Adamant; controlled rerun pending | Strata is the first candidate to reproduce |
+| Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Strata 0.1.73 on ISTA-DAS IQ3_S: 148.8 wall tok/s with MTP4 adaptive speculation; quality checks passed. NInfer comparison underway | Strata is the first reproduced reference |
 
 ## Muse Glimmer comparison
 
@@ -55,6 +55,10 @@ Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.1
 | Supernode | `e8260da` | Same target and DFlash2 files | Same workload and settings; two reruns | 457.7, 467.1 tok/s; mean 462.4 |
 
 The two current-revision reruns varied by 9.4 tok/s and averaged 1.4% below the direct Seppia rerun, so the Qwen4 speed gate remains open. Detailed metrics are in [`benchmark/results/qwen4-q4kxl-4090-short-code.json`](benchmark/results/qwen4-q4kxl-4090-short-code.json), [`benchmark/results/qwen4-q4kxl-e8260da-short-code-4090.json`](benchmark/results/qwen4-q4kxl-e8260da-short-code-4090.json), and [`benchmark/results/qwen4-q4kxl-e8260da-rerun2-short-code-4090.json`](benchmark/results/qwen4-q4kxl-e8260da-rerun2-short-code-4090.json).
+
+## Qwen 3.8 Flash Next IQ3_S comparison
+
+Strata 0.1.73 on the ISTA-DAS GSQ-RCO IQ3_S GGUF used 262144 context and MTP4 adaptive speculation. The three-turn Hamlet suite generated 276, 1075, and 2354 tokens at 104.7, 157.2, and 152.6 wall tok/s respectively, for 148.8 weighted wall tok/s. All exact paragraph and sentence checks passed. The full output and timings are in [`benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json`](benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json).
 
 ## Inkling 2 Mini Q4_K_XL investigation
 
@@ -89,6 +93,7 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 | Muse DFlash2 full-block smoke and sampling benchmark | Ran; no speedup | Greedy output matched plain decode on the short smoke; first 8 prompts × 3 seeds, 42.3 tok/s weighted, 1.63 accepted drafts/round |
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
 | Supernode Qwen4 UD-Q4_K_XL benchmark | Loaded and measured; below reference | Two current-revision reruns averaged 462.4 tok/s vs 469.0 tok/s for same-day Seppia v0.6.3; exact settings recorded above |
+| Strata Qwen 3.8 IQ3_S rerun | Measured; quality passed | 148.8 weighted wall tok/s at 262144 context with MTP4 adaptive speculation; [result](benchmark/results/qwen38-iq3s-strata-rerun-4090-hamlet-20261220.json) |
 | Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
 | Inkling target PPL | Passed | 2.8124 vs NInfer 2.8105 on the same 2,723 tokens; [result](benchmark/results/inkling2-q4kxl-supernode-fee346a-ppl-20261220.json) |
 | Supernode Inkling Q4_K_XL compatibility | Passed quality and speed | Automatic no-draft: 188.0 weighted wall tok/s; current explicit no-draft rerun: 187.9; fastest external NInfer run: 185.4 |
@@ -105,5 +110,5 @@ Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance sta
 ## Next gates
 
 1. Compare Inkling DSpark proposal logits and recurrent state with NInfer; keep automatic drafting off unless a fix beats Supernode's no-draft baseline.
-2. Close the Qwen4 Q4_K_XL gap and reproduce the fastest Qwen 3.8 Flash Next and Muse Glimmer candidates with recorded revisions/settings.
+2. Close the Qwen4 Q4_K_XL gap, compare NInfer and other Qwen 3.8 candidates against Strata IQ3_S, then resume Muse Glimmer optimization.
 3. Inventory Q2–Q6 files per source and model, then run load, quality, and comparative checks before marking compatibility.
