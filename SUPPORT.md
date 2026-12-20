@@ -15,12 +15,14 @@ A model/quant combination is compatible only after Supernode loads and serves it
 
 ## Quant inventory
 
-| Model | Unsloth Q2–Q6 | Ukisai Swift Q2–Q6 | ISTA-DAS Q2–Q6 | Files identified in lab |
+| Model | Public Unsloth quants | Public UkisAI Swift quants | Public ISTA-DAS quants | In lab / next |
 |---|---|---|---|---|
-| Qwen4 | UD-Q2_K_XL and UD-Q4_K_XL identified and run | Pending | Pending | Both Unsloth GGUFs; Q4 MTP and external PLE table. Q2 also uses the shared Q8 MTP file |
-| Muse Glimmer 1.5 | Pending | Pending | Pending | Unsloth Q4_K GGUF and Q4_K_M DFlash2 drafter; llama.cpp Q4_K_M and DFlash2 |
-| Inkling 2 Mini | Pending | Pending | Pending | Unsloth UD-Q4_K_XL GGUF; Unsloth Q8_0 DSpark GGUF; Q4 DFlash2 |
-| Qwen 3.8 Flash Next | UD-Q4_K_XL identified; load blocked | Pending | ISTA-DAS GSQ-RCO IQ3_S run on Supernode | Unsloth Q4_K_XL (103.7 GiB tensors), shared Q8 MTP and 26.8 GiB PLE table; ISTA-DAS IQ3_S with mixed IQ2_S/Q2_0 blocks and shared Q8 MTP |
+| Qwen4 | UD-Q2_K_XL, Q3_K_XL, Q4_K_XL, Q5_K_XL, Q6_K_XL | Q2_K_XL, Q3_K_XL, Q4_K_XL, Q5_K_XL, Q6_K_XL | Q2_K_XL, Q3_K_XXS/K/K_XL, Q4_K_S; IQ2_S/IQ3_XXS/IQ3_S | Unsloth Q2_K_XL and Q4_K_XL measured; Q4 gap is pass*. Acquire and qualify Swift/ISTA candidates |
+| Muse Glimmer 1.5 | UD-Q2_K_XL, Q3_K_XL, Q4_K_XL, Q5_K_L/M/XL, Q6_K_XL | No public Swift GGUF found | No ISTA-DAS GGUF found | Unsloth Q4 and DFlash2 are present. Qualify best Q2–Q6 candidates and check for new Swift releases |
+| Inkling 2 Mini | UD-Q2_K_XL, Q3_K_XL, Q4_K_M/XL | Q2, Q3, Q4, Q5_K_S/M, Q6_K_S/K/L variants | Q2_K_XL; IQ2_S/IQ3_XXS/IQ3_S | Unsloth Q4_K_XL passed; DSpark parity pending. Other local source quants need inventory |
+| Qwen 3.8 Flash Next | UD-Q2_0, Q2_K_XL, Q3_K_XL, Q4_K_XL, Q5_K_XL, Q6_K_XL | Q2_K, Q2_K_L, Q3, Q4, Q5, Q6 variants | Q2_0, IQ2_XS, IQ3_XXS, IQ3_S | Unsloth Q4 load blocked; ISTA IQ3_S runs but misses speed. ISTA Q2_0 download underway; then compare against its fastest candidate |
+
+Quant availability checked against the public Hugging Face model repositories on 2026-12-20. The table names representative Q2–Q6 releases rather than every same-bit variant. Compatibility still requires load, quality and same-target performance evidence for each selected combination.
 
 ## Framework candidates
 
