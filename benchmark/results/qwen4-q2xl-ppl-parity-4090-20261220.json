@@ -1,0 +1,40 @@
+{
+  "label": "qwen4-q2-k-xl-same-quant-ppl-parity-4090-20261220",
+  "hardware": "workstation-01 / RTX 4090",
+  "supernode_source_commit": "6611536",
+  "model_file": "/opt/inference-lab/models/qwen4-unsloth-q2xl/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+  "reference": {
+    "runtime": "Seppia Q2XL branch v0.6.4",
+    "source_commit": "1928c38",
+    "reason": "Seppia v0.6.3 rejected the model's Q2_K GGUF tensor type 18."
+  },
+  "settings": {
+    "corpus_file": "qwen4-q2-quality-smoke.txt",
+    "corpus_token_ids_fnv1a64": "dbf6189b1cbfc1ab",
+    "scored_tokens": 512,
+    "window": 4096,
+    "stride": 2048,
+    "mode": "teacher-forced decode",
+    "dense": "int8 default",
+    "kv": "bf16",
+    "vram_budget": "16gb",
+    "moe_host_mb": "16gb"
+  },
+  "supernode": {
+    "mean_nll": 1.9132384705179224,
+    "ppl": 6.77499392792359,
+    "elapsed_seconds": 16.817926456,
+    "scored_tokens_per_second": 30.443705491252032
+  },
+  "reference_seppia_q2xl": {
+    "mean_nll": 1.9080820263967042,
+    "ppl": 6.740148965570746,
+    "elapsed_seconds": 13.401552039,
+    "scored_tokens_per_second": 38.20453022978408
+  },
+  "comparison": {
+    "supernode_ppl_slower_percent": 0.517,
+    "gate": "pass*",
+    "note": "Same quant file and token IDs; PPL differs by 0.52%, within the user's 5% pass* tolerance. The 512-token corpus is a smoke-sized quality check; revisit with broader data if budget permits."
+  }
+}
