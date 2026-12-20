@@ -83,9 +83,9 @@ class MuseGlimmerRuntime final : public ModelRuntime {
     int max_ctx_tokens() const noexcept override { return cfg_.max_ctx_tokens; }
     kv::Format kv_format() const noexcept override { return kv::Format::bf16; }
     bool has_vision() const noexcept override { return false; }
-    bool has_drafter() const noexcept override { return false; }
-    bool has_width(int m) const noexcept override { return m == 1; }
-    std::span<const int> verify_widths() const noexcept override { return {}; }
+    bool has_drafter() const noexcept override { return drafter_ != nullptr; }
+    bool has_width(int m) const noexcept override;
+    std::span<const int> verify_widths() const noexcept override;
 
     draft::SharedWeights shared_drafter_weights() const noexcept override;
     void bind_drafter(draft::Drafter* drafter) override;
@@ -126,7 +126,8 @@ class MuseGlimmerRuntime final : public ModelRuntime {
     void upload_position(int position);
     int decode_split_bucket(int position) const noexcept;
     const float* forward_tokens(const int32_t* token_ids_dev, int tokens, int pos0,
-                                bool emit_logits);
+                                bool emit_logits, bool emit_all_logits = false,
+                                uint16_t* taps_out = nullptr);
     void sample_one(const float* logits, const Sampling& sampling,
                     kernels::head::SamplerRng& rng, int32_t& token);
 
@@ -145,6 +146,10 @@ class MuseGlimmerRuntime final : public ModelRuntime {
     cuda::Event token_copy_done_;
     cuda::DeviceBuffer sample_scratch_;
     cuda::DeviceBuffer sampled_dev_;
+    cuda::DeviceBuffer verify_logits_;
+    cuda::DeviceBuffer verify_taps_;
+    cuda::DeviceBuffer verify_result_;
+    cuda::DeviceBuffer prefill_taps_;
     cuda::DeviceBuffer position_dev_;
     cuda::PinnedHost position_stage_;
     cuda::Event position_copy_done_;
@@ -153,6 +158,10 @@ class MuseGlimmerRuntime final : public ModelRuntime {
     const float* decode_logits_ = nullptr;
     bool token_copy_pending_ = false;
     std::vector<int32_t> input_tokens_;
+    std::vector<int> tap_slot_;
+    int num_taps_ = 0;
+    draft::Drafter* drafter_ = nullptr;
+    const uint16_t* last_taps_ = nullptr;
     int input_pos_ = 0;
     int state_length_ = 0;
     float logit_scale_ = k_output_scale;

@@ -231,6 +231,8 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, Stream stream,
 
 bool is_global_layer(int layer) noexcept { return ((layer + 1) % 4) == 0; }
 
+constexpr std::array<int, 8> k_verify_widths{1, 2, 3, 4, 5, 6, 7, 8};
+
 }  // namespace
 
 MuseGlimmerRuntime::MuseGlimmerRuntime(const RuntimeConfig& cfg, edit::Plan edit_plan)
@@ -266,9 +268,35 @@ draft::SharedWeights MuseGlimmerRuntime::shared_drafter_weights() const noexcept
 }
 
 void MuseGlimmerRuntime::bind_drafter(draft::Drafter* drafter) {
-    if (drafter != nullptr) {
-        throw std::invalid_argument("muse-glimmer: no validated drafter tap layout is available");
+    drafter_ = drafter;
+    tap_slot_.assign(k_layers, -1);
+    num_taps_ = 0;
+    last_taps_ = nullptr;
+    if (drafter_ == nullptr) return;
+    if (!drafter_->has_taps()) {
+        throw std::invalid_argument("muse-glimmer: DFlash2 requires target layer taps");
     }
+    const std::span<const int> ids = drafter_->requested_tap_layers();
+    if (ids.empty()) {
+        throw std::invalid_argument("muse-glimmer: drafter did not specify target tap layers");
+    }
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        const int layer = ids[i];
+        SEPPIA_CHECK(layer >= 0 && layer < k_layers,
+                     "muse-glimmer: drafter tap layer is out of range");
+        SEPPIA_CHECK(tap_slot_[static_cast<std::size_t>(layer)] < 0,
+                     "muse-glimmer: drafter tap layer is duplicated");
+        tap_slot_[static_cast<std::size_t>(layer)] = static_cast<int>(i);
+    }
+    num_taps_ = static_cast<int>(ids.size());
+}
+
+bool MuseGlimmerRuntime::has_width(int m) const noexcept {
+    return m >= 1 && m <= (drafter_ != nullptr ? static_cast<int>(k_verify_widths.size()) : 1);
+}
+
+std::span<const int> MuseGlimmerRuntime::verify_widths() const noexcept {
+    return drafter_ != nullptr ? std::span<const int>(k_verify_widths) : std::span<const int>{};
 }
 
 void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
@@ -287,6 +315,16 @@ void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
     const auto sample_bytes = head::workspace_bytes(1);
     sample_scratch_ = cuda::DeviceBuffer(sample_bytes.scratch_bytes + sample_bytes.counter_bytes);
     sampled_dev_ = cuda::DeviceBuffer(sizeof(int32_t));
+    if (drafter_ != nullptr) {
+        const std::size_t tap_row_bytes =
+            static_cast<std::size_t>(num_taps_) * k_hidden * sizeof(__nv_bfloat16);
+        verify_logits_ = cuda::DeviceBuffer(static_cast<std::size_t>(k_verify_widths.back()) *
+                                            k_vocab * sizeof(float));
+        verify_taps_ =
+            cuda::DeviceBuffer(static_cast<std::size_t>(k_verify_widths.back()) * tap_row_bytes);
+        prefill_taps_ = cuda::DeviceBuffer(static_cast<std::size_t>(k_max_chunk) * tap_row_bytes);
+        verify_result_ = cuda::DeviceBuffer(sizeof(kernels::head::AcceptResult));
+    }
     position_dev_ = cuda::DeviceBuffer(sizeof(int32_t));
     position_stage_ = cuda::PinnedHost(sizeof(int32_t));
     position_copy_done_ = cuda::Event::create();
@@ -312,7 +350,9 @@ void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
 void MuseGlimmerRuntime::reset_state() {
     state_length_ = 0;
     last_logits_ = nullptr;
+    last_taps_ = nullptr;
     decode_logits_ = nullptr;
+    if (drafter_ != nullptr) drafter_->reset(stream_.get());
 }
 
 void MuseGlimmerRuntime::set_inputs(std::span<const int32_t> tokens, int position) {
@@ -391,8 +431,9 @@ int MuseGlimmerRuntime::decode_split_bucket(int position) const noexcept {
     return bucket;
 }
 
-const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, int tokens,
-                                                 int pos0, bool emit_logits) {
+const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, int tokens, int pos0,
+                                                bool emit_logits, bool emit_all_logits,
+                                                uint16_t* taps_out) {
     SEPPIA_CHECK(tokens > 0 && tokens <= k_max_chunk && token_ids_dev != nullptr,
                  "muse-glimmer: invalid forward token batch");
     SEPPIA_CHECK(pos0 >= 0 && pos0 + tokens <= cfg_.max_ctx_tokens,
@@ -405,6 +446,11 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
     auto h_raw = embed(c, token_ids_dev, tokens);
     auto h = weights_->embed_norm(c, h_raw);
     auto hnext = c.alloc<__nv_bfloat16>(tokens, k_hidden);
+    SEPPIA_CHECK(
+        !emit_all_logits || (tokens <= static_cast<int>(k_verify_widths.size()) && verify_logits_),
+        "muse-glimmer: invalid verification logit request");
+    SEPPIA_CHECK(taps_out == nullptr || (num_taps_ > 0 && tap_slot_.size() == k_layers),
+                 "muse-glimmer: invalid tap output buffer");
     struct StageEvents { cudaEvent_t start = nullptr; cudaEvent_t stop = nullptr; };
     const bool profile = tokens == 1 && emit_logits && std::getenv("SEPPIA_MUSE_PROFILE") != nullptr;
     std::vector<std::array<StageEvents, 6>> profile_events;
@@ -518,12 +564,25 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
                                    static_cast<std::size_t>(tokens) * k_hidden, stream_.get());
         record_profile(il, 5, false);
         std::swap(h, hnext);
+        if (taps_out != nullptr && tap_slot_[static_cast<std::size_t>(il)] >= 0) {
+            const std::size_t row_bytes =
+                static_cast<std::size_t>(k_hidden) * sizeof(__nv_bfloat16);
+            const std::size_t tap_stride = static_cast<std::size_t>(num_taps_) * row_bytes;
+            auto* dst =
+                reinterpret_cast<std::byte*>(taps_out) +
+                static_cast<std::size_t>(tap_slot_[static_cast<std::size_t>(il)]) * row_bytes;
+            CUDA_CHECK(cudaMemcpy2DAsync(dst, tap_stride, h.data, row_bytes, row_bytes,
+                                         static_cast<std::size_t>(tokens), cudaMemcpyDeviceToDevice,
+                                         stream_.get()));
+        }
     }
 
     if (!emit_logits) return nullptr;
 
-    const __nv_bfloat16* last_row = h.data + static_cast<std::size_t>(tokens - 1) * k_hidden;
-    nn::Tensor<const __nv_bfloat16> final_input{last_row, 1, k_hidden};
+    const int output_rows = emit_all_logits ? tokens : 1;
+    const __nv_bfloat16* final_data =
+        emit_all_logits ? h.data : h.data + static_cast<std::size_t>(tokens - 1) * k_hidden;
+    nn::Tensor<const __nv_bfloat16> final_input{final_data, output_rows, k_hidden};
     if (profile) CUDA_CHECK(cudaEventRecord(head_start, stream_.get()));
     auto final_norm = weights_->final_norm(c, final_input);
     nn::LmHead head_layer{};
@@ -531,8 +590,17 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
     head_layer.facts = &cfg_.facts;
     head_layer.paths = &cfg_.profile.precision.paths;
     auto logits = head_layer(c, final_norm);
-    kernels::attn::muse_finish_logits(logits.data, k_vocab, logit_scale_, logit_softcap_, stream_.get());
-    last_logits_ = logits.data;
+    kernels::attn::muse_finish_logits(logits.data, output_rows * k_vocab, logit_scale_,
+                                      logit_softcap_, stream_.get());
+    if (emit_all_logits) {
+        CUDA_CHECK(cudaMemcpyAsync(verify_logits_.data(), logits.data,
+                                   static_cast<std::size_t>(output_rows) * k_vocab * sizeof(float),
+                                   cudaMemcpyDeviceToDevice, stream_.get()));
+        last_logits_ = static_cast<const float*>(verify_logits_.data());
+    } else {
+        last_logits_ = logits.data;
+    }
+    last_taps_ = taps_out;
     if (profile) {
         CUDA_CHECK(cudaEventRecord(head_stop, stream_.get()));
         CUDA_CHECK(cudaEventSynchronize(head_stop));
@@ -562,32 +630,38 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
 }
 
 const float* MuseGlimmerRuntime::run_step(int m) {
-    if (m != 1 || input_tokens_.size() != 1) {
-        throw std::invalid_argument("muse-glimmer: only single-token decode is supported");
+    if (m < 1 || !has_width(m) || input_tokens_.size() != static_cast<std::size_t>(m)) {
+        throw std::invalid_argument("muse-glimmer: unsupported decode width");
     }
     upload_tokens(input_tokens_);
-    ensure_cache_capacity(input_pos_ + 1);
+    ensure_cache_capacity(input_pos_ + m);
     upload_position(input_pos_);
     const int* token_ids = static_cast<const int32_t*>(token_ids_dev_.data());
+    uint16_t* taps = drafter_ != nullptr ? static_cast<uint16_t*>(verify_taps_.data()) : nullptr;
     const float* logits = nullptr;
-    if (cfg_.use_cuda_graphs) {
+    if (m == 1 && cfg_.use_cuda_graphs) {
         const DecodeGraphKey key{decode_split_bucket(input_pos_)};
         model::GraphCacheEntry<DecodeGraphKey, const float*>* graph_entry = nullptr;
         const auto replay = model::capture_or_replay(
-            decode_graph_, key, stream_.get(), [&] {
-                decode_logits_ = forward_tokens(token_ids, 1, input_pos_, true);
-            }, [&] { return decode_logits_; }, &graph_entry);
+            decode_graph_, key, stream_.get(),
+            [&] {
+                decode_logits_ = forward_tokens(token_ids, 1, input_pos_, true,
+                                                drafter_ != nullptr, taps);
+            },
+            [&] { return decode_logits_; }, &graph_entry);
         if (replay.status == model::GraphReplay::fallback) {
-            decode_logits_ = forward_tokens(token_ids, 1, input_pos_, true);
+            decode_logits_ = forward_tokens(token_ids, 1, input_pos_, true,
+                                            drafter_ != nullptr, taps);
         } else if (graph_entry != nullptr) {
             decode_logits_ = graph_entry->payload;
         }
         logits = decode_logits_;
     } else {
-        logits = forward_tokens(token_ids, 1, input_pos_, true);
+        logits = forward_tokens(token_ids, m, input_pos_, true,
+                                m > 1 || drafter_ != nullptr, taps);
     }
     last_logits_ = logits;
-    state_length_ = input_pos_ + 1;
+    state_length_ = input_pos_ + m;
     return logits;
 }
 
@@ -602,11 +676,13 @@ const float* MuseGlimmerRuntime::decode_logits(int32_t token, int position) {
 }
 
 PrefillResult MuseGlimmerRuntime::prefill(const PrefillRequest& req, draft::Drafter* drafter) {
-    if (drafter != nullptr) {
-        throw std::invalid_argument("muse-glimmer: DFlash2 taps are not yet wired to this runtime");
-    }
     if (!req.images.empty()) {
         throw std::invalid_argument("muse-glimmer: image inputs are unsupported");
+    }
+    const bool record_taps = req.record_taps && drafter != nullptr && drafter == drafter_ &&
+                             drafter->has_taps() && num_taps_ > 0;
+    if (req.record_taps && drafter != nullptr && drafter != drafter_) {
+        throw std::invalid_argument("muse-glimmer: prefill drafter differs from the bound drafter");
     }
     const int total = static_cast<int>(req.tokens.size());
     if (total == 0) return {last_logits_, 0, false};
@@ -625,7 +701,12 @@ PrefillResult MuseGlimmerRuntime::prefill(const PrefillRequest& req, draft::Draf
         const int pos0 = req.start_pos + processed;
         upload_position(pos0);
         const bool emit_logits = (processed + chunk == total);
-        forward_tokens(static_cast<const int32_t*>(token_ids_dev_.data()), chunk, pos0, emit_logits);
+        forward_tokens(static_cast<const int32_t*>(token_ids_dev_.data()), chunk, pos0, emit_logits,
+                       false, record_taps ? static_cast<uint16_t*>(prefill_taps_.data()) : nullptr);
+        if (record_taps) {
+            drafter->note_prompt(ids, static_cast<const uint16_t*>(prefill_taps_.data()), pos0,
+                                 stream_.get());
+        }
         processed += chunk;
         state_length_ = req.start_pos + processed;
     }
@@ -704,11 +785,144 @@ SpecStats MuseGlimmerRuntime::run_plain_decode(
 
 SpecStats MuseGlimmerRuntime::run_spec_decode(
     const float* first_logits_dev, int start_pos, int max_new_tokens, const Sampling& sampling,
-    std::span<const int32_t> stop_ids, draft::Drafter&,
+    std::span<const int32_t> stop_ids, draft::Drafter& drafter,
     const std::function<bool(std::span<const int32_t>)>& on_tokens, CancelToken cancel,
     std::span<const int32_t> prompt_ids) {
-    return run_plain_decode(first_logits_dev, start_pos, max_new_tokens, sampling, stop_ids,
-                            on_tokens, cancel, prompt_ids);
+    if (&drafter != drafter_ || !drafter.has_taps() || !sampling.forced.empty() ||
+        sampling.constraint != nullptr || sampling.has_logit_modifiers()) {
+        return run_plain_decode(first_logits_dev, start_pos, max_new_tokens, sampling, stop_ids,
+                                on_tokens, cancel, prompt_ids);
+    }
+    SEPPIA_CHECK(first_logits_dev != nullptr, "muse-glimmer: speculative decode has no logits");
+    SpecStats stats{};
+    if (max_new_tokens <= 0) {
+        stats.finish = FinishReason::length;
+        return stats;
+    }
+
+    const head::SamplingParams sp = to_sampling_params(sampling);
+    head::SamplerRng rng{resolve_seed(sampling.seed), 0};
+    nn::Sampler sampler{sp};
+    int32_t anchor = 0;
+    sample_one(first_logits_dev, sampling, rng, anchor);
+    ++stats.generated_tokens;
+    if (on_tokens && !on_tokens(std::span<const int32_t>(&anchor, 1))) {
+        stats.finish = FinishReason::cancelled;
+        return stats;
+    }
+    if (is_stop_token(anchor, stop_ids)) {
+        stats.finish = FinishReason::stop;
+        return stats;
+    }
+    if (stats.generated_tokens >= max_new_tokens) {
+        stats.finish = FinishReason::length;
+        return stats;
+    }
+
+    uint64_t draft_seed = rng.seed;
+    auto next_draft_seed = [&]() noexcept { return math::splitmix64(draft_seed++); };
+    drafter.set_sampling(sp.top_k, sp.top_p);
+    int position = start_pos;
+    draft::Proposal proposal =
+        drafter.propose(anchor, position, sp.temperature, next_draft_seed(), stream_.get());
+    stats.finish = FinishReason::length;
+
+    while (stats.generated_tokens < max_new_tokens) {
+        if (cancel.is_requested()) {
+            stats.finish = FinishReason::cancelled;
+            break;
+        }
+        const int remaining_ctx = cfg_.max_ctx_tokens - position;
+        if (remaining_ctx < 2) {
+            stats.finish = FinishReason::ctx_limit;
+            break;
+        }
+        const int remaining_gen = max_new_tokens - stats.generated_tokens;
+        const int max_draft =
+            std::max(0, std::min({proposal.max_tokens, static_cast<int>(k_verify_widths.size()) - 1,
+                                  remaining_ctx - 2, remaining_gen - 1}));
+        int32_t host_count = -1;
+        const int drafted =
+            max_draft > 0
+                ? download_draft_tokens(proposal, max_draft, &host_count,
+                                        static_cast<int32_t*>(token_stage_.data()), stream_.get())
+                : 0;
+        const int width = drafted + 1;
+        std::array<int32_t, 9> batch_tokens{};
+        batch_tokens[0] = anchor;
+        if (drafted > 0) {
+            std::copy_n(static_cast<const int32_t*>(token_stage_.data()), drafted,
+                        batch_tokens.data() + 1);
+        }
+
+        set_inputs(std::span<const int32_t>(batch_tokens.data(), static_cast<std::size_t>(width)),
+                   position);
+        const float* target_logits = run_step(width);
+        nn::Ctx verify_ctx = nn::Ctx::over(scratch_.data(), scratch_.bytes(), stream_.get());
+        auto* accept_dev = static_cast<head::AcceptResult*>(verify_result_.data());
+        draft::Proposal verify_proposal = proposal;
+        verify_proposal.max_tokens = drafted;
+        sampler.verify(verify_ctx, {target_logits, width, k_vocab}, verify_proposal, rng,
+                       accept_dev, k_vocab);
+        head::AcceptResult accepted{};
+        CUDA_CHECK(cudaMemcpyAsync(&accepted, accept_dev, sizeof(accepted), cudaMemcpyDeviceToHost,
+                                   stream_.get()));
+        cuda::sync_download(stream_.get());
+        const int accepted_drafts = std::clamp(accepted.accepted, 0, drafted);
+        std::array<int32_t, 9> emitted{};
+        if (accepted_drafts > 0) {
+            std::copy_n(batch_tokens.data() + 1, accepted_drafts, emitted.data());
+        }
+        emitted[static_cast<std::size_t>(accepted_drafts)] = accepted.next;
+        const int emitted_count = accepted_drafts + 1;
+        const auto accepted_span = std::span<const int32_t>(
+            batch_tokens.data() + 1, static_cast<std::size_t>(accepted_drafts));
+        drafter.finish_round(accepted_span, proposal.tokens_dev, last_taps_, position + 1,
+                             stream_.get());
+        stats.rounds += 1;
+        stats.accepted_tokens += accepted_drafts;
+        state_length_ = position + accepted_drafts + 1;
+        position += accepted_drafts + 1;
+        anchor = accepted.next;
+
+        int send_count = 0;
+        bool stopped = false;
+        bool hit_length = false;
+        while (send_count < emitted_count) {
+            const int32_t tok = emitted[static_cast<std::size_t>(send_count++)];
+            ++stats.generated_tokens;
+            if (is_stop_token(tok, stop_ids)) {
+                stopped = true;
+                break;
+            }
+            if (stats.generated_tokens >= max_new_tokens) {
+                hit_length = true;
+                break;
+            }
+        }
+        const bool keep_going =
+            !on_tokens || on_tokens(std::span<const int32_t>(emitted.data(),
+                                                             static_cast<std::size_t>(send_count)));
+        if (!keep_going || cancel.is_requested()) {
+            stats.finish = FinishReason::cancelled;
+            break;
+        }
+        if (stopped) {
+            stats.finish = FinishReason::stop;
+            break;
+        }
+        if (hit_length) {
+            stats.finish = FinishReason::length;
+            break;
+        }
+        if (position >= cfg_.max_ctx_tokens - 1) {
+            stats.finish = FinishReason::ctx_limit;
+            break;
+        }
+        proposal =
+            drafter.propose(anchor, position, sp.temperature, next_draft_seed(), stream_.get());
+    }
+    return stats;
 }
 
 void MuseGlimmerRuntime::copy_logits_to_host(const float* logits_dev,

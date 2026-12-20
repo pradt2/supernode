@@ -880,9 +880,15 @@ DFlash2::DFlash2(const draft::Settings& settings, const gpu::Facts& facts, bool 
     const std::filesystem::path checkpoint_path = resolve_dflash2_path(settings, model_path);
     cfg_ = load_config(checkpoint_path);
     ring_slots_ = cfg_.effective_ring_slots(max_ctx_tokens);
+    const int default_tokens = checkpoint_path.extension() == ".gguf"
+                                   ? std::min(7, cfg_.num_draft_tokens())
+                                   : cfg_.num_draft_tokens();
+    const int max_supported_tokens = checkpoint_path.extension() == ".gguf"
+                                         ? std::min(7, cfg_.num_draft_tokens())
+                                         : cfg_.num_draft_tokens();
     max_tokens_ = (settings.max_tokens_explicit || settings.max_tokens != 7)
-                      ? std::clamp(settings.max_tokens, 1, cfg_.num_draft_tokens())
-                      : cfg_.num_draft_tokens();
+                      ? std::clamp(settings.max_tokens, 1, max_supported_tokens)
+                      : default_tokens;
 
     SEPPIA_CHECK(shared_weights.embed.data != nullptr && shared_weights.unembed.data != nullptr,
                  "dflash2: missing shared target weights");
