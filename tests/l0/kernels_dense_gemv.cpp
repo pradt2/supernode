@@ -1628,6 +1628,8 @@ int main() {
             ok &= test_proj(ctx, qk_rng, 3, fmt, true, false);
             ok &= test_gemv(ctx, qk_rng, 2, 256, k_h, fmt);
         }
+        ok &= test_gemv(ctx, qk_rng, 1, 2560, 10240, weights::DenseFormat::q2_0);
+        ok &= test_gemv(ctx, qk_rng, 1, 256, 2560, weights::DenseFormat::q3_k);
 
         Rng rng(20261201);
         for (auto fmt : {weights::DenseFormat::bf16, weights::DenseFormat::fp8,
