@@ -34,6 +34,7 @@ enum class Storage : uint8_t {
     q5_0,
     q5_1,
     q8_0,
+    q3_k,
     q4_k,
     q5_k,
     q6_k,
@@ -54,6 +55,7 @@ enum class DenseFormat : uint8_t {
     q4_0,
     q5_0,
     q8_0,
+    q3_k,
     q4_k,
     q5_k,
     q6_k,
@@ -71,6 +73,7 @@ inline constexpr auto k_dense_names = std::to_array<std::pair<std::string_view, 
     {"q4_0", DenseFormat::q4_0},
     {"q5_0", DenseFormat::q5_0},
     {"q8_0", DenseFormat::q8_0},
+    {"q3_k", DenseFormat::q3_k},
     {"q4_k", DenseFormat::q4_k},
     {"q5_k", DenseFormat::q5_k},
     {"q6_k", DenseFormat::q6_k},
@@ -180,6 +183,7 @@ constexpr std::optional<std::size_t> storage_bytes(Storage type, std::size_t row
         case Storage::q5_0:       qk = 32;  block_bytes = 22;  break;
         case Storage::q5_1:       qk = 32;  block_bytes = 24;  break;
         case Storage::q8_0:       qk = 32;  block_bytes = 34;  break;
+        case Storage::q3_k:       qk = 256; block_bytes = 110; break;
         case Storage::q4_k:       qk = 256; block_bytes = 144; break;
         case Storage::q5_k:       qk = 256; block_bytes = 176; break;
         case Storage::q6_k:       qk = 256; block_bytes = 210; break;

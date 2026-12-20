@@ -16,6 +16,7 @@ namespace seppia::kernels {
 inline constexpr int k_qk_q4_0 = 32;
 inline constexpr int k_qk_q5_0 = 32;
 inline constexpr int k_qk_q8_0 = 32;
+inline constexpr int k_qk_q3_k = 256;
 inline constexpr int k_qk_q4_k = 256;
 inline constexpr int k_qk_q5_k = 256;
 inline constexpr int k_qk_q6_k = 256;
@@ -63,6 +64,14 @@ struct BlockQ8_0 {
     int8_t qs[32];
 };
 static_assert(sizeof(BlockQ8_0) == 34);
+
+struct BlockQ3_K {
+    uint8_t hmask[32];
+    uint8_t qs[64];
+    uint8_t scales[12];
+    uint16_t d;
+};
+static_assert(sizeof(BlockQ3_K) == 110);
 
 struct BlockQ4_K {
     uint16_t d;
@@ -204,6 +213,13 @@ SEPPIA_HD void decode_k4_scale_min(int j, const uint8_t* scales, uint8_t& sc, ui
     }
 }
 
+SEPPIA_HD int q3_k_scale(const uint8_t* scales, int idx) {
+    if (idx < 4) return (scales[idx] & 0x0Fu) | ((scales[idx + 8] & 0x03u) << 4);
+    if (idx < 8) return (scales[idx] & 0x0Fu) | (((scales[idx + 4] >> 2) & 0x03u) << 4);
+    if (idx < 12) return (scales[idx - 8] >> 4) | (((scales[idx] >> 4) & 0x03u) << 4);
+    return (scales[idx - 8] >> 4) | (((scales[idx - 4] >> 6) & 0x03u) << 4);
+}
+
 SEPPIA_HD void dequant_block(const BlockQ4_0& blk, float* out) {
     const float d = quant_f16_to_f32(blk.d);
     for (int j = 0; j < 16; ++j) {
@@ -246,6 +262,21 @@ SEPPIA_HD void dequant_block(const BlockQ5_1& blk, float* out) {
 SEPPIA_HD void dequant_block(const BlockQ8_0& blk, float* out) {
     const float d = quant_f16_to_f32(blk.d);
     for (int j = 0; j < 32; ++j) out[j] = static_cast<float>(blk.qs[j]) * d;
+}
+
+SEPPIA_HD void dequant_block(const BlockQ3_K& blk, float* out) {
+    const float d = quant_f16_to_f32(blk.d);
+    for (int i = 0; i < k_qk_q3_k; ++i) {
+        const int half = i / 128;
+        const int group = (i % 128) / 32;
+        const int lane = i % 32;
+        const int scale_idx = 8 * half + 2 * group + lane / 16;
+        const int scale = q3_k_scale(blk.scales, scale_idx);
+        const int low = (blk.qs[32 * half + lane] >> (2 * group)) & 0x03u;
+        const uint8_t mask = static_cast<uint8_t>(1u << (4 * half + group));
+        const int q = low - ((blk.hmask[lane] & mask) ? 0 : 4);
+        out[i] = d * static_cast<float>(scale - 32) * static_cast<float>(q);
+    }
 }
 
 SEPPIA_HD void dequant_block(const BlockIQ4_NL& blk, float* out) {

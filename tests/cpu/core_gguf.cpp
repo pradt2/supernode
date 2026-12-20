@@ -2,6 +2,7 @@
 #include "core/host/convert.h"
 #include "core/host/gguf.h"
 #include "core/host/math.h"
+#include "kernels/common/quant_blocks.cuh"
 #include "gguf_writer.h"
 #include "test_support.h"
 
@@ -136,6 +137,26 @@ void test_all_13_kv_types_and_nvfp4_and_alignment() {
     SEPPIA_TEST_CHECK(gguf::storage_from_ggml_type(42) == weights::Storage::q2_0);
     SEPPIA_TEST_EQ(weights::storage_bytes(weights::Storage::q2_0, 64).value(),
                    std::size_t{18});
+    SEPPIA_TEST_CHECK(gguf::storage_from_ggml_type(11) == weights::Storage::q3_k);
+    SEPPIA_TEST_EQ(weights::storage_bytes(weights::Storage::q3_k, 256).value(),
+                   std::size_t{110});
+    SEPPIA_TEST_CHECK(weights::parse_dense("q3_k") == weights::DenseFormat::q3_k);
+
+    kernels::BlockQ3_K q3{};
+    q3.d = 0x3C00u;
+    for (int i = 0; i < 8; ++i) q3.scales[i] = 0xFFu;
+    for (int i = 8; i < 12; ++i) q3.scales[i] = 0x55u;
+    q3.qs[0] = 0xE4u;
+    q3.hmask[0] = 0x0Fu;
+    q3.qs[32] = 0x03u;
+    q3.hmask[0] |= 0x10u;
+    float q3_values[256]{};
+    kernels::dequant_block(q3, q3_values);
+    SEPPIA_TEST_NEAR(q3_values[0], 0.0, 1e-6);
+    SEPPIA_TEST_NEAR(q3_values[32], -1.0, 1e-6);
+    SEPPIA_TEST_NEAR(q3_values[64], -2.0, 1e-6);
+    SEPPIA_TEST_NEAR(q3_values[96], -3.0, 1e-6);
+    SEPPIA_TEST_NEAR(q3_values[128], -3.0, 1e-6);
 
     SEPPIA_TEST_EQ(gf.kv_u64("k.u8").value(), uint64_t{200});
     SEPPIA_TEST_EQ(gf.kv_i64("k.i8").value(), int64_t{-42});

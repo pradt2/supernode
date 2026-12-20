@@ -246,6 +246,7 @@ std::size_t storage_row_bytes(weights::Storage storage, int cols) {
         case weights::Storage::mxfp4:    return (c / 32) * 17;
         case weights::Storage::q4_k:     return (c / 256) * 144;
         case weights::Storage::q5_k:     return (c / 256) * 176;
+        case weights::Storage::q3_k:     return (c / 256) * 110;
         case weights::Storage::q6_k:     return (c / 256) * 210;
         case weights::Storage::iq4_xs:   return (c / 256) * 136;
         default:

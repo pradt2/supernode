@@ -471,6 +471,43 @@ struct WeightTile<weights::DenseFormat::q5_k>
 };
 
 template <>
+struct WeightTile<weights::DenseFormat::q3_k>
+    : BlockTileBase<WeightTile<weights::DenseFormat::q3_k>, k_qk_q3_k> {
+
+    struct BlockState {
+        const uint8_t* blk;
+        float d;
+    };
+
+    __device__ __forceinline__ static BlockState load_block(const weights::Dense& w, int phys_row,
+                                                            int block_idx) {
+        const uint8_t* ptr = block_ptr<BlockQ3_K>(w, phys_row, block_idx, k_block_k);
+        return BlockState{ptr, quant_f16_to_f32(load_u16_unaligned(ptr + 108))};
+    }
+
+    __device__ __forceinline__ static void decode8_f32(const BlockState& st, int sub_k,
+                                                       float (&out)[8]) {
+        const int half = sub_k / 128;
+        const int group = (sub_k % 128) / 32;
+        const int lane = sub_k % 32;
+        const int scale_idx = 8 * half + 2 * group + lane / 16;
+        const auto* scales = st.blk + 96;
+        const float ds = st.d * static_cast<float>(q3_k_scale(scales, scale_idx) - 32);
+        const uint8_t* hmask = st.blk;
+        const uint8_t* qs = st.blk + 32;
+        const int mask_bit = 4 * half + group;
+#pragma unroll
+        for (int i = 0; i < 8; ++i) {
+            const int l = lane + i;
+            const int low = (__ldg(qs + 32 * half + l) >> (2 * group)) & 0x03u;
+            const uint8_t hm = __ldg(hmask + l);
+            const int q = low - ((hm & (1u << mask_bit)) ? 0 : 4);
+            out[i] = ds * static_cast<float>(q);
+        }
+    }
+};
+
+template <>
 struct WeightTile<weights::DenseFormat::q6_k>
     : BlockTileBase<WeightTile<weights::DenseFormat::q6_k>, k_qk_q6_k> {
 
@@ -592,6 +629,7 @@ void dispatch_quant_format(weights::DenseFormat fmt, const char* err, Fn&& fn) {
         case F::q8_0:   fn(std::integral_constant<F, F::q8_0>{}); break;
         case F::q4_k:   fn(std::integral_constant<F, F::q4_k>{}); break;
         case F::q5_k:   fn(std::integral_constant<F, F::q5_k>{}); break;
+        case F::q3_k:   fn(std::integral_constant<F, F::q3_k>{}); break;
         case F::q6_k:   fn(std::integral_constant<F, F::q6_k>{}); break;
         case F::iq4_nl: fn(std::integral_constant<F, F::iq4_nl>{}); break;
         case F::iq4_xs: fn(std::integral_constant<F, F::iq4_xs>{}); break;

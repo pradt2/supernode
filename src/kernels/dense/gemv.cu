@@ -50,6 +50,7 @@ void validate_dense(const weights::Dense& w, int expected_k, bool allow_row_map)
             break;
         case weights::DenseFormat::q4_k:
         case weights::DenseFormat::q5_k:
+        case weights::DenseFormat::q3_k:
         case weights::DenseFormat::q6_k:
         case weights::DenseFormat::iq4_xs:
             SEPPIA_CHECK((w.cols % 256) == 0, "dense 256-block quant: cols % 256 != 0");
