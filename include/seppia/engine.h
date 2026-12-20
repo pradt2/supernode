@@ -170,6 +170,7 @@ struct Options {
     bool kv_grow = true;
     std::size_t vram_budget_bytes = 0;
     std::optional<std::size_t> moe_host_bytes;
+    std::optional<std::filesystem::path> moe_profile_path;
     gpu::Preset preset = gpu::Preset::auto_pick;
     gpu::Overrides overrides{};
     weights::LayerOverrides weight_overrides{};

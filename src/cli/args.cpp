@@ -507,6 +507,8 @@ void add_engine_flags(ArgParser& ap, EngineFlags& f) {
     ap.advanced_option("--moe-host-mb", "MiB|SIZE|auto|off",
                        "MoE expert bytes kept in pinned host RAM (auto: fit --vram-budget)",
                        &f.moe_host_mb);
+    ap.advanced_option("--moe-profile", "PATH",
+                       "Qwen4 MoE cache profile CSV from SEPPIA_MOE_ROUTE_TRACE", &f.moe_profile);
     ap.advanced_option("--min-confidence", "F",
                        "minimum draft token probability threshold [0, 1] (0 disables adaptive cutoff)",
                        &f.min_confidence);
@@ -632,6 +634,7 @@ Options build_engine_options(const ArgParser& ap, const EngineFlags& f, bool def
     if (ap.given("--kv-host-budget")) parse_host_budget(f.kv_host_budget, opt.tier);
     if (ap.given("--vram-budget")) opt.vram_budget_bytes = parse_vram_budget("--vram-budget", f.vram_budget);
     if (ap.given("--moe-host-mb")) opt.moe_host_bytes = parse_moe_host("--moe-host-mb", f.moe_host_mb);
+    if (ap.given("--moe-profile")) opt.moe_profile_path = f.moe_profile;
     bool kv_disk_disabled = false;
     if (ap.given("--kv-disk")) {
         const std::string v = parse::ascii_lower(f.kv_disk);

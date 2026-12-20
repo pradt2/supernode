@@ -257,6 +257,10 @@ std::unique_ptr<ModelRuntime> open_model(const RuntimeConfig& cfg, edit::Plan ed
     }
     RuntimeConfig effective = cfg;
     if (effective.model.hidden == 0) effective.model = detected.config;
+    if (effective.moe_profile_path.has_value() && detected.family != ArchFamily::qwen4) {
+        throw std::invalid_argument(
+            "--moe-profile is currently supported only for Qwen4-family MoE models");
+    }
     return fn(effective, std::move(edit_plan));
 }
 

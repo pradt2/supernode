@@ -74,6 +74,7 @@ struct RuntimeConfig {
     bool enable_spec = false;
     std::size_t vram_budget_bytes = 0;
     std::optional<std::size_t> moe_host_bytes;
+    std::optional<std::filesystem::path> moe_profile_path;
 };
 
 struct PrefillRequest {

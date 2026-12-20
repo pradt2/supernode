@@ -1437,13 +1437,18 @@ constexpr std::size_t k_vmm_plane_min_bytes = std::size_t{2} << 20;
 
 using MoeExpertProfile = std::vector<std::vector<int32_t>>;
 
-std::optional<MoeExpertProfile> load_moe_expert_profile(const ModelConfig& model) {
-    const char* profile_path = std::getenv("SEPPIA_MOE_EXPERT_PROFILE");
-    if (profile_path == nullptr || profile_path[0] == '\0') return std::nullopt;
-    std::ifstream input(profile_path);
+std::optional<MoeExpertProfile> load_moe_expert_profile(const ModelConfig& model,
+                                                        const RuntimeConfig& cfg) {
+    std::optional<std::filesystem::path> profile_path = cfg.moe_profile_path;
+    if (!profile_path.has_value()) {
+        const char* env_path = std::getenv("SEPPIA_MOE_EXPERT_PROFILE");
+        if (env_path != nullptr && env_path[0] != '\0') profile_path = env_path;
+    }
+    if (!profile_path.has_value()) return std::nullopt;
+    std::ifstream input(*profile_path);
     if (!input) {
         throw std::runtime_error(std::string("qwen4: cannot open MoE expert profile: ") +
-                                 profile_path);
+                                 profile_path->string());
     }
     std::vector<std::vector<unsigned long long>> counts(
         static_cast<std::size_t>(model.num_layers),
@@ -1986,14 +1991,16 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, const ModelConfi
                       static_cast<int>(head_s.size()), head_s.data());
         log::info(msg);
     }
-    const auto expert_profile = load_moe_expert_profile(model);
+    const auto expert_profile = load_moe_expert_profile(model, cfg);
     const char* route_trace_path = std::getenv("SEPPIA_MOE_ROUTE_TRACE");
     const bool track_routes = route_trace_path != nullptr && route_trace_path[0] != '\0';
     build_caches(*w, residency, experts, stream,
                  expert_profile.has_value() ? &*expert_profile : nullptr, track_routes);
     if (expert_profile.has_value()) {
         log::info(std::string("qwen4: seeded MoE cache from ") +
-                  std::getenv("SEPPIA_MOE_EXPERT_PROFILE"));
+                  (cfg.moe_profile_path.has_value()
+                       ? cfg.moe_profile_path->string()
+                       : std::string(std::getenv("SEPPIA_MOE_EXPERT_PROFILE"))));
     }
     if (track_routes) log::info("qwen4: MoE route trace collection enabled");
     w->heap.trim();
