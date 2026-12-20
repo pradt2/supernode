@@ -434,9 +434,42 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
             return rows;
         };
 
-    const auto quantize_fp8_cat =
+    const auto load_dense_cat =
         [&](std::initializer_list<std::pair<std::string, int64_t>> parts, int64_t cols = k_hidden) {
-            const int64_t rows = upload_cat(parts, cols);
+            bool raw_q8 = current_gguf && cols % 32 == 0;
+            int64_t rows = 0;
+            for (const auto& [name, r] : parts) {
+                const checkpoint::TensorInfo& t = require_checked(name, {r, cols});
+                raw_q8 = raw_q8 && t.storage == weights::Storage::q8_0;
+                rows += r;
+            }
+            if (raw_q8) {
+                const std::size_t row_bytes = static_cast<std::size_t>(cols / 32) * 34;
+                std::vector<cuda::UploadSlice> slices;
+                std::size_t byte_off = 0;
+                auto* base = static_cast<std::byte*>(cat.data());
+                for (const auto& [name, r] : parts) {
+                    const checkpoint::TensorInfo& t = require_checked(name, {r, cols});
+                    const std::size_t bytes = static_cast<std::size_t>(r) * row_bytes;
+                    SEPPIA_CHECK(t.bytes == bytes,
+                                 "draft::dspark: invalid GGUF Q8_0 byte count for " + t.name);
+                    slices.push_back(cuda::UploadSlice{
+                        t.mapped,
+                        t.file_offset,
+                        bytes,
+                        base + byte_off,
+                        t.mapped ? nullptr : t.data,
+                    });
+                    byte_off += bytes;
+                }
+                uploader.upload(slices, stream);
+                return weights::Dense{
+                    cat.data(), nullptr, nullptr, nullptr, static_cast<int>(rows),
+                    static_cast<int>(cols), 0, weights::DenseFormat::q8_0,
+                };
+            }
+
+            rows = upload_cat(parts, cols);
             auto* base = static_cast<uint16_t*>(cat.data());
             void* q = heap_.alloc(static_cast<std::size_t>(rows) * static_cast<std::size_t>(cols));
             auto* scales = static_cast<float*>(heap_.alloc(static_cast<std::size_t>(rows) * sizeof(float)));
@@ -494,7 +527,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
         if (use_int4_) {
             wkv_all_i4_ = quantize_i4_cat(kv_parts);
         } else {
-            wkv_all_ = quantize_fp8_cat(kv_parts);
+            wkv_all_ = load_dense_cat(kv_parts);
         }
     }
 
@@ -523,10 +556,10 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
             L.wo_i4 = quantize_i4_cat({{a + "o_proj.weight", k_hidden}}, kd::k_q_dim);
             L.w_down_i4 = quantize_i4_cat({{p + "mlp.down_proj.weight", k_hidden}}, inter_);
         } else {
-            L.qkv = quantize_fp8_cat(qkv_parts);
-            L.gate_up = quantize_fp8_cat(gu_parts);
-            L.wo = quantize_fp8_cat({{a + "o_proj.weight", k_hidden}}, kd::k_q_dim);
-            L.w_down = quantize_fp8_cat({{p + "mlp.down_proj.weight", k_hidden}}, inter_);
+            L.qkv = load_dense_cat(qkv_parts);
+            L.gate_up = load_dense_cat(gu_parts);
+            L.wo = load_dense_cat({{a + "o_proj.weight", k_hidden}}, kd::k_q_dim);
+            L.w_down = load_dense_cat({{p + "mlp.down_proj.weight", k_hidden}}, inter_);
         }
     }
 
@@ -1096,9 +1129,16 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
                     kd::dequant_int4_g64_rows(wkv_all_i4_, w0, 2 * kd::k_kv_dim, wkv_tmp_, stream);
                 } else {
                     weights::Dense slice = wkv_all_;
-                    slice.data =
-                        static_cast<const uint8_t*>(wkv_all_.data) + std::size_t(w0) * k_hidden;
-                    slice.scales = static_cast<const float*>(wkv_all_.scales) + w0;
+                    if (wkv_all_.format == weights::DenseFormat::q8_0) {
+                        const std::size_t row_bytes = std::size_t(k_hidden / 32) * 34;
+                        slice.data = static_cast<const std::byte*>(wkv_all_.data) +
+                                     std::size_t(w0) * row_bytes;
+                        slice.scales = nullptr;
+                    } else {
+                        slice.data = static_cast<const uint8_t*>(wkv_all_.data) +
+                                     std::size_t(w0) * k_hidden;
+                        slice.scales = static_cast<const float*>(wkv_all_.scales) + w0;
+                    }
                     slice.rows = 2 * kd::k_kv_dim;
                     kdense::dequant_rows(slice, wkv_tmp_, stream);
                 }
