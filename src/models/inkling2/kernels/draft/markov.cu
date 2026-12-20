@@ -396,15 +396,14 @@ __global__ void __launch_bounds__(k_pre_threads)
     const int row = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
     const int lane = threadIdx.x & 31;
     const float* wr = rnn_w + std::size_t(row) * k_rnn_in + 2 * k_rank;
-    const float4* wv = reinterpret_cast<const float4*>(wr + 8 * lane);
     float acc[k_gamma];
 #pragma unroll
     for (int i = 0; i < k_gamma; ++i) acc[i] = 0.0f;
     for (int j = 0; j < k_pre_per_lane; ++j) {
         const int col = 8 * (lane + 32 * j);
         float w[8];
-        const float4 w0 = wv[2 * j];
-        const float4 w1 = wv[2 * j + 1];
+        const float4 w0 = __ldg(reinterpret_cast<const float4*>(wr + col));
+        const float4 w1 = __ldg(reinterpret_cast<const float4*>(wr + col + 4));
         w[0] = w0.x; w[1] = w0.y; w[2] = w0.z; w[3] = w0.w;
         w[4] = w1.x; w[5] = w1.y; w[6] = w1.z; w[7] = w1.w;
         if (col < k_hidden) {
