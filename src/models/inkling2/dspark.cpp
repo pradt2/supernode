@@ -455,6 +455,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
 
     {
         std::array<uint16_t, 16> alpha_host{};
+        std::array<float, 16> alpha_f32_host{};
         if (current_gguf) {
             for (int r = 0; r < 4; ++r) {
                 const std::string name = r < 3
@@ -472,6 +473,7 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
                 SEPPIA_CHECK(std::fabs(sum - 1.0f) <= 1e-5f,
                              "draft::dspark: Inkling GGUF context mix is not normalized");
                 for (int c = 0; c < 4; ++c) {
+                    alpha_f32_host[std::size_t(r) * 4 + c] = mix[c];
                     alpha_host[std::size_t(r) * 4 + c] = f32_to_bf16(mix[c]);
                 }
             }
@@ -490,13 +492,18 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
                     sum += ex[c];
                 }
                 for (int c = 0; c < 4; ++c) {
-                    alpha_host[std::size_t(r) * 4 + c] = f32_to_bf16(ex[c] / sum);
+                    const float value = ex[c] / sum;
+                    alpha_f32_host[std::size_t(r) * 4 + c] = value;
+                    alpha_host[std::size_t(r) * 4 + c] = f32_to_bf16(value);
                 }
             }
         }
         auto* d_alpha = static_cast<uint16_t*>(heap_.alloc(sizeof(alpha_host)));
         copy_small_host_pinned(d_alpha, alpha_host.data(), sizeof(alpha_host), stream);
         alpha_ = d_alpha;
+        auto* d_alpha_f32 = static_cast<float*>(heap_.alloc(sizeof(alpha_f32_host)));
+        copy_small_host_pinned(d_alpha_f32, alpha_f32_host.data(), sizeof(alpha_f32_host), stream);
+        alpha_f32_ = d_alpha_f32;
     }
 
     const std::size_t cat_rows_bytes = std::size_t(2) * inter_ * k_hidden * sizeof(uint16_t);
@@ -716,6 +723,9 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
         rnn_b_ = persist_bf16({{mh + "rnn_proj.bias", {kd::k_rnn_out}}});
     }
     f_norm_ = persist_bf16({{mh + "dflare_norm.weight", {k_hidden}}});
+    if (fp32_markov_) {
+        f_norm_f32_ = persist_f32({{mh + "dflare_norm.weight", {k_hidden}}});
+    }
     if (!current_gguf) {
         hw_ = persist_bf16({{mh + "hidden_out.weight", {k_hidden, kd::k_rank}}});
         hb_ = persist_bf16({{mh + "hidden_out.bias", {k_hidden}}});
@@ -768,8 +778,11 @@ void Dspark::init_scratch_and_shortlist(const std::optional<std::filesystem::pat
     q_ = alloc_bf16(std::size_t(k_block) * kd::k_q_dim);
     attn_o_ = alloc_bf16(std::size_t(k_block) * kd::k_q_dim);
     delta_ = alloc_f32(std::size_t(k_block) * k_hidden);
+    res_f32_ = fp32_markov_ ? alloc_f32(std::size_t(k_block) * k_hidden) : nullptr;
+    final_hidden_f32_ = fp32_markov_ ? alloc_f32(std::size_t(k_block) * k_hidden) : nullptr;
     act_ = alloc_bf16(std::size_t(k_block) * inter_);
     f_rnn_ = alloc_bf16(k_hidden);
+    f_rnn_f32_ = fp32_markov_ ? alloc_f32(k_hidden) : nullptr;
     state_ = fp32_markov_ ? static_cast<void*>(alloc_f32(std::size_t(k_gamma + 1) * kd::k_rank))
                           : static_cast<void*>(alloc_bf16(std::size_t(k_gamma + 1) * kd::k_rank));
     latent_ = fp32_markov_ ? static_cast<void*>(alloc_f32(kd::k_rank))
@@ -839,6 +852,9 @@ void Dspark::init_scratch_and_shortlist(const std::optional<std::filesystem::pat
                                stream));
     CUDA_CHECK(cudaMemsetAsync(prev_cand_, 0, std::size_t(k_gamma) * kd::k_candidates * sizeof(int32_t), stream));
     CUDA_CHECK(cudaMemsetAsync(f_rnn_, 0, std::size_t(k_hidden) * sizeof(uint16_t), stream));
+    if (f_rnn_f32_ != nullptr) {
+        CUDA_CHECK(cudaMemsetAsync(f_rnn_f32_, 0, std::size_t(k_hidden) * sizeof(float), stream));
+    }
     kd::fill_f32(draft_logits_, std::size_t(k_gamma) * k_logits_stride_elems,
                  -std::numeric_limits<float>::infinity(), stream);
 
@@ -1186,7 +1202,8 @@ int Dspark::bucket_index_for(int pos) const noexcept {
 }
 
 std::size_t Dspark::checkpoint_total_bytes() const noexcept {
-    return k_checkpoint_head_bytes + 2 * std::size_t(ctx_) * k_global_slot_bytes;
+    const std::size_t markov_f32_bytes = fp32_markov_ ? std::size_t(k_hidden) * sizeof(float) : 0;
+    return k_checkpoint_head_bytes + markov_f32_bytes + 2 * std::size_t(ctx_) * k_global_slot_bytes;
 }
 
 void Dspark::project_wkv_all(Stream stream) {
@@ -1199,6 +1216,9 @@ void Dspark::project_wkv_all(Stream stream) {
 
 void Dspark::run_small_commit(Stream stream) {
     kd::commit_mix(params_, alpha_, ctx_layers_, f_norm_, commit_xin_, f_rnn_, stream, enable_pdl_);
+    if (fp32_markov_) {
+        kd::commit_mix_f32(params_, alpha_f32_ + 12, f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
+    }
     project_wkv_all(stream);
     kd::commit_store(commit_kv_, params_, ctx_layers_, stream, enable_pdl_);
 }
@@ -1256,6 +1276,10 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
         }
         kd::mix_rmsnorm(taps_bf16_dev + std::size_t(rows - 1) * 4 * k_hidden, 1, alpha_ + 12,
                         f_norm_, f_rnn_, stream, enable_pdl_);
+        if (fp32_markov_) {
+            kd::mix_rmsnorm_f32(taps_bf16_dev + std::size_t(rows - 1) * 4 * k_hidden,
+                                alpha_f32_ + 12, f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
+        }
     }
     mark_global_written(start_pos, start_pos + rows);
     length_ = start_pos + rows;
@@ -1264,6 +1288,9 @@ void Dspark::commit_taps(const uint16_t* taps_bf16_dev, int rows, int start_pos,
 void Dspark::run_draft(int bucket, bool tree_mode, Stream stream) {
     kd::embed_block(embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
                     params_, res_, xn_, picks_, stream, enable_pdl_);
+    if (fp32_markov_) {
+        kd::bf16_to_f32(res_, res_f32_, std::size_t(k_block) * k_hidden, stream, enable_pdl_);
+    }
     run_layers(bucket, tree_mode, stream);
 }
 
@@ -1283,6 +1310,10 @@ void Dspark::run_advance(int bucket, Stream stream) {
     kd::round_begin(params_, round_, alpha_, ctx_layers_, f_norm_,
                     embed_bf16_dev_, shared_.embed_norm_dev, mask_embed_, layers_[0].in_norm,
                     commit_xin_, f_rnn_, res_, xn_, picks_, stream, enable_pdl_);
+    if (fp32_markov_) {
+        kd::bf16_to_f32(res_, res_f32_, std::size_t(k_block) * k_hidden, stream, enable_pdl_);
+        kd::commit_mix_f32(params_, alpha_f32_ + 12, f_norm_f32_, f_rnn_f32_, stream, enable_pdl_);
+    }
     project_wkv_all(stream);
     kd::commit_store(commit_kv_, params_, ctx_layers_, stream, enable_pdl_);
     run_layers(bucket, tree_opt_in_ || bucket > k_tree_min_pos, stream);
@@ -1356,7 +1387,11 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
         } else {
             kdense::gemv(attn_o_, k_block, kd::k_q_dim, L.wo, delta_, facts_, paths_, stream);
         }
-        kd::add_rmsnorm(res_, delta_, L.post_norm, xn_, k_block, stream, enable_pdl_);
+        if (fp32_markov_) {
+            kd::add_rmsnorm_f32(res_f32_, delta_, L.post_norm, xn_, k_block, stream, enable_pdl_);
+        } else {
+            kd::add_rmsnorm(res_, delta_, L.post_norm, xn_, k_block, stream, enable_pdl_);
+        }
         if (use_int4_) {
             kd::gemv_int4_g64_silu(xn_, L.gate_up_i4, act_, stream, enable_pdl_);
             kd::gemv_int4_g64(act_, L.w_down_i4, delta_, 1, stream, enable_pdl_);
@@ -1365,8 +1400,16 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
             kd::silu_mul(gu_out_, k_block, inter_, act_, stream, enable_pdl_);
             kdense::gemv(act_, k_block, inter_, L.w_down, delta_, facts_, paths_, stream);
         }
-        kd::add_rmsnorm(res_, delta_, l < 2 ? layers_[static_cast<std::size_t>(l + 1)].in_norm : final_norm_,
-                        xn_, k_block, stream, enable_pdl_);
+        const uint16_t* next_norm =
+            l < 2 ? layers_[static_cast<std::size_t>(l + 1)].in_norm : final_norm_;
+        if (fp32_markov_) {
+            kd::add_rmsnorm_f32(res_f32_, delta_, next_norm, xn_, k_block, stream, enable_pdl_);
+        } else {
+            kd::add_rmsnorm(res_, delta_, next_norm, xn_, k_block, stream, enable_pdl_);
+        }
+    }
+    if (fp32_markov_) {
+        kd::rmsnorm_f32(res_f32_, final_norm_, final_hidden_f32_, k_block, stream, enable_pdl_);
     }
     const uint16_t* h = xn_ + k_hidden;
     if (use_int4_ && short_i4_.nibbles != nullptr) {
@@ -1380,7 +1423,8 @@ void Dspark::run_layers(int bucket, bool tree_mode, Stream stream) {
                         cand_row_, topk_ws_, stream, enable_pdl_, seg_short_ + 1);
     const auto* w1_anchor = static_cast<const uint16_t*>(w1_host_.device_ptr());
     if (fp32_markov_) {
-        kd::markov_pre_f32(static_cast<const float*>(rnn_w_), h, f_rnn_, part_, stream,
+        kd::markov_pre_f32(static_cast<const float*>(rnn_w_), final_hidden_f32_ + k_hidden,
+                           f_rnn_f32_, part_, stream,
                            enable_pdl_, proposal_steps);
         kd::markov_decode_f32(
             static_cast<const float*>(rnn_w_), static_cast<const float*>(rnn_b_), w1_rows_,
@@ -1495,6 +1539,7 @@ void Dspark::transfer_checkpoint(bool save, bool transfer_global, int token_len,
                   std::size_t(kd::k_window) * sizeof(int32_t));
     }
     copy_ckpt(f_rnn_, std::size_t(k_hidden) * sizeof(uint16_t));
+    if (fp32_markov_) copy_ckpt(f_rnn_f32_, std::size_t(k_hidden) * sizeof(float));
     if (transfer_global) {
         const std::size_t live = std::size_t(std::min(token_len, ctx_)) * k_global_slot_bytes;
         if (live > 0) {

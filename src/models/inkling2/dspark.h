@@ -154,6 +154,9 @@ class Dspark final : public DeviceDrafter {
     bool fp32_markov_ = false;
 
     SharedWeights shared_{};
+    const float* alpha_f32_ = nullptr;
+    const float* f_norm_f32_ = nullptr;
+    float* f_rnn_f32_ = nullptr;
     const uint16_t* embed_bf16_dev_ = nullptr;
     cuda::Heap heap_;
     cuda::MappedHost w1_host_;
@@ -207,6 +210,8 @@ class Dspark final : public DeviceDrafter {
     float* qkv_out_ = nullptr;
     float* gu_out_ = nullptr;
     float* delta_ = nullptr;
+    float* res_f32_ = nullptr;
+    float* final_hidden_f32_ = nullptr;
     float* base_ = nullptr;
     float* attn_ws_ = nullptr;
     float* cand_val_ = nullptr;

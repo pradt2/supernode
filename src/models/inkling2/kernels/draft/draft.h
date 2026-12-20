@@ -308,6 +308,13 @@ void commit_mix(const Params* p, const uint16_t* alpha_bf16, const CtxLayers& la
                 const uint16_t* f_norm_bf16, uint16_t* xin_bf16, uint16_t* f_rnn_bf16,
                 Stream stream, bool enable_pdl = false);
 
+void commit_mix_f32(const Params* p, const float* alpha_f32, const float* f_norm_f32,
+                    float* f_rnn_f32, Stream stream, bool enable_pdl = false);
+
+void mix_rmsnorm_f32(const uint16_t* taps_bf16, const float* alpha_f32,
+                     const float* weight_f32, float* out_f32, Stream stream,
+                     bool enable_pdl = false);
+
 void commit_store(const float* kv_f32, const Params* p, const CtxLayers& layers, Stream stream,
                   bool enable_pdl = false);
 
@@ -329,6 +336,15 @@ void qkv_rope(const float* qkv_f32, const uint16_t* q_norm_bf16, const uint16_t*
 
 void add_rmsnorm(uint16_t* res_bf16, const float* delta_f32, const uint16_t* weight_bf16,
                  uint16_t* xn_bf16, int rows, Stream stream, bool enable_pdl = false);
+
+void add_rmsnorm_f32(float* res_f32, const float* delta_f32, const uint16_t* weight_bf16,
+                     uint16_t* xn_bf16, int rows, Stream stream, bool enable_pdl = false);
+
+void rmsnorm_f32(const float* x_f32, const uint16_t* weight_bf16, float* out_f32, int rows,
+                 Stream stream, bool enable_pdl = false);
+
+void bf16_to_f32(const uint16_t* src_bf16, float* dst_f32, std::size_t elems, Stream stream,
+                 bool enable_pdl = false);
 
 void silu_mul(const float* gu_f32, int rows, int inter_cols, uint16_t* out_bf16, Stream stream,
               bool enable_pdl = false);
@@ -372,8 +388,8 @@ void topk_candidates(const float* base_f32, int rows, int cols, const int32_t* r
 void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16_t* f_rnn_bf16,
                 float* part_f32, Stream stream, bool enable_pdl = false, int steps = k_gamma);
 
-void markov_pre_f32(const float* rnn_w_f32, const uint16_t* h_bf16,
-                    const uint16_t* f_rnn_bf16, float* part_f32, Stream stream,
+void markov_pre_f32(const float* rnn_w_f32, const float* h_f32,
+                    const float* f_rnn_f32, float* part_f32, Stream stream,
                     bool enable_pdl = false, int steps = k_gamma);
 
 void markov_step(int step, const uint16_t* rnn_w_bf16, const uint16_t* rnn_b_bf16,

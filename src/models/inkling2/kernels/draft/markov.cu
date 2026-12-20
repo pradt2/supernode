@@ -392,8 +392,8 @@ __global__ void __launch_bounds__(k_pre_threads)
 }
 
 __global__ void __launch_bounds__(k_pre_threads)
-    markov_pre_f32_kernel(const float* __restrict__ rnn_w, const uint16_t* h,
-                          const uint16_t* f_rnn, float* part, int steps) {
+markov_pre_f32_kernel(const float* __restrict__ rnn_w, const float* h,
+                      const float* f_rnn, float* part, int steps) {
     pdl_trigger();
     const int row = (blockIdx.x * blockDim.x + threadIdx.x) >> 5;
     const int lane = threadIdx.x & 31;
@@ -411,15 +411,18 @@ __global__ void __launch_bounds__(k_pre_threads)
         if (col < k_hidden) {
 #pragma unroll
             for (int i = 0; i < steps; ++i) {
-                float z[8];
-                unpack_bf16x8(*reinterpret_cast<const uint4*>(h + std::size_t(i) * k_hidden + col),
-                              z);
+                const float4 z0 = __ldg(reinterpret_cast<const float4*>(
+                    h + std::size_t(i) * k_hidden + col));
+                const float4 z1 = __ldg(reinterpret_cast<const float4*>(
+                    h + std::size_t(i) * k_hidden + col + 4));
+                const float z[8] = {z0.x, z0.y, z0.z, z0.w, z1.x, z1.y, z1.z, z1.w};
 #pragma unroll
                 for (int e = 0; e < 8; ++e) acc[i] = fmaf(w[e], z[e], acc[i]);
             }
         } else {
-            float z[8];
-            unpack_bf16x8(*reinterpret_cast<const uint4*>(f_rnn + (col - k_hidden)), z);
+            const float4 z0 = __ldg(reinterpret_cast<const float4*>(f_rnn + (col - k_hidden)));
+            const float4 z1 = __ldg(reinterpret_cast<const float4*>(f_rnn + (col - k_hidden) + 4));
+            const float z[8] = {z0.x, z0.y, z0.z, z0.w, z1.x, z1.y, z1.z, z1.w};
             float s = 0.0f;
 #pragma unroll
             for (int e = 0; e < 8; ++e) s = fmaf(w[e], z[e], s);
@@ -1504,17 +1507,17 @@ void markov_pre(const uint16_t* rnn_w_bf16, const uint16_t* h_bf16, const uint16
                enable_pdl, rnn_w_bf16, h_bf16, f_rnn_bf16, part_f32, steps);
 }
 
-void markov_pre_f32(const float* rnn_w_f32, const uint16_t* h_bf16,
-                    const uint16_t* f_rnn_bf16, float* part_f32, Stream stream,
+void markov_pre_f32(const float* rnn_w_f32, const float* h_f32,
+                    const float* f_rnn_f32, float* part_f32, Stream stream,
                     bool enable_pdl, int steps) {
     SEPPIA_CHECK(steps >= 1 && steps <= k_gamma,
                  "draft::markov_pre_f32: steps must be in [1, 7]");
     require_aligned16(rnn_w_f32, "draft::markov_pre_f32: rnn_w_f32 must be 16B-aligned");
-    require_aligned16(h_bf16, "draft::markov_pre_f32: h_bf16 must be 16B-aligned");
-    require_aligned16(f_rnn_bf16, "draft::markov_pre_f32: f_rnn_bf16 must be 16B-aligned");
+    require_aligned16(h_f32, "draft::markov_pre_f32: h_f32 must be 16B-aligned");
+    require_aligned16(f_rnn_f32, "draft::markov_pre_f32: f_rnn_f32 must be 16B-aligned");
     SEPPIA_CHECK(part_f32 != nullptr, "draft::markov_pre_f32: null part_f32");
     launch_pdl(markov_pre_f32_kernel, dim3(k_rnn_out * 32 / k_pre_threads),
-               dim3(k_pre_threads), stream, enable_pdl, rnn_w_f32, h_bf16, f_rnn_bf16,
+               dim3(k_pre_threads), stream, enable_pdl, rnn_w_f32, h_f32, f_rnn_f32,
                part_f32, steps);
 }
 

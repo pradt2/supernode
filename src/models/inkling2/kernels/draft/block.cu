@@ -128,6 +128,50 @@ __global__ void __launch_bounds__(k_row_threads)
         mix_row(taps + std::size_t(row) * 4 * k_hidden, col, a, wv, scratch);
 }
 
+__device__ __forceinline__ void mix_rmsnorm_f32_body(const uint16_t* taps,
+                                                      const float* alpha,
+                                                      const float* weight, float* out,
+                                                      float* scratch) {
+    const int col = 8 * threadIdx.x;
+    float m[8]{};
+#pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        float x[8];
+        unpack_bf16x8(*reinterpret_cast<const uint4*>(taps + std::size_t(j) * k_hidden + col), x);
+#pragma unroll
+        for (int e = 0; e < 8; ++e) m[e] = fmaf(x[e], alpha[j], m[e]);
+    }
+    const float rs = rms_scale(m, scratch);
+    const float4 w0 = __ldg(reinterpret_cast<const float4*>(weight + col));
+    const float4 w1 = __ldg(reinterpret_cast<const float4*>(weight + col + 4));
+    const float w[8] = {w0.x, w0.y, w0.z, w0.w, w1.x, w1.y, w1.z, w1.w};
+    float y[8];
+#pragma unroll
+    for (int e = 0; e < 8; ++e) y[e] = m[e] * rs * w[e];
+    *reinterpret_cast<float4*>(out + col) = make_float4(y[0], y[1], y[2], y[3]);
+    *reinterpret_cast<float4*>(out + col + 4) = make_float4(y[4], y[5], y[6], y[7]);
+}
+
+__global__ void __launch_bounds__(k_row_threads)
+    mix_rmsnorm_f32_kernel(const uint16_t* taps, const float* alpha,
+                           const float* __restrict__ weight, float* out) {
+    __shared__ float scratch[33];
+    pdl_trigger();
+    pdl_wait();
+    mix_rmsnorm_f32_body(taps, alpha, weight, out, scratch);
+}
+
+__global__ void __launch_bounds__(k_row_threads)
+    commit_mix_f32_kernel(const Params* p, const float* alpha,
+                          const float* __restrict__ weight, float* out) {
+    __shared__ float scratch[33];
+    pdl_trigger();
+    pdl_wait();
+    const uint16_t* taps = p->commit_taps_bf16 +
+                           std::size_t(p->commit_rows - 1) * 4 * k_hidden;
+    mix_rmsnorm_f32_body(taps, alpha, weight, out, scratch);
+}
+
 __global__ void __launch_bounds__(32 * k_rope_cta_warps)
     ctx_kv_store_kernel(const uint16_t* kv, int n_rows, const Params* p, int row0, int keep_from,
                         const uint16_t* __restrict__ k_norm, void* k_cache, void* v_cache,
@@ -360,6 +404,53 @@ __global__ void __launch_bounds__(k_row_threads)
     for (int j = 0; j < 8; ++j) x[j] = round_bf16(__fadd_rn(x[j], d[j]));
     *reinterpret_cast<uint4*>(res + at) = pack_bf16x8(x);
     *reinterpret_cast<uint4*>(xn + at) = rms_norm(x, wv, scratch);
+}
+
+__global__ void __launch_bounds__(k_row_threads)
+    add_rmsnorm_f32_kernel(float* res, const float* delta,
+                           const uint16_t* __restrict__ weight, uint16_t* xn) {
+    __shared__ float scratch[33];
+    pdl_trigger();
+    const std::size_t at = std::size_t(blockIdx.x) * k_hidden + 8 * threadIdx.x;
+    const uint4 wv = ld_weight_cg(weight + 8 * threadIdx.x);
+    pdl_wait();
+    float x[8];
+    const float4 r0 = __ldg(reinterpret_cast<const float4*>(res + at));
+    const float4 r1 = __ldg(reinterpret_cast<const float4*>(res + at + 4));
+    const float4 d0 = __ldg(reinterpret_cast<const float4*>(delta + at));
+    const float4 d1 = __ldg(reinterpret_cast<const float4*>(delta + at + 4));
+    x[0] = r0.x + d0.x; x[1] = r0.y + d0.y; x[2] = r0.z + d0.z; x[3] = r0.w + d0.w;
+    x[4] = r1.x + d1.x; x[5] = r1.y + d1.y; x[6] = r1.z + d1.z; x[7] = r1.w + d1.w;
+    *reinterpret_cast<float4*>(res + at) = make_float4(x[0], x[1], x[2], x[3]);
+    *reinterpret_cast<float4*>(res + at + 4) = make_float4(x[4], x[5], x[6], x[7]);
+    *reinterpret_cast<uint4*>(xn + at) = rms_norm(x, wv, scratch);
+}
+
+__global__ void __launch_bounds__(k_row_threads)
+    rmsnorm_f32_kernel(const float* x_f32, const uint16_t* __restrict__ weight,
+                       float* out_f32) {
+    __shared__ float scratch[33];
+    pdl_trigger();
+    const std::size_t at = std::size_t(blockIdx.x) * k_hidden + 8 * threadIdx.x;
+    const uint4 wv = ld_weight_cg(weight + 8 * threadIdx.x);
+    pdl_wait();
+    float x[8], w[8];
+    const float4 x0 = __ldg(reinterpret_cast<const float4*>(x_f32 + at));
+    const float4 x1 = __ldg(reinterpret_cast<const float4*>(x_f32 + at + 4));
+    x[0] = x0.x; x[1] = x0.y; x[2] = x0.z; x[3] = x0.w;
+    x[4] = x1.x; x[5] = x1.y; x[6] = x1.z; x[7] = x1.w;
+    unpack_bf16x8(wv, w);
+    const float rs = rms_scale(x, scratch);
+#pragma unroll
+    for (int j = 0; j < 8; ++j) out_f32[at + j] = x[j] * rs * w[j];
+}
+
+__global__ void __launch_bounds__(256)
+    bf16_to_f32_kernel(const uint16_t* src, float* dst, std::size_t elems) {
+    pdl_trigger();
+    pdl_wait();
+    const std::size_t i = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < elems) dst[i] = bf16_bits_to_f32(src[i]);
 }
 
 __global__ void silu_mul_kernel(const float* gu, int rows, int inter_cols, uint16_t* out) {
@@ -756,6 +847,27 @@ void commit_mix(const Params* p, const uint16_t* alpha_bf16, const CtxLayers& la
                enable_pdl, const_cast<Params*>(p), RoundInputs{}, w, layers, out, 0);
 }
 
+void commit_mix_f32(const Params* p, const float* alpha_f32, const float* f_norm_f32,
+                    float* f_rnn_f32, Stream stream, bool enable_pdl) {
+    SEPPIA_CHECK(p != nullptr, "draft::commit_mix_f32: null params");
+    require_aligned16(alpha_f32, "draft::commit_mix_f32: alpha_f32 must be 16B-aligned");
+    require_aligned16(f_norm_f32, "draft::commit_mix_f32: f_norm_f32 must be 16B-aligned");
+    require_aligned16(f_rnn_f32, "draft::commit_mix_f32: f_rnn_f32 must be 16B-aligned");
+    launch_pdl(commit_mix_f32_kernel, dim3(1), dim3(k_row_threads), stream, enable_pdl, p,
+               alpha_f32, f_norm_f32, f_rnn_f32);
+}
+
+void mix_rmsnorm_f32(const uint16_t* taps_bf16, const float* alpha_f32,
+                     const float* weight_f32, float* out_f32, Stream stream,
+                     bool enable_pdl) {
+    require_aligned16(taps_bf16, "draft::mix_rmsnorm_f32: taps_bf16 must be 16B-aligned");
+    require_aligned16(alpha_f32, "draft::mix_rmsnorm_f32: alpha_f32 must be 16B-aligned");
+    require_aligned16(weight_f32, "draft::mix_rmsnorm_f32: weight_f32 must be 16B-aligned");
+    require_aligned16(out_f32, "draft::mix_rmsnorm_f32: out_f32 must be 16B-aligned");
+    launch_pdl(mix_rmsnorm_f32_kernel, dim3(1), dim3(k_row_threads), stream, enable_pdl,
+               taps_bf16, alpha_f32, weight_f32, out_f32);
+}
+
 void commit_store(const float* kv_f32, const Params* p, const CtxLayers& layers, Stream stream,
                   bool enable_pdl) {
     SEPPIA_CHECK(kv_f32 != nullptr && p != nullptr, "draft::commit_store: null pointer");
@@ -847,6 +959,37 @@ void add_rmsnorm(uint16_t* res_bf16, const float* delta_f32, const uint16_t* wei
     require_aligned16(xn_bf16, "draft::add_rmsnorm: xn_bf16 must be 16B-aligned");
     launch_pdl(add_rmsnorm_kernel, dim3(rows), dim3(k_row_threads), stream, enable_pdl, res_bf16,
                delta_f32, weight_bf16, xn_bf16);
+}
+
+void add_rmsnorm_f32(float* res_f32, const float* delta_f32, const uint16_t* weight_bf16,
+                     uint16_t* xn_bf16, int rows, Stream stream, bool enable_pdl) {
+    if (rows <= 0) return;
+    require_aligned16(res_f32, "draft::add_rmsnorm_f32: res_f32 must be 16B-aligned");
+    require_aligned16(delta_f32, "draft::add_rmsnorm_f32: delta_f32 must be 16B-aligned");
+    require_aligned16(weight_bf16, "draft::add_rmsnorm_f32: weight_bf16 must be 16B-aligned");
+    require_aligned16(xn_bf16, "draft::add_rmsnorm_f32: xn_bf16 must be 16B-aligned");
+    launch_pdl(add_rmsnorm_f32_kernel, dim3(rows), dim3(k_row_threads), stream, enable_pdl,
+               res_f32, delta_f32, weight_bf16, xn_bf16);
+}
+
+void rmsnorm_f32(const float* x_f32, const uint16_t* weight_bf16, float* out_f32, int rows,
+                 Stream stream, bool enable_pdl) {
+    if (rows <= 0) return;
+    require_aligned16(x_f32, "draft::rmsnorm_f32: x_f32 must be 16B-aligned");
+    require_aligned16(weight_bf16, "draft::rmsnorm_f32: weight_bf16 must be 16B-aligned");
+    require_aligned16(out_f32, "draft::rmsnorm_f32: out_f32 must be 16B-aligned");
+    launch_pdl(rmsnorm_f32_kernel, dim3(rows), dim3(k_row_threads), stream, enable_pdl, x_f32,
+               weight_bf16, out_f32);
+}
+
+void bf16_to_f32(const uint16_t* src_bf16, float* dst_f32, std::size_t elems, Stream stream,
+                 bool enable_pdl) {
+    if (elems == 0) return;
+    SEPPIA_CHECK(src_bf16 != nullptr && dst_f32 != nullptr,
+                 "draft::bf16_to_f32: null pointer");
+    const unsigned blocks = static_cast<unsigned>((elems + 255) / 256);
+    launch_pdl(bf16_to_f32_kernel, dim3(blocks), dim3(256), stream, enable_pdl, src_bf16, dst_f32,
+               elems);
 }
 
 void silu_mul(const float* gu_f32, int rows, int inter_cols, uint16_t* out_bf16, Stream stream,
