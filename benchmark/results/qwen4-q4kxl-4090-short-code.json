@@ -1,0 +1,38 @@
+{
+  "bench": "llm-serving-bench v3.3",
+  "dataset": "Francesco/llm-serving-bench@v3.3",
+  "date": "2026-12-20",
+  "hardware": "NVIDIA RTX 4090, workstation-01",
+  "model": "Unsloth Qwen4-35B-A3B UD-Q4_K_XL",
+  "context_tokens": 262144,
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 20,
+    "seed": 42
+  },
+  "workload": "80-prompt short+code suite",
+  "target_settings": {
+    "kv": "fp8",
+    "drafter": "Qwen4 DFlash2",
+    "draft_weights": "int8",
+    "draft_tokens": 7
+  },
+  "supernode": {
+    "runtime_revision": "05726cb",
+    "benchmark_harness_revision": "bd366cd",
+    "runs_tok_s": [460.8, 461.0, 460.3],
+    "mean_tok_s": 460.7,
+    "agent_session_runs_tok_s": [351.9, 347.3, 349.7],
+    "mean_agent_session_tok_s": 349.6
+  },
+  "reference": {
+    "runtime": "Seppia v0.6.3",
+    "same_day_rerun_tok_s": 469.0,
+    "historical_run_tok_s": 473.6,
+    "same_day_agent_session_tok_s": 341.9,
+    "historical_agent_session_tok_s": 346.8
+  },
+  "relative_to_same_day_reference": -0.0177,
+  "compatibility": "not passed: Supernode is 1.8% slower on this comparison"
+}

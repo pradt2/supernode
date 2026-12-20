@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Repository checkpoint:** `29b895a`
+**Updated:** 2026-12-20 · **Repository checkpoint:** `bd366cd`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Source presence or compilation alone does not pass this gate.
 
@@ -8,7 +8,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 
 | Model | Supernode implementation | Runtime evidence | Compatibility |
 |---|---|---|---|
-| Qwen4 | Seppia runtime in `src/models/qwen4` | Existing lab results for Seppia, Strata, and NInfer; Supernode run pending | Not passed |
+| Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; three exact-setting runs averaged 460.7 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.8% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
 | Inkling 2 Mini | Seppia runtime in `src/models/inkling2` | Existing lab candidate artifacts; Supernode run pending | Not passed |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
@@ -17,7 +17,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 
 | Model | Unsloth Q2–Q6 | Ukisai Swift Q2–Q6 | ISTA-DAS Q2–Q6 | Files identified in lab |
 |---|---|---|---|---|
-| Qwen4 | Pending | Pending | Pending | Q4_K_M GGUF |
+| Qwen4 | Pending | Pending | Pending | Unsloth UD-Q2_K_XL and UD-Q4_K_XL GGUF |
 | Muse Glimmer 1.5 | Pending | Pending | Pending | INT4 Q4_K GGUF and DFlash2 drafter |
 | Inkling 2 Mini | Pending | Pending | Pending | UD-Q4_K_XL GGUF and DFlash2 mix |
 | Qwen 3.8 Flash Next | Pending | Pending | IQ3_S identified | ISTA-DAS GSQ-RCO IQ3_S, two shards |
@@ -28,7 +28,7 @@ At most five candidates are tracked per model. The lab already has some older re
 
 | Model | Candidate frameworks researched | Candidate results on RTX 4090 | Current reference |
 |---|---|---|---|
-| Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Historical lab files for Seppia, Strata, NInfer; exact settings/revisions need confirmation | Seppia remains the workhorse pending reproduction |
+| Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Seppia v0.6.3 rerun: 469.0 tok/s; Supernode Q4_K_XL three-run mean: 460.7 tok/s on matching 80-prompt short+code suite | Seppia remains the current Q4_K_XL reference |
 | Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo, stock, Meta, and Supernode measured; Supernode remains slower | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
 | Inkling 2 Mini | [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), Seppia, vLLM, llama.cpp with Unsloth GGUF, Xolotl | Historical lab files exist; controlled rerun pending | NInfer is the first candidate to reproduce |
 | Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Historical lab files for Seppia, Strata, Adamant; controlled rerun pending | Strata is the first candidate to reproduce |
@@ -46,6 +46,15 @@ At most five candidates are tracked per model. The lab already has some older re
 
 Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.19 accepted tokens/step versus 3.02 for stock. Supernode's full-block DFlash run did not beat its plain decode baseline, so the current speculative path is not a performance pass. The official Meta artifact is a different target build/quant and uses fixed `q4_gs32_zpf16` KV; its speed is useful as a reference but is not an apples-to-apples compatibility result. A target GEMM threshold trial measured 42.25 tok/s and a batch-four attention trial regressed to 25.9–30.2 tok/s on sampled requests; both were reverted. Stock Q8 cache with nmax 15 hit a CUDA illegal memory access on the long-context prompt; the stable stock comparison uses Q4_0 cache and nmax 8.
 
+## Qwen4 comparison
+
+| Runtime | Revision | Target / drafter | Settings | Short+code decode |
+|---|---|---|---|---:|
+| Seppia | `v0.6.3` | Unsloth UD-Q4_K_XL; official Qwen4 DFlash2 | RTX 4090, 262144 context, FP8 KV, INT8 draft weights, 7 draft tokens, T=1, top-p 0.95, top-k 20, seed 42; 80-prompt suite | 469.0 tok/s (same-day rerun; historical run 473.6) |
+| Supernode | `05726cb` | Same target and DFlash2 files | Same workload and settings; three runs | 460.3, 460.8, 461.0 tok/s; mean 460.7 |
+
+Supernode was 1.8% below the direct Seppia rerun. Detailed metrics are in [`benchmark/results/qwen4-q4kxl-4090-short-code.json`](benchmark/results/qwen4-q4kxl-4090-short-code.json). This quant is loaded and serving, but has not passed the speed gate.
+
 ## Build and test evidence
 
 | Check | Result | Evidence |
@@ -58,11 +67,12 @@ Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.1
 | Muse plain decode baseline | Captured | First 8 prompts × 3 seeds, 262144 context; 43.7 tok/s weighted, BF16 KV, no drafter |
 | Muse DFlash2 full-block smoke and sampling benchmark | Ran; no speedup | Greedy output matched plain decode on the short smoke; first 8 prompts × 3 seeds, 42.3 tok/s weighted, 1.63 accepted drafts/round |
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
+| Supernode Qwen4 UD-Q4_K_XL benchmark | Loaded and measured; below reference | Three runs at 460.7 tok/s mean vs 469.0 tok/s for same-day Seppia v0.6.3; exact settings recorded above |
 | Model quality and compatibility checks | Pending | Required per model/quant |
 | Supernode comparison against fastest candidate | Pending | Required per model/quant |
 
 ## Next gates
 
 1. Reproduce the Glimmer Turbo DFlash tree benchmark, inspect its selector/verifier path, and port a standalone equivalent with measured gains.
-2. Reproduce likely Qwen4, Inkling 2 Mini, and Qwen 3.8 Flash Next candidates with recorded revisions/settings.
+2. Close the Qwen4 Q4_K_XL gap, then reproduce likely Inkling 2 Mini and Qwen 3.8 Flash Next candidates with recorded revisions/settings.
 3. Inventory Q2–Q6 files per source and model, then run load, quality, and comparative checks before marking compatibility.
