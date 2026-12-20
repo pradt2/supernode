@@ -41,6 +41,9 @@ void validate_dense(const weights::Dense& w, int expected_k, bool allow_row_map)
             SEPPIA_CHECK(w.group_elems == 128 && w.scales != nullptr && (w.cols % 128 == 0),
                          "dense int4: requires group_elems == 128 and cols % 128 == 0");
             break;
+        case weights::DenseFormat::q2_0:
+            SEPPIA_CHECK((w.cols % 64) == 0, "dense Q2_0: cols % 64 != 0");
+            break;
         case weights::DenseFormat::q4_0:
         case weights::DenseFormat::q5_0:
         case weights::DenseFormat::q8_0:

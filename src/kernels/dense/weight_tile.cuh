@@ -471,6 +471,33 @@ struct WeightTile<weights::DenseFormat::q5_k>
 };
 
 template <>
+struct WeightTile<weights::DenseFormat::q2_0>
+    : BlockTileBase<WeightTile<weights::DenseFormat::q2_0>, k_qk_q2_0> {
+
+    struct BlockState {
+        const uint8_t* qs;
+        float d;
+    };
+
+    __device__ __forceinline__ static BlockState load_block(const weights::Dense& w, int phys_row,
+                                                            int block_idx) {
+        const uint8_t* ptr = block_ptr<BlockQ2_0>(w, phys_row, block_idx, k_block_k);
+        return BlockState{ptr + 2, quant_f16_to_f32(load_u16_unaligned(ptr))};
+    }
+
+    __device__ __forceinline__ static void decode8_f32(const BlockState& st, int sub_k,
+                                                       float (&out)[8]) {
+#pragma unroll
+        for (int i = 0; i < 8; ++i) {
+            const int idx = sub_k + i;
+            const uint8_t packed = __ldg(st.qs + idx / 4);
+            const int q = (packed >> (2 * (idx & 3))) & 0x03u;
+            out[i] = static_cast<float>(q - 1) * st.d;
+        }
+    }
+};
+
+template <>
 struct WeightTile<weights::DenseFormat::q3_k>
     : BlockTileBase<WeightTile<weights::DenseFormat::q3_k>, k_qk_q3_k> {
 
@@ -625,6 +652,7 @@ void dispatch_quant_format(weights::DenseFormat fmt, const char* err, Fn&& fn) {
     switch (fmt) {
         case F::int4:   fn(std::integral_constant<F, F::int4>{}); break;
         case F::q4_0:   fn(std::integral_constant<F, F::q4_0>{}); break;
+        case F::q2_0:   fn(std::integral_constant<F, F::q2_0>{}); break;
         case F::q5_0:   fn(std::integral_constant<F, F::q5_0>{}); break;
         case F::q8_0:   fn(std::integral_constant<F, F::q8_0>{}); break;
         case F::q4_k:   fn(std::integral_constant<F, F::q4_k>{}); break;

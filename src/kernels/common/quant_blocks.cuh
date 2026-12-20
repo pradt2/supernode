@@ -16,6 +16,7 @@ namespace seppia::kernels {
 inline constexpr int k_qk_q4_0 = 32;
 inline constexpr int k_qk_q5_0 = 32;
 inline constexpr int k_qk_q8_0 = 32;
+inline constexpr int k_qk_q2_0 = 64;
 inline constexpr int k_qk_q3_k = 256;
 inline constexpr int k_qk_q4_k = 256;
 inline constexpr int k_qk_q5_k = 256;

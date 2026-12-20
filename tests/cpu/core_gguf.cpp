@@ -137,6 +137,16 @@ void test_all_13_kv_types_and_nvfp4_and_alignment() {
     SEPPIA_TEST_CHECK(gguf::storage_from_ggml_type(42) == weights::Storage::q2_0);
     SEPPIA_TEST_EQ(weights::storage_bytes(weights::Storage::q2_0, 64).value(),
                    std::size_t{18});
+    SEPPIA_TEST_CHECK(weights::parse_dense("q2_0") == weights::DenseFormat::q2_0);
+    kernels::BlockQ2_0 q2{};
+    q2.d = 0x3C00u;
+    q2.qs[0] = 0xE4u;
+    float q2_values[64]{};
+    kernels::dequant_block(q2, q2_values);
+    SEPPIA_TEST_NEAR(q2_values[0], -1.0, 1e-6);
+    SEPPIA_TEST_NEAR(q2_values[1], 0.0, 1e-6);
+    SEPPIA_TEST_NEAR(q2_values[2], 1.0, 1e-6);
+    SEPPIA_TEST_NEAR(q2_values[3], 2.0, 1e-6);
     SEPPIA_TEST_CHECK(gguf::storage_from_ggml_type(11) == weights::Storage::q3_k);
     SEPPIA_TEST_EQ(weights::storage_bytes(weights::Storage::q3_k, 256).value(),
                    std::size_t{110});

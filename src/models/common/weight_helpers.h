@@ -20,6 +20,7 @@ constexpr std::optional<weights::DenseFormat> storage_to_dense(weights::Storage 
     switch (s) {
         case weights::Storage::bf16: return weights::DenseFormat::bf16;
         case weights::Storage::q4_0: return weights::DenseFormat::q4_0;
+        case weights::Storage::q2_0: return weights::DenseFormat::q2_0;
         case weights::Storage::q4_k: return weights::DenseFormat::q4_k;
         case weights::Storage::q5_k: return weights::DenseFormat::q5_k;
         case weights::Storage::q6_k: return weights::DenseFormat::q6_k;
