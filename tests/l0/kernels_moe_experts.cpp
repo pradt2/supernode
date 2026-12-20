@@ -1813,6 +1813,25 @@ bool test_arbitrary_prefill(const GpuContext& ctx, Rng& rng, const moe::Shape& s
     }
     return ok;
 }
+
+bool test_qwen38_q2_experts(const GpuContext& ctx) {
+    constexpr moe::Shape shape{.hidden = 2560,
+                               .inter = 640,
+                               .experts = 512,
+                               .top_k = 10,
+                               .softcap_act = false};
+    Rng rng(20261222);
+    const ExpertMatrix w13 = make_expert_matrix(rng, 2 * shape.inter, shape.hidden,
+                                                weights::ExpertFormat::q2_0, 0.03);
+    const ExpertMatrix w2 = make_expert_matrix(rng, shape.hidden, shape.inter,
+                                               weights::ExpertFormat::q2_0, 0.03);
+    bool ok = true;
+    for (int m : {1, 4}) {
+        ok &= test_arbitrary_decode(ctx, rng, shape, w13, w2, weights::GateUpLayout::split, m);
+    }
+    return ok;
+}
+
 }  // namespace
 
 int main() {
@@ -1829,6 +1848,11 @@ int main() {
             run_moe_bench(ctx);
             return;
         }
+        if (const char* env = std::getenv("SEPPIA_MOE_Q2_ONLY");
+            env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0) {
+            SEPPIA_TEST_CHECK(test_qwen38_q2_experts(ctx));
+            return;
+        }
         Rng rng(1152);
         bool ok = true;
 
@@ -1840,23 +1864,6 @@ int main() {
         const ExpertMatrix w2_bf = make_expert_matrix(rng, k_h, k_i, weights::ExpertFormat::bf16, 0.03);
         const ExpertMatrix w13_q4k = make_expert_matrix(rng, 2 * k_i, k_h, weights::ExpertFormat::q4_k, 0.03);
         const ExpertMatrix w2_q80 = make_expert_matrix(rng, k_h, k_i, weights::ExpertFormat::q8_0, 0.03);
-
-        constexpr moe::Shape qwen38_shape{.hidden = 2560,
-                                          .inter = 640,
-                                          .experts = 512,
-                                          .top_k = 10,
-                                          .softcap_act = false};
-        Rng qwen38_rng(20261222);
-        const ExpertMatrix qwen38_w13_q2 =
-            make_expert_matrix(qwen38_rng, 2 * qwen38_shape.inter, qwen38_shape.hidden,
-                               weights::ExpertFormat::q2_0, 0.03);
-        const ExpertMatrix qwen38_w2_q2 =
-            make_expert_matrix(qwen38_rng, qwen38_shape.hidden, qwen38_shape.inter,
-                               weights::ExpertFormat::q2_0, 0.03);
-        for (int m : {1, 4}) {
-            ok &= test_arbitrary_decode(ctx, qwen38_rng, qwen38_shape, qwen38_w13_q2, qwen38_w2_q2,
-                                        weights::GateUpLayout::split, m);
-        }
 
         ok &= test_dequant(ctx, w13_nv);
         ok &= test_dequant(ctx, w2_nv);
@@ -1998,6 +2005,7 @@ int main() {
                     {weights::ExpertFormat::bf16, weights::ExpertFormat::nvfp4});
         }
 
+        ok &= test_qwen38_q2_experts(ctx);
         SEPPIA_TEST_CHECK(ok);
     });
 }
