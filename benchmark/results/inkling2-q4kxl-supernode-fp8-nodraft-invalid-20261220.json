@@ -1,0 +1,73 @@
+{
+  "label": "supernode-inkling-q4xl-fp8-nodraft",
+  "base_url": "http://127.0.0.1:8188",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "length",
+      "text": "",
+      "usage": {
+        "prompt_tokens": 72,
+        "completion_tokens": 1024,
+        "total_tokens": 1096,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {},
+      "wall_seconds": 5.555968086991925,
+      "wall_tokens_per_second": 184.30631421326382
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "length",
+      "text": "",
+      "usage": {
+        "prompt_tokens": 100,
+        "completion_tokens": 2048,
+        "total_tokens": 2148,
+        "prompt_tokens_details": {
+          "cached_tokens": 72
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {},
+      "wall_seconds": 10.708814134006388,
+      "wall_tokens_per_second": 191.24433147984809
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "length",
+      "text": "",
+      "usage": {
+        "prompt_tokens": 128,
+        "completion_tokens": 8192,
+        "total_tokens": 8320,
+        "prompt_tokens_details": {
+          "cached_tokens": 100
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "timings": {},
+      "wall_seconds": 43.65321128803771,
+      "wall_tokens_per_second": 187.66087896596176
+    }
+  ]
+}

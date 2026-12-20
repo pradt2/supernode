@@ -1,0 +1,109 @@
+{
+  "label": "strata-inkling-q4xl-fp16-dflash2-20261220",
+  "base_url": "http://127.0.0.1:8083",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who watches his world fracture around him and cannot simply act. His grief, doubt, and suspicion become a slow interior storm that delays revenge and exposes the cost of thought. In his soliloquies, he weighs action against despair, loyalty against fear, and the self against the image others demand of it. Yet in that hesitation, Hamlet becomes a mirror for every age that must decide what courage means.",
+      "usage": {
+        "prompt_tokens": 72,
+        "completion_tokens": 329,
+        "total_tokens": 401,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 228
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 72,
+        "prompt_ms": 62.8,
+        "prompt_per_token_ms": 0.872,
+        "prompt_per_second": 1146.5,
+        "predicted_n": 329,
+        "predicted_ms": 2973.8,
+        "predicted_per_token_ms": 9.039,
+        "predicted_per_second": 110.6,
+        "draft_n": 393,
+        "draft_n_accepted": 140
+      },
+      "wall_seconds": 3.0580271739745513,
+      "wall_tokens_per_second": 107.58570191918704
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet moves through Denmark as a wounded observer, feeling the rot beneath courtly order. His melancholy is not mere sadness but a questioning of meaning, memory, and obedience. He sees ambition, grief, and deception entangled in the same glittering surface. That sight makes him both isolated and unusually clear-eyed.\n\nThe ghost gives him a mission, but the mission arrives wrapped in uncertainty. Revenge demands speed, while Hamlet keeps measuring the consequences of every choice. His delay is often read as weakness, yet it also reveals a moral burden larger than a single act. He must decide whether to become the instrument of vengeance or the witness of its ruin.\n\nAround him, love and loyalty are tested by betrayal, suspicion, and public performance. Ophelia, Gertrude, and Laertes show how private wounds spill into political and social collapse. Hamlet’s language turns private pain into a language for doubt, grief, and self-definition. In the end, his tragedy is the cost of seeing too clearly and being forced to act anyway.",
+      "usage": {
+        "prompt_tokens": 196,
+        "completion_tokens": 618,
+        "total_tokens": 814,
+        "prompt_tokens_details": {
+          "cached_tokens": 71
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 374
+        }
+      },
+      "timings": {
+        "cache_n": 71,
+        "prompt_n": 125,
+        "prompt_ms": 76.0,
+        "prompt_per_token_ms": 0.608,
+        "prompt_per_second": 1644.7,
+        "predicted_n": 618,
+        "predicted_ms": 5460.7,
+        "predicted_per_token_ms": 8.836,
+        "predicted_per_second": 113.2,
+        "draft_n": 723,
+        "draft_n_accepted": 274
+      },
+      "wall_seconds": 5.554732786025852,
+      "wall_tokens_per_second": 111.2564769190544
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince marked by grief, doubt, and a restless intelligence. He inherits a court that seems both polished and rotten, where loyalty is often disguised as ceremony. His melancholy is not a simple mood but a way of seeing the world as unstable. In that seeing, he becomes both vulnerable and unusually alert.\n\nThe ghost of his father gives him a charge that is urgent and unsettling. It demands vengeance, yet it also forces him to confront the limits of his own resolve. Hamlet must decide whether to trust the vision, obey the command, or question the truth behind it. That question becomes the center of his tragedy.\n\nHis soliloquies reveal a mind that turns every action into a problem. He weighs life and death, action and inaction, honor and fear. The famous hesitation is often misread as weakness, but it also shows the cost of moral self-examination. Hamlet cannot move without imagining the consequences of every step.\n\nClaudius represents the corruption Hamlet cannot ignore. He rules with charm, ceremony, and a practiced public face, yet beneath that surface lies guilt and self-interest. Hamlet reads the court as a performance in which truth is constantly displaced. That reading makes him both a judge and a victim of the world around him.\n\nGertrude complicates the moral landscape by blurring loyalty, desire, and duty. Her marriage to Claudius appears as both private choice and political act, and Hamlet struggles to separate love from judgment. He wants to protect her, yet he cannot ignore what she has done. This tension keeps his emotions from settling into simple rage.\n\nOphelia is shaped by the pressure of family, court, and desire. Her speech is constrained by the expectations placed on women, and her madness turns private suffering into public fracture. Hamlet’s treatment of her is harsh and confused, revealing how deeply grief can distort speech. Her loss shows how quickly love can become a site of pain and silence.\n\nLaertes embodies the opposite temperament, moving with swiftness and certainty. He responds to grief with action, and his anger is more immediate than Hamlet’s reflection. Yet his certainty also makes him vulnerable to manipulation and revenge. Hamlet and Laertes are mirrors of two ways to respond to loss.\n\nThe play’s language is rich with images of decay, disguise, and performance. Masks, theater, and illusion show how easily identity can be hidden or performed. Hamlet’s own words become instruments of doubt and revelation, not only of grief. Language is both his weapon and his prison.\n\nThe theme of death runs through the play as a question of meaning. Hamlet asks whether life is worth living, whether memory survives, and whether revenge can restore order. Death is not only an ending but a test of identity. His reflections make the audience feel the weight of mortality.\n\nThe court’s corruption spreads into private relationships, so personal loyalty becomes unstable. Friends, family, and rivals all seem caught in the same web of suspicion. Hamlet’s isolation grows because every connection is shadowed by doubt. The tragedy is social as much as psychological.\n\nHamlet’s delay becomes a tragic condition rather than a simple flaw. He is forced to choose between action and reflection, between revenge and self-preservation. His hesitation reveals the cost of conscience in a world that rewards speed. That cost is what makes his tragedy enduring.\n\nIn the end, Hamlet’s suffering is both personal and universal. He asks questions that reach beyond Denmark, beyond family, and beyond the stage. His grief, doubt, and courage speak to anyone who must face loss and uncertainty. That is why Hamlet remains one of literature’s most lasting figures.",
+      "usage": {
+        "prompt_tokens": 463,
+        "completion_tokens": 1957,
+        "total_tokens": 2420,
+        "prompt_tokens_details": {
+          "cached_tokens": 195
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1125
+        }
+      },
+      "timings": {
+        "cache_n": 195,
+        "prompt_n": 268,
+        "prompt_ms": 104.1,
+        "prompt_per_token_ms": 0.388,
+        "prompt_per_second": 2574.4,
+        "predicted_n": 1957,
+        "predicted_ms": 16870.9,
+        "predicted_per_token_ms": 8.621,
+        "predicted_per_second": 116.0,
+        "draft_n": 2179,
+        "draft_n_accepted": 903
+      },
+      "wall_seconds": 17.011507129995152,
+      "wall_tokens_per_second": 115.03977778367235
+    }
+  ]
+}

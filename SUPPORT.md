@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Repository checkpoint:** `bd366cd`
+**Updated:** 2026-12-20 · **Repository checkpoint:** `89d0462`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Source presence or compilation alone does not pass this gate.
 
@@ -10,7 +10,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 |---|---|---|---|
 | Qwen4 | Native backend in `src/models/qwen4` | Q4_K_XL loaded with DFlash2; three exact-setting runs averaged 460.7 tok/s vs 469.0 for a same-day Seppia v0.6.3 rerun | Not passed: 1.8% below reference |
 | Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
-| Inkling 2 Mini | Seppia runtime in `src/models/inkling2` | Existing lab candidate artifacts; Supernode run pending | Not passed |
+| Inkling 2 Mini | Seppia-derived backend in `src/models/inkling2`; mainline Unsloth GGUF tensor map added | Q4_K_XL loads, but current Supernode run produces no valid answer. Its 74-token Hamlet prompt exactly matches llama.cpp tokenization. Strata returned coherent answers at a weighted 114.8 decode tok/s | Not passed |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
 
 ## Quant inventory
@@ -30,7 +30,7 @@ At most five candidates are tracked per model. The lab already has some older re
 |---|---|---|---|
 | Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Seppia v0.6.3 rerun: 469.0 tok/s; Supernode Q4_K_XL three-run mean: 460.7 tok/s on matching 80-prompt short+code suite | Seppia remains the current Q4_K_XL reference |
 | Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo, stock, Meta, and Supernode measured; Supernode remains slower | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
-| Inkling 2 Mini | [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), Seppia, vLLM, llama.cpp with Unsloth GGUF, Xolotl | Historical lab files exist; controlled rerun pending | NInfer is the first candidate to reproduce |
+| Inkling 2 Mini | [Strata](https://github.com/Niko1221/Strata), [RustingStrata](https://github.com/RustingStudio/RustingStrata), llama.cpp, vLLM, Unsloth runtime | Strata 0.1.83 on the exact Unsloth Q4_K_XL: 110.6/113.2/116.0 decode tok/s, coherent answers; current llama.cpp CUDA build is being prepared | Strata is the measured baseline; screen faster candidates before choosing the reference |
 | Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Historical lab files for Seppia, Strata, Adamant; controlled rerun pending | Strata is the first candidate to reproduce |
 
 ## Muse Glimmer comparison
@@ -55,6 +55,15 @@ Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.1
 
 Supernode was 1.8% below the direct Seppia rerun. Detailed metrics are in [`benchmark/results/qwen4-q4kxl-4090-short-code.json`](benchmark/results/qwen4-q4kxl-4090-short-code.json). This quant is loaded and serving, but has not passed the speed gate.
 
+## Inkling 2 Mini Q4_K_XL investigation
+
+| Runtime | Revision | Settings | 1 paragraph | 3 paragraphs | 12 paragraphs | Quality |
+|---|---|---|---:|---:|---:|---|
+| Strata | 0.1.83 / Inkling engine 0.1.83 | RTX 4090, context 262144, FP16 KV, DFlash 2, T=0.6, top-p 0.95, seed 42 | 110.6 | 113.2 | 116.0 | Coherent; exact requested paragraph and sentence counts |
+| Supernode | `89d0462` | Same model/workload; context 262144, FP8 KV, no drafter | 184–191 wall tok/s |  |  | Invalid: all turns hit token limits with empty answer text |
+
+Strata's weighted rate was 114.8 decode tok/s (113.3 wall tok/s). Supernode's apparent rate is not comparable because it did not produce usable text. Its rendered prompt is 74 tokens and matches llama.cpp token-for-token, including Inkling's thinking-channel prefill; tokenizer or prompt formatting is therefore not the cause of the current failure for this prompt. Results are in [`inkling2-q4kxl-strata-4090-hamlet-20261220.json`](benchmark/results/inkling2-q4kxl-strata-4090-hamlet-20261220.json) and [`inkling2-q4kxl-supernode-fp8-nodraft-invalid-20261220.json`](benchmark/results/inkling2-q4kxl-supernode-fp8-nodraft-invalid-20261220.json).
+
 ## Build and test evidence
 
 | Check | Result | Evidence |
@@ -68,6 +77,10 @@ Supernode was 1.8% below the direct Seppia rerun. Detailed metrics are in [`benc
 | Muse DFlash2 full-block smoke and sampling benchmark | Ran; no speedup | Greedy output matched plain decode on the short smoke; first 8 prompts × 3 seeds, 42.3 tok/s weighted, 1.63 accepted drafts/round |
 | Official Muse inference comparison | Complete | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV; DFlash 130.0 tok/s, no DFlash 65.9 tok/s |
 | Supernode Qwen4 UD-Q4_K_XL benchmark | Loaded and measured; below reference | Three runs at 460.7 tok/s mean vs 469.0 tok/s for same-day Seppia v0.6.3; exact settings recorded above |
+| Inkling 2 Mini Q4_K_XL GGUF load and prompt tokenization | Passed | Mainline Unsloth layout loads; 74 prompt token IDs match llama.cpp exactly |
+| Supernode Inkling Hamlet generation | Failed quality gate | Three turns yielded empty parsed answer text and reached token limits; raw apparent speed excluded |
+| Strata Inkling Q4_K_XL rerun | Measured | RTX 4090, FP16 KV + DFlash2, coherent answers, 114.8 weighted decode tok/s |
+| Mainline llama.cpp Inkling candidate | In progress | CUDA `sm89` build of `7b923e60a`; exact Q4_K_XL comparison planned |
 | Model quality and compatibility checks | Pending | Required per model/quant |
 | Supernode comparison against fastest candidate | Pending | Required per model/quant |
 
