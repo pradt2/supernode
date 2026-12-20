@@ -816,6 +816,27 @@ void Inkling2Runtime::prefill_visit_moe(nn::Ctx& c, int v, int t_len, const Laye
         dense::conv_state_update(state_->conv_mlp_at(v),
                                  reinterpret_cast<const uint16_t*>(moe_sum.data), k_hidden, t_len,
                                  k_hidden, c.stream);
+        if (v == 0 && t_len == 23) {
+            if (const char* dump_path = std::getenv("SEPPIA_INKLING_DUMP_MLP_Y_F32")) {
+                std::vector<float> host(static_cast<std::size_t>(t_len) * k_hidden);
+                CUDA_CHECK(cudaMemcpyAsync(host.data(), y2, host.size() * sizeof(float),
+                                           cudaMemcpyDeviceToHost, c.stream));
+                cuda::sync_download(c.stream);
+                std::ofstream dump(dump_path, std::ios::binary | std::ios::trunc);
+                dump.write(reinterpret_cast<const char*>(host.data()),
+                           static_cast<std::streamsize>(host.size() * sizeof(float)));
+            }
+            if (const char* dump_path = std::getenv("SEPPIA_INKLING_DUMP_MOE_SUM_BF16")) {
+                std::vector<uint16_t> host(static_cast<std::size_t>(t_len) * k_hidden);
+                CUDA_CHECK(cudaMemcpyAsync(host.data(), moe_sum.data,
+                                           host.size() * sizeof(uint16_t),
+                                           cudaMemcpyDeviceToHost, c.stream));
+                cuda::sync_download(c.stream);
+                std::ofstream dump(dump_path, std::ios::binary | std::ios::trunc);
+                dump.write(reinterpret_cast<const char*>(host.data()),
+                           static_cast<std::streamsize>(host.size() * sizeof(uint16_t)));
+            }
+        }
     }
 }
 
