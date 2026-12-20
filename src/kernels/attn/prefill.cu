@@ -515,14 +515,6 @@ __global__ void __launch_bounds__(k_pf_nt, 2) prefill_attn_kernel(const Prefill 
         const float lse = (m[r] + log2f(lr) - k_p_log2_bias) * k_ln2;
         const float factor = 1.0f / (1.0f + expf(-(lse - bf16_bits_to_f32(prow[k_off_sink + h]))));
         const float inv_lr_f = factor / lr;
-        if (p.aux != nullptr) {
-            auto* diag = static_cast<float*>(const_cast<void*>(p.aux)) +
-                         (static_cast<std::size_t>(t) * k_hq + h) * 4;
-            diag[0] = m[r];
-            diag[1] = lr;
-            diag[2] = lse;
-            diag[3] = factor;
-        }
         auto* out = static_cast<uint16_t*>(p.out) + (static_cast<std::size_t>(t) * k_hq + h) * k_d;
 #pragma unroll
         for (int dt = 0; dt < k_d / 8; ++dt) {
