@@ -122,6 +122,12 @@ class LiveEngine final : public Engine {
         if (!requested && has_dflash2_path && drafter_kind != draft::Kind::none) {
             drafter_kind = draft::Kind::dflash2;
         }
+        if (runtime_->family_name() == "inkling2" && !requested &&
+            drafter_kind == draft::Kind::dspark) {
+            // The current Unsloth DSpark GGUF port passes quality checks but loses to plain
+            // Inkling decode, so keep automatic startup on the faster target path.
+            drafter_kind = draft::Kind::none;
+        }
         if (runtime_->family_name() != "inkling2" && !requested) {
             if (has_dflash2_path) {
                 drafter_kind = draft::Kind::dflash2;
