@@ -690,8 +690,33 @@ Layer load_layer_impl(Loader& ld, int l, const weights::Policy& policy) {
     layer.rel_proj = ld.upload_f32(rel_proj);
 
     if (layer.full) {
-        layer.k_static = ld.f32(TensorRole::attn_k_sconv_static, l, k_conv_k * k_kv_dim);
-        layer.v_static = ld.f32(TensorRole::attn_v_sconv_static, l, k_conv_k * k_kv_dim);
+        auto load_full_conv = [&](TensorRole role) {
+            const checkpoint::TensorInfo& info = ld.require_role(role, l);
+            std::vector<float> values = ld.host_f32(role, l);
+            SEPPIA_CHECK(info.shape.size() == 2 &&
+                             static_cast<std::size_t>(info.shape[0]) *
+                                     static_cast<std::size_t>(info.shape[1]) ==
+                                 values.size() &&
+                             values.size() == static_cast<std::size_t>(k_kv_dim) * k_conv_k,
+                         "weights: Inkling full convolution shape mismatch");
+            const bool gguf_channel_rows =
+                ld.is_gguf() && info.shape[0] == k_conv_k && info.shape[1] == k_kv_dim;
+            const bool safetensors_channel_rows =
+                !ld.is_gguf() && info.shape[0] == k_kv_dim && info.shape[1] == k_conv_k;
+            if (gguf_channel_rows || safetensors_channel_rows) {
+                std::vector<float> transposed(values.size());
+                for (int c = 0; c < k_kv_dim; ++c) {
+                    for (int tap = 0; tap < k_conv_k; ++tap) {
+                        transposed[static_cast<std::size_t>(tap) * k_kv_dim + c] =
+                            values[static_cast<std::size_t>(c) * k_conv_k + tap];
+                    }
+                }
+                values = std::move(transposed);
+            }
+            return ld.upload_f32(values);
+        };
+        layer.k_static = load_full_conv(TensorRole::attn_k_sconv_static);
+        layer.v_static = load_full_conv(TensorRole::attn_v_sconv_static);
     } else {
         layer.k_conv = ld.f32(TensorRole::attn_k_sconv_weight, l, k_kv_dim * k_conv_k);
         layer.v_conv = ld.f32(TensorRole::attn_v_sconv_weight, l, k_kv_dim * k_conv_k);
