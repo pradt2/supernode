@@ -574,7 +574,7 @@ void Inkling2Runtime::decode_pass(nn::Ctx& c, int m, const DecodeOut* out, const
         decode_visit_moe(c, v, m, r_rows, layer, out, bt, hid, boundary, msgs, history,
                          tree_mask_dev, dense_wb, msgs_buf.data, proj_out.data, y.data, part.data,
                          y2.data);
-        if (record_taps && tap > tap_before && tap_before < 3) {
+        if (record_taps && !c.is_measuring() && tap > tap_before && tap_before < 3) {
             float* dst = out->taps_f32 + static_cast<std::size_t>(tap_before) * m * k_hidden;
             dense::Mix tap_mix = make_mix_args(m, nullptr, 0, part.data, y2.data, {}, nullptr,
                                                nullptr, 1, nullptr, nullptr, dst);
