@@ -1,0 +1,168 @@
+{
+  "label": "qwen38-iq3s-ninfer-all-20261220",
+  "base_url": "http://127.0.0.1:8193",
+  "engine": "NInfer All 2026-12-20.1+06df21e",
+  "model": "ISTA-DASLab Qwen3.8-Flash-Next GSQ-RCO IQ3_S",
+  "artifact_sha256": "0f0f8c2e8923dce27ee3fb88807e9a68dc0ac08a0163875c38bd9b6ade7c7d66",
+  "sources": {
+    "ninfer_source_revision": "06df21e774fd",
+    "qwen_config_revision": "812d96e10a0dd82b69d749e68693698cf6c36daa",
+    "unsloth_mtp_revision": "f5d175de2cf7f720d45d6064019a81fcf056e986"
+  },
+  "runtime": {
+    "max_context": 262144,
+    "kv_dtype": "k8v4",
+    "expert_residency": "host",
+    "expert_host_mib": 40960,
+    "expert_locked_mib": 0,
+    "spec": "mtp",
+    "draft_tokens": 4,
+    "draft_min_p": 0.5,
+    "adaptive_mtp": true
+  },
+  "aggregate": {
+    "completion_tokens": 3639,
+    "wall_seconds": 35.266189588059206,
+    "weighted_wall_tokens_per_second": 103.18665108158241,
+    "quality_passed": true
+  },
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a young prince whose grief and suspicion unravel the moral order of Denmark. He is haunted by his father's ghost and by his mother's swift remarriage to his uncle. His indecision becomes a kind of conscience, turning revenge into a painful test of truth. In the end, his words and deeds reveal the cost of delay in a world poisoned by secrets.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 247,
+        "completion_tokens_details": {
+          "reasoning_tokens": 170
+        },
+        "prompt_tokens": 103,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 350
+      },
+      "timings": {
+        "cache_n": 0,
+        "draft_n": 280,
+        "draft_n_accepted": 137,
+        "predicted_ms": 2763.251789,
+        "predicted_n": 247,
+        "predicted_per_second": 89.02554627098444,
+        "predicted_per_token_ms": 11.232730849593496,
+        "prompt_ms": 795.730032,
+        "prompt_n": 103,
+        "prompt_per_second": 129.44088554898227,
+        "prompt_per_token_ms": 7.725534291262137
+      },
+      "wall_seconds": 3.5643171860137954,
+      "wall_tokens_per_second": 69.29798531096385
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s tragedy lies not only in what he must do, but in what he refuses to accept. He sees corruption spreading through Denmark like a disease hidden beneath courtly ceremony. His grief for his father becomes tangled with disgust for his mother and hatred for his uncle. Thus his search for justice turns inward, making him both accuser and accused.\n\nOphelia’s fate shows how Hamlet’s intensity can wound those who love him most. Her obedience to Polonius and her devotion to Hamlet tear her apart, leaving no stable ground for her mind. Her madness exposes the cruelty of a court that treats her feelings as political instruments. Through her, Shakespeare reveals the collateral damage of a prince’s troubled conscience.\n\nThe play’s final violence does not restore a clean order, but it does expose the rot that silence had preserved. Hamlet’s acceptance of death comes too late to save the living, yet it gives his last moments a strange clarity. Fortinbras’s arrival suggests that history will move on, indifferent to private sorrow. In this way, Hamlet remains a drama of ruined possibility, where thought and action collide too late.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 623,
+        "completion_tokens_details": {
+          "reasoning_tokens": 390
+        },
+        "prompt_tokens": 212,
+        "prompt_tokens_details": {
+          "cached_tokens": 96
+        },
+        "total_tokens": 835
+      },
+      "timings": {
+        "cache_n": 96,
+        "draft_n": 700,
+        "draft_n_accepted": 331,
+        "predicted_ms": 6535.740352000001,
+        "predicted_n": 623,
+        "predicted_per_second": 95.1690193460121,
+        "predicted_per_token_ms": 10.507621144694536,
+        "prompt_ms": 794.2832530000001,
+        "prompt_n": 116,
+        "prompt_per_second": 146.0436180189739,
+        "prompt_per_token_ms": 6.8472694224137935
+      },
+      "wall_seconds": 7.331505623005796,
+      "wall_tokens_per_second": 84.97572422846758
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s first appearance is already shaped by mourning, suspicion, and a sense that the world has become too narrow for honest feeling. He wears grief as if it were a garment, yet the court demands that he stop looking backward and accept the new king’s authority. His melancholy is not merely sadness; it is an acute awareness that appearances have been made respectable. From the beginning, the play asks whether a sensitive mind can survive in a place where power is dressed in ceremony.\n\nThe ghost’s command gives the plot its shape, but it also places Hamlet in a moral trap. He is asked to avenge murder, yet he must decide whether the spirit is truly his father or a deceptive temptation. Revenge, which should be simple, becomes contaminated by doubt, theology, and the fear of damnation. Thus the external mission is transformed into an internal trial of conscience.\n\nHamlet’s relationship with Gertrude is one of the play’s most painful emotional centers. He does not simply accuse her of betrayal; he seems wounded by the speed with which she has moved from love to marriage. Her presence makes his disgust with the body, desire, and political convenience impossible to ignore. Yet Shakespeare avoids reducing her to a mere villain, leaving her motives partly veiled and humanly vulnerable.\n\nClaudius is not only a usurper but also a performer of legitimacy. He rules with skill, speaks with political polish, and understands the need to appear gracious before his court. His prayer scene shows that he knows his guilt, yet he cannot relinquish the benefits gained by it. This makes him a dangerous mirror for Hamlet, who also hesitates and also struggles with action.\n\nThe play-within-the-play is Hamlet’s attempt to convert private suspicion into public evidence. By staging a murder that echoes the ghost’s story, he tries to see whether Claudius’s face will betray him. The device also shows Hamlet’s belief that art can expose hidden truths without becoming mere spectacle. Yet the success of the trap does not calm him; it only deepens his need for decisive action.\n\nOphelia is drawn into Hamlet’s world of surveillance, suspicion, and emotional cruelty. Her father and brother instruct her to distance herself from him, turning affection into duty and obedience into control. Hamlet’s harsh treatment of her may be strategy, grief, or misogyny, but its effect is devastating. Her later madness gives voice to the grief and sexual shame that the court has suppressed.\n\nPolonius represents the court’s reliance on appearances, advice, and political management. He believes that language can guide conduct, even when it is hollow, self-serving, or dangerously mistaken. His spying on Hamlet and Laertes shows how surveillance has become a family and state practice. His death, accidentally caused by Hamlet, marks the point where political meddling becomes fatal.\n\nLaertes provides a sharp contrast to Hamlet’s hesitation. He reacts to his father’s death with immediate fury, demanding revenge without the same moral delay. His readiness to act makes him seem more decisive, but also easier to manipulate by Claudius. The comparison shows that Hamlet’s delay is not simply weakness, but a burden of conscience.\n\nHamlet’s famous soliloquies turn action into thought, and thought into suffering. The question of whether to act or endure becomes a meditation on death, sleep, dreams, and the unknown. His language often moves from anger to self-hatred, showing how the desire for revenge corrodes the self. Yet these speeches also make him one of Shakespeare’s most modern figures, because they dramatize interior division.\n\nThe graveyard scene shifts Hamlet’s attention from personal revenge to the universal fate of bodies and names. Yorick’s skull reminds him that even great men end in decay, and that identity is fragile. Hamlet’s earlier disgust with corruption becomes a broader meditation on mortality and equality before death. Here he begins to accept a role in events larger than his own grief.\n\nThe final scene brings together private guilt, public spectacle, and political consequence. Hamlet’s reconciliation with Laertes offers a brief glimpse of forgiveness, but it cannot undo the poison already in motion. Gertrude’s death, Claudius’s exposure, and Hamlet’s dying command all compress the tragedy into a single act of revelation. Shakespeare does not let revenge restore innocence; he lets it reveal the cost of a poisoned world.\n\nHamlet endures because it makes us feel the tragedy of intelligence trapped in an unjust situation. The prince is neither wholly heroic nor wholly paralyzed; he is a mind forced to judge a world that has already failed. His delay becomes meaningful because it exposes the gap between moral knowledge and political action. In the end, the play suggests that conscience may be both a gift and a wound.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 2769,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1792
+        },
+        "prompt_tokens": 478,
+        "prompt_tokens_details": {
+          "cached_tokens": 205
+        },
+        "total_tokens": 3247
+      },
+      "timings": {
+        "cache_n": 205,
+        "draft_n": 3096,
+        "draft_n_accepted": 1717,
+        "predicted_ms": 22228.456235999998,
+        "predicted_n": 2769,
+        "predicted_per_second": 124.52506690577539,
+        "predicted_per_token_ms": 8.030511645953757,
+        "prompt_ms": 2139.1056970000004,
+        "prompt_n": 273,
+        "prompt_per_second": 127.6234271092215,
+        "prompt_per_token_ms": 7.835552003663005
+      },
+      "wall_seconds": 24.370366779039614,
+      "wall_tokens_per_second": 113.62159729091778
+    }
+  ]
+}
