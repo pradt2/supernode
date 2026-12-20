@@ -497,6 +497,10 @@ bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
 }
 
 bool test_real_ple_table(const char* path, const GpuContext& ctx) {
+    if (path == nullptr || path[0] == '\0') {
+        std::puts("SKIP real IQ4_NL PLE table: SEPPIA_TEST_Q2_PLE_TABLE_GGUF is unset");
+        return true;
+    }
     gguf::File file(path);
     const gguf::TensorInfo& tensor = file.require("per_layer_token_embd.weight");
     if (tensor.storage != weights::Storage::iq4_nl || tensor.ne.size() != 2 ||
@@ -560,7 +564,8 @@ bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
 
     const bool q3_ok = test_real_q3_token_embedding(path, ctx);
     const bool q5_ok = test_real_q5_output_head(path, ctx);
-    const bool ple_table_ok = test_real_ple_table(path, ctx);
+    const bool ple_table_ok = test_real_ple_table(
+        std::getenv("SEPPIA_TEST_Q2_PLE_TABLE_GGUF"), ctx);
     constexpr int rows = 10240;
     constexpr int cols = 2560;
     constexpr std::size_t row_bytes = (cols / kq::k_qk_q2_0) * sizeof(kq::BlockQ2_0);
