@@ -588,8 +588,6 @@ void Inkling2Runtime::decode_pass(nn::Ctx& c, int m, const DecodeOut* out, const
     dense::mix(fp, p_cfg, c.stream);
     if (emit_logits) {
         dense::head(out->xf, m, weights_->unembed, out->logits, cfg_.facts, p_cfg, c.stream);
-        kernels::head::softcap_logits(out->logits, m * k_vocab_unpadded,
-                                      k_final_logit_softcap, c.stream);
     }
 }
 

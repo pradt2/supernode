@@ -944,10 +944,7 @@ void Inkling2Runtime::prefill_chunk(nn::Ctx& c, int max_chunk, int t_len, int po
             dump.write(reinterpret_cast<const char*>(host.data()),
                        static_cast<std::streamsize>(host.size() * sizeof(float)));
         };
-        dump_logits("SEPPIA_INKLING_DUMP_LOGITS_RAW_F32");
-        kernels::head::softcap_logits(scratch_->checkpoint_logits_dev, k_vocab_unpadded,
-                                      k_final_logit_softcap, c.stream);
-        dump_logits("SEPPIA_INKLING_DUMP_LOGITS_CAPPED_F32");
+        dump_logits("SEPPIA_INKLING_DUMP_LOGITS_F32");
     }
 }
 
