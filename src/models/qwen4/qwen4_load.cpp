@@ -1978,7 +1978,7 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, const ModelConfi
 std::unique_ptr<MtpWeights> load_mtp_weights(const RuntimeConfig& cfg, const ModelConfig& model,
                                              Stream stream) {
     log::progress("load", "done=0 total=0 label=mtp drafter");
-    checkpoint::Bundle bundle(cfg.model_path);
+    checkpoint::Bundle bundle(cfg.mtp_path.value_or(cfg.model_path));
     cuda::Uploader uploader;
 
     auto w = std::make_unique<MtpWeights>();
@@ -2081,7 +2081,7 @@ std::unique_ptr<MtpWeights> load_mtp_weights(const RuntimeConfig& cfg, const Mod
 
     uint64_t h = 14695981039346656037ULL;
     h = math::fnv1a64(&model, sizeof(model), h);
-    const std::string path_s = cfg.model_path.string();
+    const std::string path_s = cfg.mtp_path.value_or(cfg.model_path).string();
     h = math::fnv1a64(path_s, h);
     h = math::fnv1a64(&mtp_idx, sizeof(mtp_idx), h);
     w->hash = h;

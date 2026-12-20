@@ -238,7 +238,7 @@ draft::SharedWeights Qwen4Runtime::shared_drafter_weights() const noexcept {
 }
 
 bool Qwen4Runtime::has_native_mtp() const noexcept {
-    return weights_ != nullptr && weights_->has_mtp_tensors;
+    return (weights_ != nullptr && weights_->has_mtp_tensors) || cfg_.mtp_path.has_value();
 }
 
 std::unique_ptr<draft::Drafter> Qwen4Runtime::make_native_drafter(

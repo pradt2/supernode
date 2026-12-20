@@ -37,6 +37,14 @@ models::RuntimeConfig make_runtime_config(const ResolvedOptions& resolved, const
     cfg.model_path = resolved.options.model_path;
     cfg.vision_path = resolved.options.vision_path;
     cfg.ple_path = resolved.options.ple_path;
+    const auto drafter_kind = resolved.options.overrides.drafter;
+    const bool native_mtp_requested =
+        drafter_kind.has_value() && (*drafter_kind == draft::Kind::mtp ||
+                                     *drafter_kind == draft::Kind::hybrid);
+    if (native_mtp_requested && resolved.options.drafter.weights_path.has_value() &&
+        resolved.options.drafter.weights_path->extension() == ".gguf") {
+        cfg.mtp_path = resolved.options.drafter.weights_path;
+    }
     cfg.vision_disabled = resolved.options.overrides.has_vision.has_value() &&
                           !*resolved.options.overrides.has_vision;
     cfg.model = ModelConfig{};

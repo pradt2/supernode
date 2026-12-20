@@ -91,6 +91,88 @@ void verify_qwen4_config(const ModelConfig& cfg) {
     SEPPIA_TEST_CHECK(cfg.rms_norm_eps > 0.9e-6f && cfg.rms_norm_eps < 1.1e-6f);
 }
 
+void write_synthetic_qwen38_config(const std::filesystem::path& path) {
+    std::ofstream out(path / "config.json");
+    out << R"json({
+      "architectures": ["Qwen4ExpForConditionalGeneration"],
+      "model_type": "qwen4_exp",
+      "image_token_id": 248056,
+      "vision_config": {"model_type": "qwen4_exp"},
+      "text_config": {
+        "model_type": "qwen4_exp_text",
+        "hidden_size": 2560,
+        "num_hidden_layers": 48,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 2,
+        "head_dim": 256,
+        "moe_intermediate_size": 640,
+        "shared_expert_intermediate_size": 640,
+        "num_experts": 512,
+        "num_experts_per_tok": 10,
+        "vocab_size": 248320,
+        "full_attention_interval": 4,
+        "hc_count": 4,
+        "hc_lowrank": 320,
+        "linear_num_key_heads": 16,
+        "linear_num_value_heads": 48,
+        "linear_key_head_dim": 128,
+        "linear_conv_kernel_dim": 4,
+        "indexer_n_heads": 4,
+        "indexer_kv_heads": 1,
+        "indexer_head_dim": 128,
+        "indexer_budget": 2048,
+        "indexer_compress_ratio": 4,
+        "ple_layer_ids": [2],
+        "ple_embed_dim": 2560,
+        "ngram_size": 3,
+        "heads_per_ngram": 8,
+        "ple_conv_kernel_size": 4,
+        "ngram_vocab_size_base": 20000000,
+        "make_ngram_vocab_size_divisible_by": 128,
+        "partial_rotary_factor": 0.25,
+        "rope_parameters": {"rope_theta": 10000000, "partial_rotary_factor": 0.25},
+        "rms_norm_eps": 1e-6,
+        "eos_token_id": 248044,
+        "mtp": {"num_hidden_layers": 1}
+      }
+    })json";
+}
+
+void verify_qwen38_config(const ModelConfig& cfg) {
+    SEPPIA_TEST_EQ(cfg.hidden, 2560);
+    SEPPIA_TEST_EQ(cfg.num_layers, 48);
+    SEPPIA_TEST_EQ(cfg.full_visits, 12);
+    SEPPIA_TEST_EQ(cfg.q_heads, 24);
+    SEPPIA_TEST_EQ(cfg.kv_heads, 2);
+    SEPPIA_TEST_EQ(cfg.head_dim, 256);
+    SEPPIA_TEST_EQ(cfg.rotary_dim, 64);
+    SEPPIA_TEST_EQ(cfg.inter_size, 640);
+    SEPPIA_TEST_EQ(cfg.shared_inter_size, 640);
+    SEPPIA_TEST_EQ(cfg.experts, 512);
+    SEPPIA_TEST_EQ(cfg.top_k, 10);
+    SEPPIA_TEST_EQ(cfg.hc_count, 4);
+    SEPPIA_TEST_EQ(cfg.hc_lowrank, 320);
+    SEPPIA_TEST_EQ(cfg.gdn_k_heads, 16);
+    SEPPIA_TEST_EQ(cfg.gdn_v_heads, 48);
+    SEPPIA_TEST_EQ(cfg.gdn_head_dim, 128);
+    SEPPIA_TEST_EQ(cfg.gdn_conv_k, 4);
+    SEPPIA_TEST_EQ(cfg.indexer_q_heads, 4);
+    SEPPIA_TEST_EQ(cfg.indexer_kv_heads, 1);
+    SEPPIA_TEST_EQ(cfg.indexer_head_dim, 128);
+    SEPPIA_TEST_EQ(cfg.indexer_budget, 2048);
+    SEPPIA_TEST_EQ(cfg.ple_layer_idx, 1);
+    SEPPIA_TEST_EQ(cfg.ple_embed_dim, 2560);
+    SEPPIA_TEST_EQ(cfg.ple_ngram_size, 3);
+    SEPPIA_TEST_EQ(cfg.ple_heads_per_ngram, 8);
+    SEPPIA_TEST_EQ(cfg.ple_conv_k, 4);
+    SEPPIA_TEST_EQ(cfg.ple_vocab_base, 20000000);
+    SEPPIA_TEST_EQ(cfg.ple_vocab_divisor, 128);
+    SEPPIA_TEST_EQ(cfg.ple_eos_token_id, 248044);
+    SEPPIA_TEST_EQ(cfg.ple_image_token_id, 248056);
+    SEPPIA_TEST_CHECK(cfg.has_vision);
+    SEPPIA_TEST_CHECK(cfg.has_mtp);
+}
+
 void test_classify_and_detect() {
     SEPPIA_TEST_CHECK(models::classify_arch("qwen4_moe") == models::ArchFamily::qwen4);
     SEPPIA_TEST_CHECK(models::classify_arch("qwen4_moe_text") == models::ArchFamily::qwen4);
@@ -117,6 +199,14 @@ void test_classify_and_detect() {
     const models::DetectedModel gg = models::detect_model(gguf_path);
     SEPPIA_TEST_CHECK(gg.family == models::ArchFamily::qwen4);
     verify_qwen4_config(gg.config);
+
+    const std::filesystem::path qwen38_meta = tmp / "qwen38_meta";
+    std::filesystem::create_directories(qwen38_meta);
+    write_synthetic_qwen38_config(qwen38_meta);
+    const models::DetectedModel qwen38 = models::detect_model(qwen38_meta);
+    SEPPIA_TEST_CHECK(qwen38.family == models::ArchFamily::qwen4);
+    SEPPIA_TEST_EQ(qwen38.arch_name, std::string("qwen4_exp"));
+    verify_qwen38_config(qwen38.config);
     std::filesystem::remove_all(tmp);
 }
 
