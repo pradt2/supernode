@@ -1,0 +1,94 @@
+{
+  "label": "rustingstrata-inkling-q4xl-fp16-ngram-4090-20261220",
+  "base_url": "http://127.0.0.1:8191",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who inherits not only a throne but a grief that seems to unmake his reason. His famous delay is less a flaw than a way of testing whether truth can survive the theater of betrayal around him. He watches the world perform, then performs himself, until the line between actor and witness grows thin. In the end, Hamlet becomes a mirror for every mind that must choose between obedience, revenge, and self-knowledge.",
+      "usage": {
+        "completion_tokens": 411,
+        "prompt_tokens": 72,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 483
+      },
+      "timings": {
+        "cache_n": 0,
+        "predicted_ms": 3247.396379,
+        "predicted_n": 411,
+        "predicted_per_second": 126.56292981596627,
+        "predicted_per_token_ms": 7.901207734793187,
+        "prompt_ms": 133.68616799999998,
+        "prompt_n": 72,
+        "prompt_per_second": 538.5747910733743,
+        "prompt_per_token_ms": 1.8567523333333331
+      },
+      "wall_seconds": 3.3842691410100088,
+      "wall_tokens_per_second": 121.44424183631573
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet begins as a man of words, but his words become a pressure that tests his own inward life. The ghost gives him a command, yet the command arrives wrapped in uncertainty about what can be known. His soliloquies turn private doubt into a public language of self-questioning. In that language, grief is not simply mourning but an attempt to understand what remains after loss.\n\nThe play turns courtly ceremony into a field of suspicion, where smiling faces conceal appetite and fear. Claudius rules by performance, and Hamlet answers by watching the performance until it becomes visible. Ophelia’s suffering shows what happens when a mind is asked to love, obey, and endure at once. Polonius, too, is both comic and tragic, because his cleverness cannot save him from being caught in his own machinery.\n\nHamlet’s revenge is complicated by conscience, because action threatens to become another form of illusion. His famous skepticism toward death turns the world into a stage where meaning must be rebuilt rather than inherited. By the end, the theater of Denmark collapses into blood, and the language of identity is left scarred but not silenced. Hamlet remains a figure for anyone who must speak truth when speaking may destroy the speaker.",
+      "usage": {
+        "completion_tokens": 798,
+        "prompt_tokens": 199,
+        "prompt_tokens_details": {
+          "cached_tokens": 72
+        },
+        "total_tokens": 997
+      },
+      "timings": {
+        "cache_n": 72,
+        "predicted_ms": 7003.464959,
+        "predicted_n": 798,
+        "predicted_per_second": 113.94359858608382,
+        "predicted_per_token_ms": 8.776271878446115,
+        "prompt_ms": 146.989167,
+        "prompt_n": 127,
+        "prompt_per_second": 864.0092504231961,
+        "prompt_per_token_ms": 1.1573950157480315
+      },
+      "wall_seconds": 7.151930323976558,
+      "wall_tokens_per_second": 111.57826822287925
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince marked by inheritance, grief, and a restless need to know. His mourning is not only for a father but for a world that seems to have lost its center. He listens to the ghost, then hesitates, as if truth itself might be an illusion. That hesitation becomes the play’s central tension between action and thought.\n\nThe ghost speaks with urgency, but Hamlet must first decide what the urgency means. He is asked to avenge a death, yet he is also asked to trust a voice that may be more than human. His doubt does not make him weak; it makes him capable of seeing the danger in certainty. In that doubt, Hamlet becomes both victim and judge of the world around him.\n\nHis soliloquies turn private pain into a kind of philosophical theater. He asks whether life is worth enduring when it is filled with betrayal and fear. His language is restless because his mind cannot settle into a single answer. Each speech reveals a self that is divided by loyalty, suspicion, and longing.\n\nThe court of Denmark appears orderly, but its order is maintained by performance. Claudius speaks with smoothness, yet that smoothness hides guilt and desire. Hamlet reads the court not as a place of truth but as a stage of masks. In that reading, the world becomes less stable, and the self becomes more exposed.\n\nClaudius is both king and actor, using ritual to turn power into legitimacy. His public grief is real enough to be convincing, but it is also too convenient to be innocent. Hamlet’s suspicion is therefore not simple rage; it is a disciplined reading of appearance. The villain is not only a murderer but a master of illusion.\n\nOphelia is caught between love, duty, and the pressure of a court that wants her silenced. Her songs and tears show how private feeling can be crushed by public order. Hamlet’s cruelty toward her may be a defense as much as a wound. In her, the play shows how emotional life becomes vulnerable when it is exposed to politics.\n\nPolonius is comic in his fussiness, but he is also tragic in his inability to escape his own design. He speaks as if he can control events, yet he is continually misread and misused. His spying turns thought into tactic, and that tactic becomes a trap. He becomes a figure for the mind that wants to know everything and therefore understands little.\n\nThe play’s structure is built around deception, surveillance, and the need to distinguish truth from theater. Characters speak in code, and even their honesty can be mistaken for strategy. Hamlet’s intelligence makes him capable of seeing through these surfaces, but not of escaping their consequences. The world of the play is therefore a place where perception itself becomes dangerous.\n\nHamlet’s famous hesitation is often misunderstood as simple weakness. It is better read as a form of moral and intellectual testing. He wants to know whether revenge will restore order or merely multiply suffering. His delay is therefore a struggle to decide what kind of justice is possible.\n\nThe theme of death gives the play its darkest pressure. Hamlet cannot treat death as a simple ending, because it is also a test of meaning. The body decays, but the questions it leaves behind do not disappear. Death becomes the mirror in which every other value is measured.\n\nBy the end, the theater collapses into blood, and the language of identity is left scarred. Characters die not only by violence but by the failure of their roles to hold together. Hamlet’s final awareness is less a victory than a recognition that truth has cost too much. The play leaves the audience with a sense of both ruin and endurance.\n\nHamlet remains a figure for anyone who must speak truth when speech may destroy the speaker. His mind is restless because it cannot accept a world in which meaning is only given. He is both tragic and human, because he cannot separate grief from thought or thought from action. In that unresolved condition, he becomes a lasting image of the inner life.",
+      "usage": {
+        "completion_tokens": 2710,
+        "prompt_tokens": 505,
+        "prompt_tokens_details": {
+          "cached_tokens": 199
+        },
+        "total_tokens": 3215
+      },
+      "timings": {
+        "cache_n": 199,
+        "predicted_ms": 25648.661495000004,
+        "predicted_n": 2710,
+        "predicted_per_second": 105.65853506734814,
+        "predicted_per_token_ms": 9.464450736162362,
+        "prompt_ms": 159.314993,
+        "prompt_n": 306,
+        "prompt_per_second": 1920.723180146642,
+        "prompt_per_token_ms": 0.5206372320261438
+      },
+      "wall_seconds": 25.80929099698551,
+      "wall_tokens_per_second": 105.00094715180376
+    }
+  ]
+}

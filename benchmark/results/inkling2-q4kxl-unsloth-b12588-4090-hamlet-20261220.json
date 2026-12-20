@@ -1,0 +1,94 @@
+{
+  "label": "unsloth-b12588-inkling-q4xl-q8kv-4090-20261220",
+  "base_url": "http://127.0.0.1:8192",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is the brooding prince of Denmark, a mind stunned by his father’s death and the sudden marriage of his mother to his uncle. His outward play of madness becomes a mask through which he tests loyalty, conceals grief, and resists the impulse to avenge what seems both sacred and unbearable. Obsessed with doubt, memory, and the frailty of human purpose, he weighs action against reflection in a world where truth is easily disguised. In the end, his choices turn private sorrow into a public tragedy, revealing that the desire for justice can become as destructive as the sin it seeks to punish.",
+      "usage": {
+        "completion_tokens": 440,
+        "prompt_tokens": 72,
+        "total_tokens": 512,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 72,
+        "prompt_ms": 864.784,
+        "prompt_per_token_ms": 12.01088888888889,
+        "prompt_per_second": 83.25778460286037,
+        "predicted_n": 440,
+        "predicted_ms": 14265.098,
+        "predicted_per_token_ms": 32.4945284738041,
+        "predicted_per_second": 30.774411784622863
+      },
+      "wall_seconds": 15.133914211008232,
+      "wall_tokens_per_second": 29.073773900472432
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s melancholy is not merely a mood but a method of survival. He observes the court’s theater of grief, flattery, and fear, and learns how easily words can conceal appetite. His delay is often read as weakness, yet it also becomes a form of vigilance. In hesitating, he refuses to let a single righteous impulse erase the complexity of human choice.\n\nThe ghost gives him urgent knowledge, but not a simple map for action. Duty, revenge, conscience, and love collide, and the prince cannot tell where the sacred ends and the selfish begins. His soliloquies and encounters with Ophelia show a mind divided between certainty and doubt. What he wants to do is never as clean as what he knows he must do.\n\nThe play’s catastrophe grows from this inner fracture as much as from external politics. Hamlet’s certainty hardens into recklessness, and the people around him are consumed by the consequences. Yet his tragedy is not only defeat but recognition, for he understands that revenge can multiply the wound it seeks to close. In the end, he is both instrument and victim of a world that rewards appearance while punishing truth.",
+      "usage": {
+        "completion_tokens": 804,
+        "prompt_tokens": 242,
+        "total_tokens": 1046,
+        "prompt_tokens_details": {
+          "cached_tokens": 68
+        }
+      },
+      "timings": {
+        "cache_n": 68,
+        "prompt_n": 174,
+        "prompt_ms": 911.291,
+        "prompt_per_token_ms": 5.23730459770115,
+        "prompt_per_second": 190.93791116119874,
+        "predicted_n": 804,
+        "predicted_ms": 26215.737,
+        "predicted_per_token_ms": 32.64724408468244,
+        "predicted_per_second": 30.63045681302036
+      },
+      "wall_seconds": 27.146881182969082,
+      "wall_tokens_per_second": 29.616661839754872
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince shaped by loss, suspicion, and the pressure of inherited duty. His father’s death turns ordinary grief into a crisis of meaning, because the world around him seems too quickly rearranged. He watches Denmark perform mourning, courtship, and power with unnatural ease. The play’s central tension begins when he must decide whether to accept appearances or search beyond them.\n\nHis famous hesitation is often misread as simple indecision, but it is closer to a moral paralysis. Every action he contemplates risks becoming a new form of deception. He must distinguish revenge from obsession, truth from performance, and love from possession. That inability to choose cleanly gives his tragedy its depth.\n\nThe ghost forces him to confront a past that refuses to remain buried. It gives him knowledge, but it does not give him a simple direction. Hamlet is left to wonder whether the dead can command the living or only haunt them. This ambiguity turns private grief into a public investigation.\n\nHis feigned madness becomes a protective instrument rather than a mere disguise. By speaking in fragments, he can test others without fully surrendering his thoughts. The mask lets him observe Claudius, Gertrude, and the court with a disciplined distance. Yet the same mask also isolates him, because no one can fully trust what he says.\n\nOphelia represents both love and the pressure of social order. Hamlet’s words to her move between tenderness, contempt, and fear, and that instability wounds her. Her collapse shows how a mind trapped by duty can damage those who are meant to receive it. The tragedy is not only Hamlet’s but also the cost paid by those around him.\n\nClaudius appears as a ruler who has turned grief into governance. He speaks with fluency, but his language is designed to conceal appetite. His marriage to Gertrude is both a political act and a personal transgression. Hamlet’s hatred is therefore not only personal but political, aimed at a system that disguises corruption as order.\n\nGertrude is often treated as a pawn, yet she is also a witness to the strangeness of power. She must speak in a language shaped by duty, desire, and fear. Her confusion mirrors the wider disorder of a court that cannot tell truth from ceremony. Hamlet’s obsession with her complicates the idea that he is simply a righteous judge.\n\nPolonius embodies the court’s habit of turning life into a network of tests. His spying and advice reveal a world where suspicion is mistaken for wisdom. He believes that meaning can be uncovered through observation, but his methods often miss the person. Hamlet’s encounters with him show how intelligence can become a trap.\n\nThe play’s language moves from soliloquy to dialogue, from thought to action, and from doubt to crisis. Hamlet’s speeches slow the narrative, but the action keeps accelerating beneath them. That rhythm gives the tragedy its tension: reflection appears to delay, while events move toward catastrophe. The audience feels both the weight of thought and the urgency of consequence.\n\nRevenge is the play’s most explosive motive, but it is also its most dangerous. Hamlet wants justice, yet justice threatens to become another destructive force. Every attempt to punish Claudius risks repeating the pattern of violence. The tragedy lies in the difficulty of separating moral purpose from personal obsession.\n\nDeath is the final language through which Hamlet understands the world. He confronts the inevitability of decay, the emptiness of rank, and the fragility of reputation. The body that could command a kingdom becomes a thing that must be buried. This realization gives his despair both its force and its strange humility.\n\nBy the end, Hamlet’s insight is bitterly clear: power cannot secure meaning, and truth cannot protect the innocent. His choices destroy friendship, love, and order, but they also reveal the cost of inaction. The play leaves the audience with a difficult balance between judgment and pity. Hamlet survives as a figure who asks whether a person can act without becoming as corrupt as the world he hates.",
+      "usage": {
+        "completion_tokens": 2395,
+        "prompt_tokens": 535,
+        "total_tokens": 2930,
+        "prompt_tokens_details": {
+          "cached_tokens": 238
+        }
+      },
+      "timings": {
+        "cache_n": 238,
+        "prompt_n": 297,
+        "prompt_ms": 1006.335,
+        "prompt_per_token_ms": 3.3883333333333336,
+        "prompt_per_second": 295.13034923757994,
+        "predicted_n": 2395,
+        "predicted_ms": 78033.708,
+        "predicted_per_token_ms": 32.59553383458647,
+        "predicted_per_second": 30.679049623016763
+      },
+      "wall_seconds": 79.07587291102391,
+      "wall_tokens_per_second": 30.287367206111675
+    }
+  ]
+}
