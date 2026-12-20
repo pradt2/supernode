@@ -294,9 +294,8 @@ void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
 
     cache_limit_ = fitted_ctx_tokens;
     for (int il = 0; il < k_layers; ++il) {
-        const int cap = is_global_layer(il)
-                            ? std::min(fitted_ctx_tokens, 4096)
-                            : std::min(k_local_window, fitted_ctx_tokens);
+        const int cap = is_global_layer(il) ? fitted_ctx_tokens
+                                             : std::min(k_local_window, fitted_ctx_tokens);
         cache_capacity_[static_cast<std::size_t>(il)] = cap;
         const std::size_t bytes = static_cast<std::size_t>(cap) * k_kv_heads * k_head_dim *
                                   sizeof(__nv_bfloat16);
