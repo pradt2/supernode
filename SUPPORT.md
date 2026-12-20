@@ -73,6 +73,8 @@ Supernode's fixed-corpus PPL is 2.8124 (mean NLL 1.0341) against NInfer's 2.8105
 
 DSpark target IDs `[5, 23, 41]` refer to the residual entering those visits. Prompt prefill captured that state, while decode had captured the following visit's output. Commits `6477577` and `7956358` align both paths and retain FP32 taps through context mixing. The latest three-turn run passed structure checks but remains slower than no-draft; see [latest DSpark run](benchmark/results/inkling2-q4kxl-supernode-7956358-dspark-inputtap-f32-k8v4-4090-hamlet-20261220.json) and [prior BF16 context run](benchmark/results/inkling2-q4kxl-supernode-785c0b8-repeat-k8v4-4090-hamlet-20261220.json).
 
+Commit `50050c8` tested 16-bit DSpark context caches against FP8. Acceptance stayed at 0.06–0.09 tokens/round and speed at 135.7/139.0/137.6 wall tok/s, so this cache change did not close the gap; see [the trial](benchmark/results/inkling2-q4kxl-supernode-50050c8-dspark-bf16ctx-k8v4-4090-hamlet-20261220.json).
+
 ## Build and test evidence
 
 | Check | Result | Evidence |
