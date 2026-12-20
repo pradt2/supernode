@@ -104,8 +104,8 @@ void test_layer_mappings() {
         const std::string w2_gguf = gguf_name(TensorRole::experts_w2, l);
         SEPPIA_TEST_CHECK(w13_gguf == "blk." + ls + ".ffn_gate_up_exps.weight");
         SEPPIA_TEST_CHECK(w2_gguf == "blk." + ls + ".ffn_down_exps.weight");
-        SEPPIA_TEST_CHECK(gguf_scale_name(w13_gguf) == "blk." + ls + ".ffn_gate_up_exps.weight.scale");
-        SEPPIA_TEST_CHECK(gguf_scale_name(w2_gguf) == "blk." + ls + ".ffn_down_exps.weight.scale");
+        SEPPIA_TEST_CHECK(gguf_scale_name(w13_gguf) == "blk." + ls + ".ffn_gate_up_exps.scale");
+        SEPPIA_TEST_CHECK(gguf_scale_name(w2_gguf) == "blk." + ls + ".ffn_down_exps.scale");
         SEPPIA_TEST_CHECK(gguf_name(TensorRole::experts_w13_factor, l) == gguf_scale_name(w13_gguf));
         SEPPIA_TEST_CHECK(gguf_name(TensorRole::experts_w2_factor, l) == gguf_scale_name(w2_gguf));
         SEPPIA_TEST_CHECK(parse_gguf(gguf_scale_name(w13_gguf)) == TensorKey{TensorRole::experts_w13_factor, l});

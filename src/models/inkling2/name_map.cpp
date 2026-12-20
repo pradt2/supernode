@@ -86,13 +86,13 @@ inline constexpr auto k_layer_entries = std::to_array<LayerEntry>({
     {TensorRole::experts_w13_amax, "mlp.experts.w13_amax", "mlp.experts.w13_weight_amax", {}},
     {TensorRole::experts_w13_outer_scale_denom, "mlp.experts.w13_outer_scale_denom",
      "mlp.experts.w13_weight_outer_scale_denominator", {}},
-    {TensorRole::experts_w13_factor, "mlp.experts.w13_factor", {}, "ffn_gate_up_exps.weight.scale"},
+    {TensorRole::experts_w13_factor, "mlp.experts.w13_factor", {}, "ffn_gate_up_exps.scale"},
     {TensorRole::experts_w2, "mlp.experts.w2", "mlp.experts.w2_weight", "ffn_down_exps.weight"},
     {TensorRole::experts_w2_scale, "mlp.experts.w2_scale", "mlp.experts.w2_weight_scale", {}},
     {TensorRole::experts_w2_amax, "mlp.experts.w2_amax", "mlp.experts.w2_weight_amax", {}},
     {TensorRole::experts_w2_outer_scale_denom, "mlp.experts.w2_outer_scale_denom",
      "mlp.experts.w2_weight_outer_scale_denominator", {}},
-    {TensorRole::experts_w2_factor, "mlp.experts.w2_factor", {}, "ffn_down_exps.weight.scale"},
+    {TensorRole::experts_w2_factor, "mlp.experts.w2_factor", {}, "ffn_down_exps.scale"},
 });
 
 bool is_loop_controller_role(TensorRole role) noexcept {
@@ -247,6 +247,10 @@ std::string gguf_name(TensorRole role, int layer) {
 std::string gguf_scale_name(std::string_view tensor_name) {
     if (tensor_name.empty()) {
         throw std::invalid_argument("name_map: empty GGUF tensor name for scale");
+    }
+    constexpr std::string_view k_weight_suffix = ".weight";
+    if (tensor_name.ends_with(k_weight_suffix)) {
+        tensor_name.remove_suffix(k_weight_suffix.size());
     }
     return std::string(tensor_name) + ".scale";
 }
