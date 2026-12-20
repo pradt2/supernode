@@ -474,12 +474,18 @@ __device__ __forceinline__ uint64_t slot_mask(int e, int lo, int hi) {
 
 template <bool k_softcap = true>
 __device__ __forceinline__ float swiglu_act(float gate_f32, float up_f32) {
-    const float gate = round_bf16(gate_f32);
-    const float up = round_bf16(up_f32);
-    const float sig = 1.0f / (1.0f + expf(-gate));
     if constexpr (k_softcap) {
-        return __fmul_rn(__fmul_rn(tanhf(gate * 0.25f) * 4.0f, sig), tanhf(up * 0.04f) * 25.0f);
+        // Inkling's SiTU scales and caps the FP32 expert products, then rounds the
+        // activation result to BF16. Rounding gate/up here changes the recurrent
+        // loop's outputs and does not match the model's reference execution.
+        const float sig = 1.0f / (1.0f + expf(-gate_f32));
+        const float gate = tanhf(gate_f32 * 0.25f) * 4.0f;
+        const float up = tanhf(up_f32 * 0.04f) * 25.0f;
+        return __fmul_rn(__fmul_rn(gate, sig), up);
     } else {
+        const float gate = round_bf16(gate_f32);
+        const float up = round_bf16(up_f32);
+        const float sig = 1.0f / (1.0f + expf(-gate));
         return __fmul_rn(__fmul_rn(gate, sig), up);
     }
 }
