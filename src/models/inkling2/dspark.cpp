@@ -509,9 +509,11 @@ void Dspark::load_weights(const std::filesystem::path& weights_file, Stream stre
             mask_bf16[static_cast<std::size_t>(i)] =
                 f32_to_bf16(mask_values[static_cast<std::size_t>(i)]);
         }
-        mask_embed_ = static_cast<uint16_t*>(heap_.alloc(mask_bf16.size() * sizeof(uint16_t)));
-        copy_small_host_pinned(mask_embed_, mask_bf16.data(), mask_bf16.size() * sizeof(uint16_t),
+        auto* mask_embed =
+            static_cast<uint16_t*>(heap_.alloc(mask_bf16.size() * sizeof(uint16_t)));
+        copy_small_host_pinned(mask_embed, mask_bf16.data(), mask_bf16.size() * sizeof(uint16_t),
                                stream);
+        mask_embed_ = mask_embed;
         markov_out_ =
             persist_bf16({{"markov_head.markov_w2.weight", {vocab_, kd::k_rank}}});
         markov_out_bias_ =
