@@ -90,6 +90,7 @@ enum class TensorRole : uint8_t {
     experts_w2_amax,
     experts_w2_outer_scale_denom,
     experts_w2_factor,
+    loop_msg_query,
 };
 
 struct TensorKey {

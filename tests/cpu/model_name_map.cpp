@@ -52,7 +52,7 @@ void test_global_mappings() {
     constexpr Case cases[] = {
         {TensorRole::embed, "embed", "model.llm.embed.weight", "token_embd.weight"},
         {TensorRole::embed_norm, "embed_norm", "model.llm.embed_norm.weight", "token_embd_norm.weight"},
-        {TensorRole::final_query, "final_query", "model.llm.attn_res.output_query", "output_res_q.weight"},
+        {TensorRole::final_query, "final_query", "model.llm.attn_res.output_query", "output_res_query.weight"},
         {TensorRole::final_norm, "final_norm", "model.llm.norm.weight", "output_norm.weight"},
         {TensorRole::unembed, "unembed", "model.llm.unembed.weight", "output.weight"},
         {TensorRole::loop_cross_pass_queries, "loop.cross_pass_queries",
@@ -98,7 +98,7 @@ void test_layer_mappings() {
         SEPPIA_TEST_CHECK(safetensors_name(TensorRole::router_weight, l) == "model.llm.layers." + ls + ".mlp.gate.weight");
         SEPPIA_TEST_CHECK(gguf_name(TensorRole::router_weight, l) == "blk." + ls + ".ffn_gate_inp.weight");
         SEPPIA_TEST_CHECK(safetensors_name(TensorRole::router_bias, l) == "model.llm.layers." + ls + ".mlp.gate.bias");
-        SEPPIA_TEST_CHECK(gguf_name(TensorRole::router_bias, l) == "blk." + ls + ".ffn_gate_inp.bias");
+        SEPPIA_TEST_CHECK(gguf_name(TensorRole::router_bias, l) == "blk." + ls + ".exp_probs_b.bias");
 
         const std::string w13_gguf = gguf_name(TensorRole::experts_w13, l);
         const std::string w2_gguf = gguf_name(TensorRole::experts_w2, l);
@@ -138,8 +138,8 @@ void test_layer_mappings() {
             const std::string expected_st = "model.llm.attn_res.attn_queries." + std::to_string(l - 1);
             SEPPIA_TEST_CHECK(safetensors_name(TensorRole::attn_res_query, l) == expected_st);
             SEPPIA_TEST_CHECK(parse_safetensors(expected_st) == TensorKey{TensorRole::attn_res_query, l});
-            SEPPIA_TEST_CHECK(gguf_name(TensorRole::attn_res_query, l) == "blk." + ls + ".attn_res_attn_q.weight");
-            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".attn_res_attn_q.weight") ==
+            SEPPIA_TEST_CHECK(gguf_name(TensorRole::attn_res_query, l) == "blk." + ls + ".attn_res_query.weight");
+            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".attn_res_query.weight") ==
                   TensorKey{TensorRole::attn_res_query, l});
         }
 
@@ -150,8 +150,10 @@ void test_layer_mappings() {
                   "model.llm.layers." + ls + ".attn.k_sconv.weight_proj");
             SEPPIA_TEST_CHECK(safetensors_name(TensorRole::attn_k_sconv_static, l) ==
                   "model.llm.layers." + ls + ".attn.k_sconv.static_w");
-            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".attn_k_sconv.static_w") ==
+            SEPPIA_TEST_CHECK(gguf_name(TensorRole::attn_k_sconv_static, l) == "blk." + ls + ".attn_k_conv.weight");
+            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".attn_k_conv.weight") ==
                   TensorKey{TensorRole::attn_k_sconv_static, l});
+            SEPPIA_TEST_CHECK(gguf_name(TensorRole::attn_wk_dyn, l) == "blk." + ls + ".attn_k_conv_proj.weight");
             SEPPIA_TEST_THROWS((void)safetensors_name(TensorRole::attn_norm, l);, std::invalid_argument);
             SEPPIA_TEST_CHECK(!parse_safetensors("model.llm.layers." + ls + ".attn_norm.weight").has_value());
         } else {
@@ -159,7 +161,8 @@ void test_layer_mappings() {
                   "model.llm.layers." + ls + ".attn_norm.weight");
             SEPPIA_TEST_CHECK(safetensors_name(TensorRole::attn_k_sconv_weight, l) ==
                   "model.llm.layers." + ls + ".attn.k_sconv.weight");
-            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".attn_k_sconv.weight") ==
+            SEPPIA_TEST_CHECK(gguf_name(TensorRole::attn_k_sconv_weight, l) == "blk." + ls + ".attn_k_conv.weight");
+            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".attn_k_conv.weight") ==
                   TensorKey{TensorRole::attn_k_sconv_weight, l});
             SEPPIA_TEST_THROWS((void)safetensors_name(TensorRole::q_input_norm, l);, std::invalid_argument);
             SEPPIA_TEST_CHECK(!parse_safetensors("model.llm.layers." + ls + ".q_input_norm.weight").has_value());
@@ -180,10 +183,17 @@ void test_layer_mappings() {
                 SEPPIA_TEST_CHECK(parse_safetensors(st) == TensorKey{r, l});
                 SEPPIA_TEST_CHECK(parse_gguf(gg) == TensorKey{r, l});
             }
+            SEPPIA_TEST_CHECK(gguf_name(TensorRole::loop_msg_query, l) ==
+                              "blk." + ls + ".loop_msg_query.weight");
+            SEPPIA_TEST_CHECK(parse_gguf("blk." + ls + ".loop_msg_query.weight") ==
+                              TensorKey{TensorRole::loop_msg_query, l});
+            SEPPIA_TEST_THROWS((void)safetensors_name(TensorRole::loop_msg_query, l);,
+                               std::invalid_argument);
         } else {
             SEPPIA_TEST_THROWS((void)canonical_name(TensorRole::loop_attn_down, l);, std::invalid_argument);
             SEPPIA_TEST_CHECK(!parse_safetensors("model.llm.layers." + ls + ".controllers.attn.down_weight").has_value());
             SEPPIA_TEST_CHECK(!parse_gguf("blk." + ls + ".loop_attn_down.weight").has_value());
+            SEPPIA_TEST_CHECK(!parse_gguf("blk." + ls + ".loop_msg_query.weight").has_value());
         }
     }
 

@@ -773,24 +773,38 @@ std::unique_ptr<Weights> load_weights(const std::filesystem::path& model_path,
     }
 
     {
-        const std::vector<float> q = ld.host_f32(TensorRole::loop_cross_pass_queries);
-        const std::vector<float> kv = ld.host_f32(TensorRole::loop_cross_pass_kv_queries);
-        const std::size_t n = q.size() / (2 * k_hidden);
-        SEPPIA_CHECK(n == k_loop_end - k_loop_start && kv.size() == q.size(),
-                     "weights: cross-pass message queries shape mismatch");
-        std::vector<float> mq(n * 4 * k_hidden);
-        for (std::size_t i = 0; i < n; ++i) {
-            const float* rows[4] = {
-                &q[(2 * i) * k_hidden],
-                &kv[(2 * i) * k_hidden],
-                &kv[(2 * i + 1) * k_hidden],
-                &q[(2 * i + 1) * k_hidden],
-            };
-            for (std::size_t j = 0; j < 4; ++j) {
-                std::copy(rows[j], rows[j] + k_hidden, mq.begin() + (i * 4 + j) * k_hidden);
+        if (ld.is_gguf()) {
+            constexpr int k_loop_layers = k_loop_end - k_loop_start;
+            std::vector<float> mq(static_cast<std::size_t>(k_loop_layers) * 4 * k_hidden);
+            for (int i = 0; i < k_loop_layers; ++i) {
+                const std::vector<float> layer_q =
+                    ld.host_f32(TensorRole::loop_msg_query, k_loop_start + i);
+                SEPPIA_CHECK(layer_q.size() == static_cast<std::size_t>(4) * k_hidden,
+                             "weights: loop message query size mismatch");
+                std::copy(layer_q.begin(), layer_q.end(),
+                          mq.begin() + static_cast<std::ptrdiff_t>(i) * 4 * k_hidden);
             }
+            w->message_queries = ld.upload_f32(mq);
+        } else {
+            const std::vector<float> q = ld.host_f32(TensorRole::loop_cross_pass_queries);
+            const std::vector<float> kv = ld.host_f32(TensorRole::loop_cross_pass_kv_queries);
+            const std::size_t n = q.size() / (2 * k_hidden);
+            SEPPIA_CHECK(n == k_loop_end - k_loop_start && kv.size() == q.size(),
+                         "weights: cross-pass message queries shape mismatch");
+            std::vector<float> mq(n * 4 * k_hidden);
+            for (std::size_t i = 0; i < n; ++i) {
+                const float* rows[4] = {
+                    &q[(2 * i) * k_hidden],
+                    &kv[(2 * i) * k_hidden],
+                    &kv[(2 * i + 1) * k_hidden],
+                    &q[(2 * i + 1) * k_hidden],
+                };
+                for (std::size_t j = 0; j < 4; ++j) {
+                    std::copy(rows[j], rows[j] + k_hidden, mq.begin() + (i * 4 + j) * k_hidden);
+                }
+            }
+            w->message_queries = ld.upload_f32(mq);
         }
-        w->message_queries = ld.upload_f32(mq);
     }
 
     const checkpoint::TensorInfo& emb = ld.require_role(TensorRole::embed);
