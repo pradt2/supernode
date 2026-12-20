@@ -38,7 +38,8 @@ inline constexpr float k_default_spec_threshold = 0.8f;
 
 inline constexpr std::array<int, 5> k_decode_widths = {1, 2, 4, 6, 8};
 inline constexpr std::array<int, 4> k_verify_widths = {2, 4, 6, 8};
-inline constexpr std::array<int, 3> k_tap_visits = {5, 23, 41};
+// DSpark target_layer_ids [5, 23, 41] name the state entering these visits.
+inline constexpr std::array<int, 3> k_tap_input_visit_indices = {5, 23, 41};
 
 constexpr bool is_full_layer(int layer) noexcept {
     return layer == 5 || layer == 11 || layer == 17 || layer == 23;

@@ -398,7 +398,7 @@ void Inkling2Runtime::prefill_visit_attn(
             dense::block_residual_prefill(ap, c.stream);
         }
 
-        if (tap < 3 && v == k_tap_visits[static_cast<std::size_t>(tap)]) {
+        if (tap < 3 && v == k_tap_input_visit_indices[static_cast<std::size_t>(tap)]) {
             if (record_taps && !c.is_measuring()) {
                 dense::store_tap(hid, t_len, taps + static_cast<std::size_t>(tap) * k_hidden,
                                  static_cast<int64_t>(k_num_taps) * k_hidden, c.stream);

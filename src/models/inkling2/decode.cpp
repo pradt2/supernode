@@ -320,7 +320,8 @@ void Inkling2Runtime::decode_visit_attn(
     auto d_ws_buf = msgs ? c.alloc_ws(dense_wb.scratch_bytes) : nn::Workspace{};
     auto attn_out = c.alloc<uint16_t>(m, k_q_heads * k_head_dim);
 
-    const bool is_tap = (tap < 3 && v == k_tap_visits[static_cast<std::size_t>(tap)]);
+    const bool is_tap =
+        (tap < 3 && v == k_tap_input_visit_indices[static_cast<std::size_t>(tap)]);
     if (!c.is_measuring()) {
         dense::Mix msg_mix{};
         if (msgs) {
@@ -369,6 +370,14 @@ void Inkling2Runtime::decode_visit_attn(
             dense::mix_pair_gates(ap, msg_mix, g, cfg_.facts, p_cfg, c.stream);
         } else {
             dense::mix(ap, p_cfg, c.stream);
+        }
+
+        if (is_tap && record_taps) {
+            // DSpark taps the state entering this visit, which is the residual in hid.
+            CUDA_CHECK(cudaMemcpyAsync(
+                out->taps_f32 + static_cast<std::size_t>(tap) * m * k_hidden, hid,
+                static_cast<std::size_t>(m) * k_hidden * sizeof(float), cudaMemcpyDeviceToDevice,
+                c.stream));
         }
 
         const bool single = !layer.full && !msgs;
@@ -567,19 +576,12 @@ void Inkling2Runtime::decode_pass(nn::Ctx& c, int m, const DecodeOut* out, const
         auto proj_out = c.alloc<float>(m, r_rows);
         auto y = c.alloc<float>(m, k_hidden);
 
-        const int tap_before = tap;
         decode_visit_attn(c, v, l, p, m, layer, rb, out, bt, part.data, y2.data, hid, base, write,
                           prev_mlp_edit, msgs, history, record_taps, tap, pos_dev, tree_mask_dev,
                           pos_delta_dev, dense_wb, msgs_buf.data, proj_out.data, y.data);
         decode_visit_moe(c, v, m, r_rows, layer, out, bt, hid, boundary, msgs, history,
                          tree_mask_dev, dense_wb, msgs_buf.data, proj_out.data, y.data, part.data,
                          y2.data);
-        if (record_taps && !c.is_measuring() && tap > tap_before && tap_before < 3) {
-            float* dst = out->taps_f32 + static_cast<std::size_t>(tap_before) * m * k_hidden;
-            dense::Mix tap_mix = make_mix_args(m, nullptr, 0, part.data, y2.data, {}, nullptr,
-                                               nullptr, 1, nullptr, nullptr, dst);
-            dense::mix(tap_mix, p_cfg, c.stream);
-        }
         prev_v = v;
     }
 
