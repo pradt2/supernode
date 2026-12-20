@@ -1660,7 +1660,10 @@ int main() {
             ok &= test_dequant_and_quantize(ctx, qk_rng, fmt);
             ok &= test_dequant_rows_row_map(ctx, qk_rng, fmt);
         }
-        ok &= test_gemv(ctx, qk_rng, 1, 2560, 10240, weights::DenseFormat::q2_0);
+        // Qwen3.8 PLE key is [10240, 2560] (rows, cols) in the dense runtime.
+        // Exercise the BF16 path used by run_linear_bf16_prepared as well as float GEMV.
+        ok &= test_gemv(ctx, qk_rng, 1, 10240, 2560, weights::DenseFormat::q2_0);
+        ok &= test_gemv_bf16(ctx, qk_rng, 1, 10240, 2560, weights::DenseFormat::q2_0);
         ok &= test_gemv(ctx, qk_rng, 1, 256, 2560, weights::DenseFormat::q3_k);
 
         Rng rng(20261201);
