@@ -607,6 +607,51 @@ void Inkling2Runtime::prefill_visit_attn(
                 at.window = k_window;
             }
 
+            if (v == 5 && t_len == 23) {
+                auto dump_bf16 = [&](const char* env_name, const uint16_t* src,
+                                     std::size_t count) {
+                    const char* dump_path = std::getenv(env_name);
+                    if (dump_path == nullptr) return;
+                    std::vector<uint16_t> host(count);
+                    CUDA_CHECK(cudaMemcpyAsync(host.data(), src, count * sizeof(uint16_t),
+                                               cudaMemcpyDeviceToHost, c.stream));
+                    cuda::sync_download(c.stream);
+                    std::ofstream dump(dump_path, std::ios::binary | std::ios::trunc);
+                    dump.write(reinterpret_cast<const char*>(host.data()),
+                               static_cast<std::streamsize>(count * sizeof(uint16_t)));
+                };
+                auto dump_proj_segment = [&](const char* env_name, int offset, int width) {
+                    const char* dump_path = std::getenv(env_name);
+                    if (dump_path == nullptr) return;
+                    std::vector<uint16_t> host(static_cast<std::size_t>(t_len) * width);
+                    for (int row = 0; row < t_len; ++row) {
+                        CUDA_CHECK(cudaMemcpyAsync(
+                            host.data() + static_cast<std::size_t>(row) * width,
+                            proj.data + static_cast<std::size_t>(row) * r_rows + offset,
+                            static_cast<std::size_t>(width) * sizeof(uint16_t),
+                            cudaMemcpyDeviceToHost, c.stream));
+                    }
+                    cuda::sync_download(c.stream);
+                    std::ofstream dump(dump_path, std::ios::binary | std::ios::trunc);
+                    dump.write(reinterpret_cast<const char*>(host.data()),
+                               static_cast<std::streamsize>(host.size() * sizeof(uint16_t)));
+                };
+                dump_bf16("SEPPIA_INKLING_DUMP_LAYER5_Q_BF16", q.data,
+                          static_cast<std::size_t>(t_len) * k_q_heads * k_head_dim);
+                dump_bf16("SEPPIA_INKLING_DUMP_LAYER5_REL_BF16", rel16.data,
+                          static_cast<std::size_t>(t_len) * k_q_heads * k_d_rel);
+                dump_bf16("SEPPIA_INKLING_DUMP_LAYER5_K_BF16",
+                          static_cast<const uint16_t*>(at.k),
+                          static_cast<std::size_t>(t_len) * k_kv_dim);
+                dump_bf16("SEPPIA_INKLING_DUMP_LAYER5_V_BF16",
+                          static_cast<const uint16_t*>(at.v),
+                          static_cast<std::size_t>(t_len) * k_kv_dim);
+                dump_proj_segment("SEPPIA_INKLING_DUMP_LAYER5_GATE_BF16",
+                                  k_seg_begin[seg_index(Seg::gate)], k_q_heads * k_head_dim);
+                dump_proj_segment("SEPPIA_INKLING_DUMP_LAYER5_SINK_BF16",
+                                  k_seg_begin[seg_index(Seg::sink)], k_q_heads);
+            }
+
             dense::conv_state_update(state_->conv_k_at(v), proj.data + k_seg_begin[seg_index(Seg::k)], r_rows,
                                      t_len, k_kv_dim, c.stream);
             dense::conv_state_update(state_->conv_v_at(v), proj.data + k_seg_begin[seg_index(Seg::v)], r_rows,
@@ -654,6 +699,20 @@ void Inkling2Runtime::prefill_visit_attn(
                                static_cast<std::streamsize>(host.size() * sizeof(uint16_t)));
                 }
             }
+            if (v == 5 && t_len == 23) {
+                if (const char* dump_path =
+                        std::getenv("SEPPIA_INKLING_DUMP_LAYER5_RAW_ATTN_BF16")) {
+                    std::vector<uint16_t> host(static_cast<std::size_t>(t_len) * k_q_heads *
+                                               k_head_dim);
+                    CUDA_CHECK(cudaMemcpyAsync(host.data(), attn_out.data,
+                                               host.size() * sizeof(uint16_t),
+                                               cudaMemcpyDeviceToHost, c.stream));
+                    cuda::sync_download(c.stream);
+                    std::ofstream dump(dump_path, std::ios::binary | std::ios::trunc);
+                    dump.write(reinterpret_cast<const char*>(host.data()),
+                               static_cast<std::streamsize>(host.size() * sizeof(uint16_t)));
+                }
+            }
         }
     }
 
@@ -668,6 +727,18 @@ void Inkling2Runtime::prefill_visit_attn(
                                  c.stream);
         if (v == 0 && t_len == 23) {
             if (const char* dump_path = std::getenv("SEPPIA_INKLING_DUMP_ATTN_Y_F32")) {
+                std::vector<float> host(static_cast<std::size_t>(t_len) * k_hidden);
+                CUDA_CHECK(cudaMemcpyAsync(host.data(), y, host.size() * sizeof(float),
+                                           cudaMemcpyDeviceToHost, c.stream));
+                cuda::sync_download(c.stream);
+                std::ofstream dump(dump_path, std::ios::binary | std::ios::trunc);
+                dump.write(reinterpret_cast<const char*>(host.data()),
+                           static_cast<std::streamsize>(host.size() * sizeof(float)));
+            }
+        }
+        if (v == 5 && t_len == 23) {
+            if (const char* dump_path =
+                    std::getenv("SEPPIA_INKLING_DUMP_LAYER5_ATTN_Y_F32")) {
                 std::vector<float> host(static_cast<std::size_t>(t_len) * k_hidden);
                 CUDA_CHECK(cudaMemcpyAsync(host.data(), y, host.size() * sizeof(float),
                                            cudaMemcpyDeviceToHost, c.stream));
