@@ -603,26 +603,33 @@ weights::Dense load_stacked_dense(const checkpoint::Bundle& bundle,
         total_rows += row_counts[i];
     }
     if (fmt == weights::DenseFormat::q4_k) {
-        std::size_t total_bytes = 0;
-        for (const auto* t : entries) {
-            SEPPIA_CHECK(t->storage == weights::Storage::q4_k,
-                         "dflash2: Q4_K draft format expected Q4_K at " + t->name +
-                             ", got storage " + std::to_string(static_cast<int>(t->storage)));
-            total_bytes += t->bytes;
+        const bool all_q4k = std::all_of(entries.begin(), entries.end(), [](const auto* t) {
+            return t->storage == weights::Storage::q4_k;
+        });
+        if (all_q4k) {
+            std::size_t total_bytes = 0;
+            for (const auto* t : entries) total_bytes += t->bytes;
+            void* dst = heap.alloc(total_bytes, 256);
+            std::vector<cuda::UploadSlice> slices;
+            slices.reserve(entries.size());
+            std::size_t offset = 0;
+            for (const auto* t : entries) {
+                slices.push_back(cuda::UploadSlice{t->mapped, t->file_offset, t->bytes,
+                                                   static_cast<std::byte*>(dst) + offset,
+                                                   t->mapped == nullptr ? t->data : nullptr});
+                offset += t->bytes;
+            }
+            uploader.upload(slices, stream);
+            return weights::Dense{dst, nullptr, nullptr, nullptr, total_rows, cols, 0,
+                                  weights::DenseFormat::q4_k};
         }
-        void* dst = heap.alloc(total_bytes, 256);
-        std::vector<cuda::UploadSlice> slices;
-        slices.reserve(entries.size());
-        std::size_t offset = 0;
-        for (const auto* t : entries) {
-            slices.push_back(cuda::UploadSlice{t->mapped, t->file_offset, t->bytes,
-                                               static_cast<std::byte*>(dst) + offset,
-                                               t->mapped == nullptr ? t->data : nullptr});
-            offset += t->bytes;
-        }
-        uploader.upload(slices, stream);
-        return weights::Dense{dst, nullptr, nullptr, nullptr, total_rows, cols, 0,
-                              weights::DenseFormat::q4_k};
+        const bool all_bf16_convertible = std::all_of(entries.begin(), entries.end(), [](const auto* t) {
+            return t->storage == weights::Storage::bf16 || t->storage == weights::Storage::f16 ||
+                   t->storage == weights::Storage::f32;
+        });
+        SEPPIA_CHECK(all_bf16_convertible,
+                     "dflash2: mixed Q4_K and packed source tensors cannot be stacked");
+        fmt = weights::DenseFormat::bf16;
     }
     const std::size_t bf16_bytes =
         static_cast<std::size_t>(total_rows) * static_cast<std::size_t>(cols) * sizeof(uint16_t);
