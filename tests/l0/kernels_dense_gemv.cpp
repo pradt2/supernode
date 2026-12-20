@@ -471,8 +471,15 @@ bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
     const auto got = out.download();
 
     std::vector<int> check_rows{0, 1, 123, 10000, rows - 1};
-    check_rows.push_back(static_cast<int>(
-        std::distance(got.begin(), std::max_element(got.begin(), got.end()))));
+    std::vector<int> ranked_rows(static_cast<std::size_t>(rows));
+    std::iota(ranked_rows.begin(), ranked_rows.end(), 0);
+    constexpr std::size_t top_rows = 32;
+    std::partial_sort(ranked_rows.begin(), ranked_rows.begin() + top_rows,
+                      ranked_rows.end(), [&](int a, int b) {
+                          return got[static_cast<std::size_t>(a)] >
+                                 got[static_cast<std::size_t>(b)];
+                      });
+    check_rows.insert(check_rows.end(), ranked_rows.begin(), ranked_rows.begin() + top_rows);
     std::vector<double> ref;
     std::vector<float> selected;
     ref.reserve(check_rows.size());
@@ -486,7 +493,7 @@ bool test_real_q5_output_head(const char* path, const GpuContext& ctx) {
         ref.push_back(sum);
         selected.push_back(got[static_cast<std::size_t>(row)]);
     }
-    return OracleCheck{"real Q5_K output head GEMV", 1.0 / 64.0, 2e-5, 0.02}(selected, ref);
+    return check_dp4a_parity("real Q5_K output head GEMV", selected, ref);
 }
 
 bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
