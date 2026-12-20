@@ -1,7 +1,17 @@
 # Supernode
 
-Build one fast, efficient inference runtime by adapting selected techniques and code from existing engines. Keep model-specific backends inside this project, using a shared config, CLI, and HTTP API. Builds and runs must not depend on fetching or invoking other inference projects.
+Build one standalone, efficient inference runtime with shared config, CLI, and HTTP API. Model backends and model-specific runtime work, including scheduling, live in this project; builds and runs do not depend on external inference projects.
 
-## Hardware and workflow
+## Compatibility targets
 
-Work in this repository on this machine; use `workstation-01` over SSH for builds and tests. It has one RTX 4090; `/opt/inference-lab` is for experiments and `/opt/inference-prod` holds known-working personal configs. Qwen4 is in `src/models/qwen4`.
+Support Qwen4, Muse Glimmer 1.5, Inkling 2 Mini, and Qwen 3.8 Flash Next. Support Q2–Q6 quants from Unsloth, Ukisai Swift, and ISTA-DAS where available. A model/quant combination is compatible when it runs out of the box and matches or beats the fastest known framework for that combination.
+
+## Research and validation
+
+For each model, research likely frameworks and specialized branches, including Reddit discoveries. Benchmark up to five candidates on `workstation-01`, then port the best-performing useful techniques into Supernode. Keep the comparison tied to the same model, quant, and hardware.
+
+Work in this repository on this machine; use `workstation-01` over SSH for builds and tests. It has one RTX 4090; `/opt/inference-lab` is for experiments and `/opt/inference-prod` holds known-working personal configs. See `SUPPORT.md` for current compatibility and benchmark status.
+
+## Priority and resources
+
+Supernode is the lab's top-priority project. Install development tools on either machine as needed. If resources conflict, reclaim disk space by removing existing model files when needed. Root access on `workstation-01` and local sudo access are authorized; do not store credentials in the repository.
