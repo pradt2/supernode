@@ -128,7 +128,6 @@ ExpertMatrix make_expert_matrix(Rng& rng, int rows, int cols, weights::ExpertFor
         const std::size_t row_bytes =
             weights::storage_bytes(weights::Storage::q2_0, static_cast<std::size_t>(cols)).value();
         std::vector<uint8_t> raw(static_cast<std::size_t>(k_e_alloc) * rows * row_bytes);
-        std::vector<float> tmp(static_cast<std::size_t>(cols));
         for (int e = 0; e < k_e_alloc; ++e) {
             for (int r = 0; r < rows; ++r) {
                 const std::size_t row_idx = static_cast<std::size_t>(e) * rows + r;
@@ -139,10 +138,12 @@ ExpertMatrix make_expert_matrix(Rng& rng, int rows, int cols, weights::ExpertFor
                     for (uint8_t& q : blk.qs) q = static_cast<uint8_t>(rng.next() & 0xFFu);
                     std::memcpy(rp + static_cast<std::size_t>(b) * sizeof(blk), &blk,
                                 sizeof(blk));
-                }
-                model::dequant_row_f32(weights::Storage::q2_0, rp, cols, tmp.data());
-                for (int c = 0; c < cols; ++c) {
-                    m.decoded[row_idx * cols + c] = round_bf16_f32(tmp[static_cast<std::size_t>(c)]);
+                    float block_vals[kq::k_qk_q2_0];
+                    kq::dequant_block(blk, block_vals);
+                    for (int c = 0; c < kq::k_qk_q2_0; ++c) {
+                        m.decoded[row_idx * cols + b * kq::k_qk_q2_0 + c] =
+                            round_bf16_f32(block_vals[c]);
+                    }
                 }
             }
         }
