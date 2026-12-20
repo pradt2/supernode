@@ -602,14 +602,17 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
         const float d = quant_f16_to_f32(load_u16_unaligned(row_data +
                                       static_cast<std::size_t>(chunk32 >> 1) * sizeof(BlockQ2_0)));
         const uint8_t* qs = blk->qs + half * 8;
+        uint16_t packed[4];
+#pragma unroll
+        for (int p = 0; p < 4; ++p) {
+            packed[p] = load_u16_unaligned(qs + p * sizeof(uint16_t));
+        }
 #pragma unroll
         for (int i = 0; i < 16; ++i) {
-            const int j0 = 2 * i;
-            const int j1 = j0 + 1;
-            const uint8_t q0 = static_cast<uint8_t>(
-                (qs[j0 / 4] >> ((j0 % 4) * 2)) & 0x03u);
-            const uint8_t q1 = static_cast<uint8_t>(
-                (qs[j1 / 4] >> ((j1 % 4) * 2)) & 0x03u);
+            const uint16_t word = packed[i >> 2];
+            const int shift = (i & 3) * 4;
+            const uint8_t q0 = static_cast<uint8_t>((word >> shift) & 0x03u);
+            const uint8_t q1 = static_cast<uint8_t>((word >> (shift + 2)) & 0x03u);
             out_bf16x2[i] = pack_bf16x2((static_cast<int>(q0) - 1) * d,
                                         (static_cast<int>(q1) - 1) * d);
         }
