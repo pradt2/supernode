@@ -1,6 +1,6 @@
 # Support and compatibility tracker
 
-**Updated:** 2026-12-20 · **Repository checkpoint:** working tree after `a78d7d3`
+**Updated:** 2026-12-20 · **Repository checkpoint:** `b6220c7`
 
 A model/quant combination is compatible only after Supernode loads and serves it out of the box, then matches or beats the fastest known framework on `workstation-01` with the same model, quant, and workload. Source presence or compilation alone does not pass this gate.
 
@@ -9,7 +9,7 @@ A model/quant combination is compatible only after Supernode loads and serves it
 | Model | Supernode implementation | Runtime evidence | Compatibility |
 |---|---|---|---|
 | Qwen4 | Seppia runtime in `src/models/qwen4` | Existing lab results for Seppia, Strata, and NInfer; Supernode run pending | Not passed |
-| Muse Glimmer 1.5 | Native dense backend and CUDA attention kernels in `src/models/muse_glimmer`; DFlash2 GGUF integration in progress | Q4_K loads and generates; plain decode measured at 43.4 tok/s weighted over 9 prompts × 3 seeds (BF16 KV, 262144 context) | Not passed |
+| Muse Glimmer 1.5 | Native dense backend, CUDA attention kernels, and DFlash2 GGUF drafter in `src/models/muse_glimmer` and `src/models/common` | Q4_K loads and generates; full 15-token DFlash block runs, but did not improve sampled decode in the first controlled comparison | Not passed |
 | Inkling 2 Mini | Seppia runtime in `src/models/inkling2` | Existing lab candidate artifacts; Supernode run pending | Not passed |
 | Qwen 3.8 Flash Next | No Supernode backend yet | Existing lab Seppia, Strata, and Adamant artifacts; candidate reproduction pending | Not passed |
 
@@ -29,7 +29,7 @@ At most five candidates are tracked per model. The lab already has some older re
 | Model | Candidate frameworks researched | Candidate results on RTX 4090 | Current reference |
 |---|---|---|---|
 | Qwen4 | [Seppia](https://github.com/sfumato-ai/seppia), [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), [Strata](https://github.com/Niko1221/Strata), llama.cpp with Unsloth GGUF | Historical lab files for Seppia, Strata, NInfer; exact settings/revisions need confirmation | Seppia remains the workhorse pending reproduction |
-| Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, vLLM | Fresh stock and Turbo runs completed on this 4090; details below | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
+| Muse Glimmer 1.5 | [Glimmer Turbo](https://github.com/NevermindNilas/glimmer-turbo), stock llama.cpp, [official Meta Muse inference](https://github.com/meta-models/muse-inference), vLLM | Turbo and stock completed; Meta's `cuda-int4-text` benchmark is running; Supernode full-block DFlash measured below | Glimmer Turbo: 222 tok/s vs stock 121 tok/s |
 | Inkling 2 Mini | [NInfer All RTX 4090](https://github.com/spk-c/ninfer-all-rtx4090), Seppia, vLLM, llama.cpp with Unsloth GGUF, Xolotl | Historical lab files exist; controlled rerun pending | NInfer is the first candidate to reproduce |
 | Qwen 3.8 Flash Next | [Strata](https://github.com/Niko1221/Strata), [Adamant](https://github.com/nixcat-dev/adamant), [Lean-QwenFlash](https://github.com/MaxDevv/lean-qwenflash), NInfer All RTX 4090, llama.cpp | Historical lab files for Seppia, Strata, Adamant; controlled rerun pending | Strata is the first candidate to reproduce |
 
@@ -40,8 +40,9 @@ At most five candidates are tracked per model. The lab already has some older re
 | Stock llama.cpp | 1.1.1-dev; exact revision not recorded | Same Q4_K target and DFlash2 drafter files as Turbo | RTX 4090, 262144 context, Q4_0 K/V, DFlash nmax 8, 9 fixed prompts × 3 seeds | 121 tok/s |
 | Glimmer Turbo | `e922afc` | Same target and drafter files; Turbo uses its specialized DFlash tree path | Same context, KV quant, nmax, prompts, and seeds | 222 tok/s |
 | Supernode | `a78d7d3` | Same Q4_K target; no drafter | 262144 context, BF16 KV, same 9 prompts × 3 seeds; weighted 16270 tokens / 374.927 decode seconds | 43.4 tok/s |
+| Supernode | `b6220c7` | Same Q4_K target and DFlash2 GGUF drafter; full 15-token block, adaptive drafting | 262144 context, BF16 KV, first 8 prompts × 3 seeds, temperature 1, top-p 0.95, top-k 64 | 42.3 tok/s; mean 1.63 accepted drafts per round |
 
-Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.19 accepted tokens/step versus 3.02 for stock. Supernode's run is a plain decode baseline with BF16 KV, so it is not a same-settings parity comparison. Stock Q8 cache with nmax 15 hit a CUDA illegal memory access on the long-context prompt; the stable comparison uses Q4_0 cache and nmax 8.
+Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.19 accepted tokens/step versus 3.02 for stock. Supernode's full-block DFlash run did not beat its plain decode baseline (43.7 tok/s on the first 8 prompts × 3 seeds), so the current speculative path is not a performance pass. The official Meta run uses the artifact's fixed `q4_gs32_zpf16` KV and 15 draft tokens; results are pending. Stock Q8 cache with nmax 15 hit a CUDA illegal memory access on the long-context prompt; the stable stock comparison uses Q4_0 cache and nmax 8.
 
 ## Build and test evidence
 
@@ -52,12 +53,14 @@ Turbo was about 1.84× faster than stock on this workload. Tree stats showed 4.1
 | Muse GGUF family/config registry | Passed | Commit `4228323`; built and ran `test_models_registry` from a GitHub clone on workstation |
 | Native Muse CUDA build | Passed | Commit `a78d7d3`; clean clone at `/opt/inference-lab/supernode`, `sm89` Release build |
 | Muse Q4_K model load and generation smoke | Passed | 262144 context; short arithmetic prompt returned `4`; model uses its embedded chat template |
-| Muse comparative decode baseline | Captured | 9 prompts × 3 seeds, 262144 context; 43.4 tok/s weighted, BF16 KV, no drafter |
+| Muse plain decode baseline | Captured | First 8 prompts × 3 seeds, 262144 context; 43.7 tok/s weighted, BF16 KV, no drafter |
+| Muse DFlash2 full-block smoke and sampling benchmark | Ran; no speedup | Greedy output matched plain decode on the short smoke; first 8 prompts × 3 seeds, 42.3 tok/s weighted, 1.63 accepted drafts/round |
+| Official Muse inference comparison | In progress | `0.1.0rc7`, official `cuda-int4-text` artifact, 262144 context, fixed Q4 KV, DFlash 15 |
 | Model quality and compatibility checks | Pending | Required per model/quant |
 | Supernode comparison against fastest candidate | Pending | Required per model/quant |
 
 ## Next gates
 
-1. Finish DFlash2 GGUF loading and tap/verification wiring for Muse, then compare against Glimmer Turbo.
+1. Finish the official Muse inference comparison, profile Supernode's target and draft paths, and port the Turbo tree-verification idea if its results justify it.
 2. Reproduce likely Qwen4, Inkling 2 Mini, and Qwen 3.8 Flash Next candidates with recorded revisions/settings.
 3. Inventory Q2–Q6 files per source and model, then run load, quality, and comparative checks before marking compatibility.
