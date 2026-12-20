@@ -231,7 +231,8 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, Stream stream,
 
 bool is_global_layer(int layer) noexcept { return ((layer + 1) % 4) == 0; }
 
-constexpr std::array<int, 8> k_verify_widths{1, 2, 3, 4, 5, 6, 7, 8};
+constexpr std::array<int, 16> k_verify_widths{1,  2,  3,  4,  5,  6,  7,  8,
+                                               9,  10, 11, 12, 13, 14, 15, 16};
 
 }  // namespace
 
@@ -589,7 +590,21 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
     head_layer.w = weights_->unembed;
     head_layer.facts = &cfg_.facts;
     head_layer.paths = &cfg_.profile.precision.paths;
-    auto logits = head_layer(c, final_norm);
+    nn::Tensor<float> logits{};
+    if (output_rows <= kernels::dense::k_max_decode_m) {
+        logits = head_layer(c, final_norm);
+    } else {
+        logits = c.alloc<float>(output_rows, k_vocab);
+        for (int row = 0; row < output_rows;) {
+            const int rows = std::min(kernels::dense::k_max_decode_m, output_rows - row);
+            nn::Tensor<const __nv_bfloat16> input_chunk{
+                final_norm.data + static_cast<std::size_t>(row) * k_hidden, rows, k_hidden};
+            nn::Tensor<float> logits_chunk{
+                logits.data + static_cast<std::size_t>(row) * k_vocab, rows, k_vocab};
+            head_layer.forward(c, input_chunk, logits_chunk);
+            row += rows;
+        }
+    }
     kernels::attn::muse_finish_logits(logits.data, output_rows * k_vocab, logit_scale_,
                                       logit_softcap_, stream_.get());
     if (emit_all_logits) {
@@ -848,7 +863,7 @@ SpecStats MuseGlimmerRuntime::run_spec_decode(
                                         reinterpret_cast<int32_t*>(token_stage_.data()), stream_.get())
                 : 0;
         const int width = drafted + 1;
-        std::array<int32_t, 9> batch_tokens{};
+        std::array<int32_t, 17> batch_tokens{};
         batch_tokens[0] = anchor;
         if (drafted > 0) {
             std::copy_n(reinterpret_cast<const int32_t*>(token_stage_.data()), drafted,
@@ -860,16 +875,37 @@ SpecStats MuseGlimmerRuntime::run_spec_decode(
         const float* target_logits = run_step(width);
         nn::Ctx verify_ctx = nn::Ctx::over(scratch_.data(), scratch_.bytes(), stream_.get());
         auto* accept_dev = static_cast<head::AcceptResult*>(verify_result_.data());
-        draft::Proposal verify_proposal = proposal;
-        verify_proposal.max_tokens = drafted;
-        sampler.verify(verify_ctx, {target_logits, width, k_vocab}, verify_proposal, rng,
-                       accept_dev, k_vocab);
         head::AcceptResult accepted{};
-        CUDA_CHECK(cudaMemcpyAsync(&accepted, accept_dev, sizeof(accepted), cudaMemcpyDeviceToHost,
-                                   stream_.get()));
-        cuda::sync_download(stream_.get());
-        const int accepted_drafts = std::clamp(accepted.accepted, 0, drafted);
-        std::array<int32_t, 9> emitted{};
+        int accepted_drafts = 0;
+        int verify_offset = 0;
+        do {
+            const int chunk_drafts = std::min(7, drafted - verify_offset);
+            draft::Proposal verify_proposal = proposal;
+            verify_proposal.max_tokens = chunk_drafts;
+            if (verify_offset > 0) {
+                verify_proposal.tokens_dev += verify_offset;
+                if (verify_proposal.sparse_ids_dev != nullptr) {
+                    verify_proposal.sparse_ids_dev +=
+                        static_cast<std::size_t>(verify_offset) *
+                        static_cast<std::size_t>(verify_proposal.sparse_stride_elems);
+                    verify_proposal.sparse_probs_dev +=
+                        static_cast<std::size_t>(verify_offset) *
+                        static_cast<std::size_t>(verify_proposal.sparse_stride_elems);
+                }
+            }
+            const float* chunk_logits =
+                target_logits + static_cast<std::size_t>(verify_offset) * k_vocab;
+            sampler.verify(verify_ctx, {chunk_logits, chunk_drafts + 1, k_vocab},
+                           verify_proposal, rng, accept_dev, k_vocab);
+            CUDA_CHECK(cudaMemcpyAsync(&accepted, accept_dev, sizeof(accepted),
+                                       cudaMemcpyDeviceToHost, stream_.get()));
+            cuda::sync_download(stream_.get());
+            accepted_drafts += std::clamp(accepted.accepted, 0, chunk_drafts);
+            if (accepted.accepted < chunk_drafts) break;
+            verify_offset += chunk_drafts;
+        } while (verify_offset < drafted);
+
+        std::array<int32_t, 17> emitted{};
         if (accepted_drafts > 0) {
             std::copy_n(batch_tokens.data() + 1, accepted_drafts, emitted.data());
         }
