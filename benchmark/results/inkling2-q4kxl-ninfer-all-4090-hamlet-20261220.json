@@ -1,0 +1,158 @@
+{
+  "label": "ninfer-all-inkling-q4kxl-rk4v4-dspark7-4090-20261220",
+  "base_url": "http://127.0.0.1:8193",
+  "config": {
+    "context": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "seed": 42,
+    "vision": false
+  },
+  "records": [
+    {
+      "step": "one",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet is a prince who turns the private wound of his father’s death into a public reckoning with grief, guilt, and deception. His famous hesitation is not mere weakness but a tormented search for truth, as he tests love, loyalty, and the meaning of action against a court built on appearances. In his soliloquies, language becomes both wound and instrument, where the skull of a friend and the image of a drowned world force him to ask what remains when everything is already decaying. By the end, his revenge and his doubt are inseparable, leaving him a figure who neither escapes the world’s corruption nor fully becomes its judge.",
+      "quality": {
+        "paragraph_count": 1,
+        "sentence_counts": [
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 446,
+        "completion_tokens_details": {
+          "reasoning_tokens": 291
+        },
+        "prompt_tokens": 72,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 518
+      },
+      "timings": {
+        "cache_n": 0,
+        "draft_n": 609,
+        "draft_n_accepted": 162,
+        "predicted_ms": 2649.810336,
+        "predicted_n": 446,
+        "predicted_per_second": 167.9365477424117,
+        "predicted_per_token_ms": 5.954629968539326,
+        "prompt_ms": 47.490405,
+        "prompt_n": 72,
+        "prompt_per_second": 1516.0957250206645,
+        "prompt_per_token_ms": 0.6595889583333334
+      },
+      "wall_seconds": 2.701451435976196,
+      "wall_tokens_per_second": 165.0964344797979
+    },
+    {
+      "step": "three",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s world begins as a court of mourning, where the funeral rite is already corrupted by political haste. His mother’s marriage to Claudius turns intimacy into evidence, and the dead father’s ghost gives that evidence a voice. The prince is therefore caught between duty to the dead and fear of the living, a conflict that makes action feel both necessary and dangerous. His delay is not a simple flaw but a way of refusing to let grief become theater.\n\nThe play’s language is built from double meanings, as words slip between love, insult, accusation, and self-protection. In the scenes with Ophelia, Hamlet’s affection and contempt are tangled so tightly that the audience cannot decide whether he is wounded, cruel, or revealing a deeper wound. His wit sharpens the tragedy by making every insult sound like a question and every question sound like an indictment. The result is a drama in which speech itself becomes a battlefield.\n\nAs the plot tightens, Hamlet’s revenge becomes entangled with the deaths of those around him, so that justice appears less like a clean act than a chain of errors. The duel, the poison, and the final revelations strip away the illusion that one man can restore order by himself. Yet his persistence gives the ending its force, because he refuses to accept a world where truth is always swallowed by power. In the end, Hamlet remains both victim and witness, a figure who shows that mourning, doubt, and action can coexist only at great cost.",
+      "quality": {
+        "paragraph_count": 3,
+        "sentence_counts": [
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 928,
+        "completion_tokens_details": {
+          "reasoning_tokens": 583
+        },
+        "prompt_tokens": 249,
+        "prompt_tokens_details": {
+          "cached_tokens": 71
+        },
+        "total_tokens": 1177
+      },
+      "timings": {
+        "cache_n": 71,
+        "draft_n": 1099,
+        "draft_n_accepted": 448,
+        "predicted_ms": 4662.740682,
+        "predicted_n": 928,
+        "predicted_per_second": 198.8101125972075,
+        "predicted_per_token_ms": 5.02992522330097,
+        "prompt_ms": 66.332798,
+        "prompt_n": 178,
+        "prompt_per_second": 2683.438741721705,
+        "prompt_per_token_ms": 0.3726561685393258
+      },
+      "wall_seconds": 4.730022741947323,
+      "wall_tokens_per_second": 196.1935598681599
+    },
+    {
+      "step": "twelve",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences.",
+      "finish_reason": "stop",
+      "text": "Hamlet’s grief is not a single emotion but a pressure that rearranges his sense of time and identity. The death of his father gives him a debt, yet the speed of his mother’s remarriage makes that debt feel grotesque. He cannot simply mourn, because mourning is interrupted by politics, desire, and suspicion. His mind turns the loss into a question that will not stay settled.\n\nThe ghost is the play’s first great disturbance, forcing Hamlet to hear a truth that the court would rather bury. It names murder, not merely loss, and so converts private sorrow into public obligation. Hamlet’s obedience to it is complicated by fear, doubt, and the possibility that the voice is false. The ghost therefore gives him purpose, but also makes that purpose unstable.\n\nHamlet’s delay is often read as indecision, but it is better understood as a moral and intellectual struggle. He wants proof before action, yet the world offers him signs that are ambiguous, staged, or self-serving. His hesitation protects him from rash violence, but it also allows corruption to spread. The cost of thought is that time keeps moving without him.\n\nThe court around Hamlet is a place where appearance outranks reality. Claudius speaks with confidence, yet his confidence is built on a lie that everyone can feel even if not all can name. Hamlet learns that loyalty, mourning, and friendship may all be performances. The tragedy grows from the gap between what people say and what they do.\n\nLanguage becomes one of Hamlet’s instruments because words can wound, accuse, deceive, and reveal. His irony lets him speak without fully surrendering his meaning, but that same distance can isolate him from the people he loves. When he speaks to Ophelia, the line between tenderness and cruelty is deliberately unstable. Speech is therefore both his power and his prison.\n\nOphelia’s role shows how the male drama of revenge consumes the lives of those around it. She is treated as both object and mirror, used to reflect Hamlet’s desire, doubt, and anger. Her suffering is not a side effect but a consequence of the court’s moral confusion. Her silence and collapse expose the cost of a world that cannot bear truth.\n\nHamlet’s madness is not simple insanity but a way of disorienting the court and himself. His jokes, insults, and strange questions blur the boundary between reason and torment. The madness lets him survive in a place where clear speech would be dangerous. It also makes it harder to judge what he truly intends.\n\nThe theme of revenge is central, but it is complicated by the fact that Hamlet does not want to become the man he hates. Claudius’s crime demands punishment, yet Hamlet cannot imagine that punishment will restore peace. His revenge is therefore both a duty and a temptation, a way of answering evil while risking the same corruption. The play turns revenge into a moral test rather than a simple remedy.\n\nDeath is the play’s deepest language, and it enters through Hamlet’s father, Ophelia’s fall, and the duel at the end. The dead are not simply gone; they keep speaking through ghosts, skulls, and memories. Hamlet’s fear of death is linked to his fear of what remains after life, including guilt and unfinished purpose. In that sense, the play asks what it means to live when death is already present.\n\nThe skull scene gives Hamlet a close encounter with mortality and social rank. He sees that the powerful and the lowly are reduced to the same dust, which makes aristocratic pride feel absurd. The image also connects personal grief with a larger meditation on time, decay, and oblivion. Death becomes a way of stripping away false distinctions.\n\nPolitical theater is woven through the play, from the public funeral to the staged trial of Hamlet’s sanity and the final confrontation. Characters perform grief, loyalty, love, and guilt in front of one another, and Hamlet often exposes those performances. The drama becomes a contest between truth and appearance, between private feeling and public image. This is why the final revelations feel both shocking and inevitable.\n\nBy the end, Hamlet’s choices have consequences that reach far beyond his own life. His revenge helps bring down the court, but it also destroys the people he loves and the order he wanted to preserve. His death does not restore innocence, yet it gives his doubt a final weight. The play leaves the audience with the unsettling thought that truth, grief, and action can coexist only at enormous cost.",
+      "quality": {
+        "paragraph_count": 12,
+        "sentence_counts": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "passed": true
+      },
+      "usage": {
+        "completion_tokens": 2518,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1487
+        },
+        "prompt_tokens": 616,
+        "prompt_tokens_details": {
+          "cached_tokens": 248
+        },
+        "total_tokens": 3134
+      },
+      "timings": {
+        "cache_n": 248,
+        "draft_n": 3136,
+        "draft_n_accepted": 1162,
+        "predicted_ms": 13466.937965,
+        "predicted_n": 2518,
+        "predicted_per_second": 186.90217527856564,
+        "predicted_per_token_ms": 5.35039251688518,
+        "prompt_ms": 97.931045,
+        "prompt_n": 368,
+        "prompt_per_second": 3757.7460753124815,
+        "prompt_per_token_ms": 0.26611697010869567
+      },
+      "wall_seconds": 13.5658645129879,
+      "wall_tokens_per_second": 185.61294030242433
+    }
+  ],
+  "provenance": {
+    "framework": "NInfer-all",
+    "source_revision": "06df21e774fd",
+    "runtime_package": "ninfer-all release 2026-12-20.1, CUDA 13.4, sm89",
+    "target_model": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "drafter_model": "dspark-Inkling-2-Mini-Q8_0.gguf",
+    "drafter_sha256": "3da00cf7c31bbe5662b3c0d373ecf782d74d32ef43990acc158ce60c2add72e0",
+    "converted_target": "Inkling-2-Mini-UD-Q4_K_XL-ninfer-v3.ninfer",
+    "converted_target_sha256": "1e3975bd706e4cd322cb7d9af91992dbafb508902c0e8ec30df9a6e0209f7828",
+    "kv_cache": "rk4v4",
+    "drafting": "DSpark DFlash2, n_max=7",
+    "sampling": "temperature 0.6, top_p 0.95, seed 42, gumbel sampling",
+    "device": "RTX 4090"
+  }
+}

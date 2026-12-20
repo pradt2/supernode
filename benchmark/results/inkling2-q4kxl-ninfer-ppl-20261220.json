@@ -1,0 +1,213 @@
+{
+  "artifact": {
+    "architecture": "Inkling2ForCausalLM",
+    "formats": [
+      "fp32",
+      "gguf_nvfp4",
+      "gguf_q8_0"
+    ],
+    "name": "Inkling-2-Mini-UD-Q4_K_XL",
+    "path": "/opt/inference-lab/models/ninfer/Inkling-2-Mini-UD-Q4_K_XL-ninfer-v3.ninfer",
+    "prefill_signature": "inkling2"
+  },
+  "corpus": {
+    "id": "custom-inkling-ppl.txt",
+    "mode": "custom",
+    "source": "/tmp/inkling-ppl.txt",
+    "stream_count": 1
+  },
+  "domains": [
+    {
+      "domain": "custom",
+      "mean_nll": 1.0333540530469179,
+      "perplexity": 2.8104765312620406,
+      "scored_tokens": 2723,
+      "total_nll": 2813.8230864467573
+    }
+  ],
+  "execution": {
+    "context_tokens": 768,
+    "device": 0,
+    "fast_prefill": false,
+    "fast_prefill_kernel": false,
+    "kv_dtype": "bf16",
+    "loop_adapter": null,
+    "loop_cd_mode": "hidden",
+    "loop_cd_omega": "auto",
+    "loop_cd_ref": "artifact",
+    "loop_kv": "per-pass",
+    "loop_passes": 0,
+    "prefill_chunk_tokens": 1024,
+    "purpose": "causal_scoring",
+    "qsa_indexer_dtype": "fp32",
+    "rope_scaling_factor": 1.0,
+    "rope_scaling_original_context": 0,
+    "rope_yarn": false,
+    "rope_yarn_factor": 1.0,
+    "score_tile_tokens": 1024,
+    "stride_tokens": 256,
+    "windows": "sliding"
+  },
+  "metric": {
+    "log_base": "natural",
+    "name": "fixed-window truncated-context causal perplexity"
+  },
+  "overall": {
+    "mean_nll": 1.0333540530469179,
+    "perplexity": 2.8104765312620406,
+    "scored_tokens": 2723,
+    "total_nll": 2813.8230864467573
+  },
+  "schema_version": 4,
+  "streams": [
+    {
+      "domain": "custom",
+      "id": "inkling-ppl.txt",
+      "input_tokens": 2724,
+      "mean_nll": 1.0333540530469179,
+      "path": "/tmp/inkling-ppl.txt",
+      "perplexity": 2.8104765312620406,
+      "scored_tokens": 2723,
+      "seconds": 1.742145959,
+      "total_nll": 2813.8230864467573,
+      "unscored_tokens": 1,
+      "windows": [
+        {
+          "first_target": 1,
+          "index": 0,
+          "input_begin": 0,
+          "input_end": 768,
+          "mean_nll": 1.0820059866388314,
+          "perplexity": 2.9505924675335278,
+          "scored_tokens": 767,
+          "seconds": 0.19588115,
+          "target_begin": 1,
+          "target_end": 768,
+          "total_nll": 829.8985917519838
+        },
+        {
+          "first_target": 512,
+          "index": 1,
+          "input_begin": 256,
+          "input_end": 1024,
+          "mean_nll": 1.1127758198733249,
+          "perplexity": 3.0427929277265093,
+          "scored_tokens": 256,
+          "seconds": 0.193595109,
+          "target_begin": 768,
+          "target_end": 1024,
+          "total_nll": 284.87060988757116
+        },
+        {
+          "first_target": 512,
+          "index": 2,
+          "input_begin": 512,
+          "input_end": 1280,
+          "mean_nll": 0.9887339810295679,
+          "perplexity": 2.6878294743042423,
+          "scored_tokens": 256,
+          "seconds": 0.193386662,
+          "target_begin": 1024,
+          "target_end": 1280,
+          "total_nll": 253.11589914356938
+        },
+        {
+          "first_target": 512,
+          "index": 3,
+          "input_begin": 768,
+          "input_end": 1536,
+          "mean_nll": 0.931539202474868,
+          "perplexity": 2.538413304266533,
+          "scored_tokens": 256,
+          "seconds": 0.19355709,
+          "target_begin": 1280,
+          "target_end": 1536,
+          "total_nll": 238.4740358335662
+        },
+        {
+          "first_target": 512,
+          "index": 4,
+          "input_begin": 1024,
+          "input_end": 1792,
+          "mean_nll": 1.0526510492239984,
+          "perplexity": 2.865236942596481,
+          "scored_tokens": 256,
+          "seconds": 0.193310432,
+          "target_begin": 1536,
+          "target_end": 1792,
+          "total_nll": 269.4786686013436
+        },
+        {
+          "first_target": 512,
+          "index": 5,
+          "input_begin": 1280,
+          "input_end": 2048,
+          "mean_nll": 1.0649826211166435,
+          "perplexity": 2.9007885711553554,
+          "scored_tokens": 256,
+          "seconds": 0.193805048,
+          "target_begin": 1792,
+          "target_end": 2048,
+          "total_nll": 272.63555100586075
+        },
+        {
+          "first_target": 512,
+          "index": 6,
+          "input_begin": 1536,
+          "input_end": 2304,
+          "mean_nll": 0.989274335459253,
+          "perplexity": 2.689282247337744,
+          "scored_tokens": 256,
+          "seconds": 0.194179775,
+          "target_begin": 2048,
+          "target_end": 2304,
+          "total_nll": 253.25422987756878
+        },
+        {
+          "first_target": 512,
+          "index": 7,
+          "input_begin": 1792,
+          "input_end": 2560,
+          "mean_nll": 0.9494793024663343,
+          "perplexity": 2.5843636371390906,
+          "scored_tokens": 256,
+          "seconds": 0.193691678,
+          "target_begin": 2304,
+          "target_end": 2560,
+          "total_nll": 243.06670143138157
+        },
+        {
+          "first_target": 604,
+          "index": 8,
+          "input_begin": 1956,
+          "input_end": 2724,
+          "mean_nll": 1.0306634080116588,
+          "perplexity": 2.8029247007401388,
+          "scored_tokens": 164,
+          "seconds": 0.190735825,
+          "target_begin": 2560,
+          "target_end": 2724,
+          "total_nll": 169.02879891391206
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "load_seconds": 4.287705444,
+    "read_and_tokenize_seconds": 0.000346997,
+    "score_seconds": 1.742162299,
+    "scored_tokens_per_second": 1563.0001875043445,
+    "total_seconds": 6.11506906
+  },
+  "provenance": {
+    "framework": "NInfer-all",
+    "source_revision": "06df21e774fd",
+    "runtime_package": "ninfer-all release 2026-12-20.1, CUDA 13.4, sm89",
+    "converted_target": "Inkling-2-Mini-UD-Q4_K_XL-ninfer-v3.ninfer",
+    "converted_target_sha256": "1e3975bd706e4cd322cb7d9af91992dbafb508902c0e8ec30df9a6e0209f7828",
+    "source_target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "corpus_sha256": "16b18246e4e0573bc25c104a47b40c33ed89bab3ef7a8aed4a6f0251b239e4d8",
+    "corpus_token_ids_fnv1a64": "19094e4e612a12b1",
+    "device": "RTX 4090"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "model": "/opt/inference-lab/models/inkling2-q4xl/mainline/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+  "corpus": "/tmp/inkling-ppl.txt",
+  "mode": "decode",
+  "prefill_eval_stride": 0,
+  "prefill_tail_tokens": 0,
+  "prefill_tokens_processed": 4189,
+  "corpus_token_ids_fnv1a64": "a5708888bc6436d1",
+  "vocab_size": 200058,
+  "window": 768,
+  "stride": 256,
+  "docs": 1,
+  "tokens": 2723,
+  "sum_nll": 15571.877173648296,
+  "mean_nll": 5.718647511438963,
+  "ppl": 304.49282128062595,
+  "elapsed_s": 16.806962725,
+  "tok_per_s": 162.0161860625534,
+  "domains": [
+    {
+      "domain": "default",
+      "docs": 1,
+      "tokens": 2723,
+      "sum_nll": 15571.877173648296,
+      "mean_nll": 5.718647511438963,
+      "ppl": 304.49282128062595
+    }
+  ],
+  "documents": [
+    {
+      "index": 0,
+      "id": "inkling-ppl.txt",
+      "domain": "default",
+      "total_tokens": 2724,
+      "token_ids_fnv1a64": "19094e4e612a12b1",
+      "eval_start": 1,
+      "scored_tokens": 2723,
+      "sum_nll": 15571.877173648296,
+      "mean_nll": 5.718647511438963,
+      "ppl": 304.49282128062595
+    }
+  ],
+  "provenance": {
+    "framework": "Supernode",
+    "revision": "dc14aec",
+    "target_model": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    "target_sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+    "corpus_sha256": "16b18246e4e0573bc25c104a47b40c33ed89bab3ef7a8aed4a6f0251b239e4d8",
+    "kv_dtype": "bf16",
+    "command_options": "--ctx 768 --window 768 --stride 256 --add-bos --no-vision",
+    "device": "RTX 4090"
+  }
+}
