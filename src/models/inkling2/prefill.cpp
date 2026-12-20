@@ -612,8 +612,16 @@ void Inkling2Runtime::prefill_visit_attn(
             dense::conv_state_update(state_->conv_v_at(v), proj.data + k_seg_begin[seg_index(Seg::v)], r_rows,
                                      t_len, k_kv_dim, c.stream);
 
-            at.rel = rel16.data;
-            at.rel_proj = layer.rel_proj;
+            nn::Tensor<uint16_t> rel_logits;
+            if (std::getenv("SEPPIA_INKLING_DIAGNOSTIC_MATERIALIZE_REL") != nullptr) {
+                rel_logits = c.alloc<uint16_t>(t_len, k_q_heads * k_rel_extent);
+                attn::rel_logits(rel16.data, layer.rel_proj, t_len, rel_logits.data, c.stream);
+                at.rel = rel_logits.data;
+                at.rel_proj = nullptr;
+            } else {
+                at.rel = rel16.data;
+                at.rel_proj = layer.rel_proj;
+            }
             gpu::Paths attn_paths = paths;
             attn_paths.sliding_prefill = gpu::SlidingPrefillPath::whole_chunk;
             attn::prefill(at, cfg_.facts, attn_paths, c.stream);
