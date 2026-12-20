@@ -1,5 +1,6 @@
 #include "l0_common.h"
 
+#include "core/host/gguf.h"
 #include "kernels/common/quant_blocks.cuh"
 #include "kernels/dense/dense.h"
 #include "models/common/nvfp4_reorder.h"
@@ -398,6 +399,53 @@ bool test_gemv_bf16(const GpuContext& ctx, Rng& rng, int m, int rows, int k,
                   static_cast<int>(weights::name_of(fmt).size()), weights::name_of(fmt).data());
     if (is_dp4a_gguf(fmt, k)) return check_dp4a_parity(what, got, ref);
     return OracleCheck{what, 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
+}
+
+bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
+    const char* path = std::getenv("SEPPIA_TEST_Q2_PLE_GGUF");
+    if (path == nullptr || path[0] == '\0') return true;
+
+    constexpr int rows = 10240;
+    constexpr int cols = 2560;
+    constexpr std::size_t row_bytes = (cols / kq::k_qk_q2_0) * sizeof(kq::BlockQ2_0);
+    gguf::File file(path);
+    const gguf::TensorInfo& tensor = file.require("blk.1.ple_key.weight");
+    if (tensor.storage != weights::Storage::q2_0 || tensor.ne.size() != 2 ||
+        tensor.ne[0] != cols || tensor.ne[1] != rows || tensor.bytes != rows * row_bytes) {
+        std::printf("FAIL real Q2_0 PLE key: unexpected storage or shape in %s\n", path);
+        return false;
+    }
+
+    std::vector<uint8_t> raw(tensor.bytes);
+    file.read_bytes(tensor.name, raw.data(), raw.size());
+    DeviceArray<uint8_t> d_raw(raw);
+    const weights::Dense w{d_raw.get(), nullptr, nullptr, nullptr, rows, cols, 0,
+                           weights::DenseFormat::q2_0};
+    const std::vector<float> x = randn_bf16(rng, cols, 0.5);
+    DeviceArray<uint16_t> dx(to_bf16(x));
+    DeviceArray<uint16_t> out(rows);
+    dense::gemv_bf16(dx.get(), 1, cols, w, out.get(), ctx.facts, ctx.paths, ctx.stream.get());
+    ctx.sync();
+
+    const auto got = bf16_download(out);
+    std::vector<double> ref(rows), rnd(rows);
+    for (int r = 0; r < rows; ++r) {
+        const uint8_t* row = raw.data() + static_cast<std::size_t>(r) * row_bytes;
+        double sum = 0.0;
+        for (int k = 0; k < cols; ++k) {
+            const uint8_t* block = row + static_cast<std::size_t>(k / kq::k_qk_q2_0) *
+                                             sizeof(kq::BlockQ2_0);
+            uint16_t scale_bits = 0;
+            std::memcpy(&scale_bits, block, sizeof(scale_bits));
+            const int shift = (k & 3) * 2;
+            const int code = (block[2 + ((k & 63) >> 2)] >> shift) & 3;
+            const float weight = f16_to_f32(scale_bits) * static_cast<float>(code - 1);
+            sum += static_cast<double>(weight) * static_cast<double>(x[k]);
+        }
+        ref[r] = sum;
+        rnd[r] = rbf(sum);
+    }
+    return OracleCheck{"real Q2_0 PLE key BF16 GEMV", 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
 }
 
 bool test_dequant_and_quantize(const GpuContext& ctx, Rng& rng, weights::DenseFormat fmt) {
@@ -1653,6 +1701,7 @@ int main() {
         bool ok = true;
 
         Rng qk_rng(20261220);
+        ok &= test_real_q2_ple_key(ctx, qk_rng);
         for (auto fmt : {weights::DenseFormat::q2_0, weights::DenseFormat::q3_k}) {
             ok &= test_proj(ctx, qk_rng, 1, fmt, false, true);
             ok &= test_proj(ctx, qk_rng, 3, fmt, true, false);
