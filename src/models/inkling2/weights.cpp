@@ -539,6 +539,9 @@ class Loader {
                 if (bundle_.contains(sc_name)) gguf_sc = bundle_.read_f32(sc_name);
                 std::vector<float> factors(k_experts);
                 resolve_nvfp4_factors(gguf_sc, k_experts, factors);
+                // GGUF stores the final expert multiplier. The NVFP4 GEMM path divides its
+                // factor by 64, so convert to that path's Amax/denominator convention here.
+                for (float& factor : factors) factor *= 64.0f;
                 out_fac = upload_f32(factors);
                 out_fmt = weights::ExpertFormat::nvfp4;
                 return;
