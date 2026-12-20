@@ -1620,15 +1620,16 @@ int main() {
             run_gemv_bench(ctx);
             return;
         }
-        Rng rng(20261201);
         bool ok = true;
 
+        Rng qk_rng(20261220);
         for (auto fmt : {weights::DenseFormat::q2_0, weights::DenseFormat::q3_k}) {
-            ok &= test_proj(ctx, rng, 1, fmt, false, true);
-            ok &= test_proj(ctx, rng, 3, fmt, true, false);
-            ok &= test_gemv(ctx, rng, 2, 256, k_h, fmt);
+            ok &= test_proj(ctx, qk_rng, 1, fmt, false, true);
+            ok &= test_proj(ctx, qk_rng, 3, fmt, true, false);
+            ok &= test_gemv(ctx, qk_rng, 2, 256, k_h, fmt);
         }
 
+        Rng rng(20261201);
         for (auto fmt : {weights::DenseFormat::bf16, weights::DenseFormat::fp8,
                          weights::DenseFormat::int8, weights::DenseFormat::int4,
                          weights::DenseFormat::q4_k, weights::DenseFormat::q6_k,
