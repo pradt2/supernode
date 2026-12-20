@@ -116,13 +116,13 @@ bool test_fp32_path(const GpuContext& ctx, Rng& rng) {
     const auto initial = randn(rng, std::size_t(2) * k_h, 1.0);
     const auto delta = randn(rng, std::size_t(2) * k_h, 0.2);
     const auto norm = randn_bf16(rng, k_h, 0.3);
-    DeviceArray<float> d_res(initial), d_delta(delta), d_norm_in(std::size_t(2) * k_h);
-    DeviceArray<uint16_t> d_norm(to_bf16(norm));
+    DeviceArray<float> d_res(initial), d_delta(delta);
+    DeviceArray<uint16_t> d_norm(to_bf16(norm)), d_norm_in(std::size_t(2) * k_h);
     kd::add_rmsnorm_f32(d_res.get(), d_delta.get(), d_norm.get(), d_norm_in.get(), 2,
                         ctx.stream.get());
     const auto got_res = d_res.download();
     const auto got_norm = bf16_download(d_norm_in);
-    std::vector<float> res_ref(initial.size());
+    std::vector<double> res_ref(initial.size());
     std::vector<double> norm_ref(initial.size());
     for (int r = 0; r < 2; ++r) {
         double ss = 0.0;
