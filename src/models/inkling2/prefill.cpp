@@ -622,9 +622,25 @@ void Inkling2Runtime::prefill_visit_attn(
                 at.rel = rel16.data;
                 at.rel_proj = layer.rel_proj;
             }
+            nn::Tensor<float> attn_diag;
+            if (std::getenv("SEPPIA_INKLING_DUMP_ATTN_SOFTMAX_F32") != nullptr) {
+                attn_diag = c.alloc<float>(t_len, k_q_heads * 4);
+                at.aux = attn_diag.data;
+            }
             gpu::Paths attn_paths = paths;
             attn_paths.sliding_prefill = gpu::SlidingPrefillPath::whole_chunk;
             attn::prefill(at, cfg_.facts, attn_paths, c.stream);
+            if (attn_diag.data != nullptr && v == 0 && t_len == 23) {
+                std::vector<float> host(static_cast<std::size_t>(t_len) * k_q_heads * 4);
+                CUDA_CHECK(cudaMemcpyAsync(host.data(), attn_diag.data,
+                                           host.size() * sizeof(float),
+                                           cudaMemcpyDeviceToHost, c.stream));
+                cuda::sync_download(c.stream);
+                std::ofstream dump("/tmp/inkling-attn-softmax.f32",
+                                   std::ios::binary | std::ios::trunc);
+                dump.write(reinterpret_cast<const char*>(host.data()),
+                           static_cast<std::streamsize>(host.size() * sizeof(float)));
+            }
             if (v == 0 && t_len == 23) {
                 if (const char* dump_path = std::getenv("SEPPIA_INKLING_DUMP_RAW_ATTN_BF16")) {
                     std::vector<uint16_t> host(static_cast<std::size_t>(t_len) * k_q_heads *
