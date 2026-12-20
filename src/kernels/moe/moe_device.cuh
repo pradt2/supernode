@@ -499,6 +499,7 @@ __host__ __device__ constexpr int expert_block_qk(ExpertFormat fmt) noexcept {
         case ExpertFormat::int8:   return 1;
         case ExpertFormat::q4_0:   return 32;
         case ExpertFormat::q5_0:   return 32;
+        case ExpertFormat::q5_1:   return 32;
         case ExpertFormat::q8_0:   return 32;
         case ExpertFormat::q4_k:   return 256;
         case ExpertFormat::q5_k:   return 256;
@@ -522,6 +523,7 @@ __host__ __device__ constexpr std::size_t expert_row_bytes(ExpertFormat fmt,
         case ExpertFormat::int8:   return c;
         case ExpertFormat::q4_0:   return (c / 32) * sizeof(BlockQ4_0);
         case ExpertFormat::q5_0:   return (c / 32) * sizeof(BlockQ5_0);
+        case ExpertFormat::q5_1:   return (c / 32) * sizeof(BlockQ5_1);
         case ExpertFormat::q8_0:   return (c / 32) * sizeof(BlockQ8_0);
         case ExpertFormat::q4_k:   return (c / 256) * sizeof(BlockQ4_K);
         case ExpertFormat::q5_k:   return (c / 256) * sizeof(BlockQ5_K);
@@ -593,6 +595,7 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
         };
         if constexpr (k_fmt == ExpertFormat::q4_0) dq32(BlockQ4_0{});
         else if constexpr (k_fmt == ExpertFormat::q5_0) dq32(BlockQ5_0{});
+        else if constexpr (k_fmt == ExpertFormat::q5_1) dq32(BlockQ5_1{});
         else if constexpr (k_fmt == ExpertFormat::q8_0) dq32(BlockQ8_0{});
         else if constexpr (k_fmt == ExpertFormat::iq4_nl) dq32(BlockIQ4_NL{});
         else if constexpr (k_fmt == ExpertFormat::mxfp4) dq32(BlockMXFP4{});
@@ -2238,6 +2241,7 @@ inline void dispatch_expert_format(ExpertFormat fmt, Fn&& fn) {
         case ExpertFormat::int8:   fn(std::integral_constant<ExpertFormat, ExpertFormat::int8>{}); return;
         case ExpertFormat::q4_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q4_0>{}); return;
         case ExpertFormat::q5_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q5_0>{}); return;
+        case ExpertFormat::q5_1:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q5_1>{}); return;
         case ExpertFormat::q8_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q8_0>{}); return;
         case ExpertFormat::q4_k:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q4_k>{}); return;
         case ExpertFormat::q5_k:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q5_k>{}); return;

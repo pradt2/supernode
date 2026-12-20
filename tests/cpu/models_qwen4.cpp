@@ -1,4 +1,5 @@
 #include "core/host/os.h"
+#include "kernels/common/quant_blocks.cuh"
 #include "models/common/registry.h"
 #include "models/qwen4/arch.h"
 #include "models/qwen4/ple.h"
@@ -21,6 +22,21 @@ namespace {
 
 using namespace seppia;
 namespace q4 = seppia::models::qwen4;
+
+void test_q5_1_block_decode() {
+    kernels::BlockQ5_1 block{};
+    block.d = 0x3C00;
+    block.m = 0x4000;
+    for (uint8_t& q : block.qs) q = 0x21;
+    block.qh[0] = 1;
+
+    std::array<float, 32> values{};
+    kernels::dequant_block(block, values.data());
+    SEPPIA_TEST_CHECK(values[0] == 19.0f);
+    SEPPIA_TEST_CHECK(values[1] == 3.0f);
+    SEPPIA_TEST_CHECK(values[16] == 4.0f);
+    SEPPIA_TEST_CHECK(weights::storage_bytes(weights::Storage::q5_1, 32) == 24);
+}
 
 void write_synthetic_qwen4_gguf(const std::filesystem::path& path) {
     test::GgufWriter w;
@@ -379,6 +395,7 @@ void test_ple_host_table_gather_and_pretouch() {
 }  // namespace
 
 int main() {
+    test_q5_1_block_decode();
     test_classify_and_detect();
     test_layer_pattern();
     test_ple_hash_parity();
