@@ -1,6 +1,7 @@
 #include "engine/cuda/session.h"
 
 #include "models/inkling2/inkling2.h"
+#include "models/muse_glimmer/muse_glimmer.h"
 #include "models/qwen4/qwen4.h"
 
 #include <mutex>
@@ -25,6 +26,7 @@ void register_builtin_models() {
     static std::once_flag once;
     std::call_once(once, [] {
         models::inkling2::register_family();
+        models::muse_glimmer::register_family();
         models::qwen4::register_family();
     });
 }

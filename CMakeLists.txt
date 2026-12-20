@@ -297,6 +297,7 @@ if(SEPPIA_ENABLE_CUDA)
     src/kernels/attn/dispatch.cpp
     src/kernels/attn/gqa_decode.cu
     src/kernels/attn/gqa_prefill.cu
+    src/kernels/attn/muse_glimmer.cu
     src/kernels/attn/prefill.cu
     src/kernels/attn/prefill_lb.cu
     src/kernels/attn/prefill_seal.cu
@@ -417,6 +418,15 @@ if(SEPPIA_ENABLE_CUDA)
     seppia_kernels_control
   )
 
+  seppia_static_library(seppia_model_muse_glimmer
+    src/models/muse_glimmer/muse_glimmer.cpp
+  )
+  target_link_libraries(seppia_model_muse_glimmer PUBLIC
+    seppia_model_muse_glimmer_host
+    seppia_models_common
+    seppia_kernels_control
+  )
+
   seppia_library(seppia_engine_cuda src/engine/cuda)
   seppia_link(seppia_engine_cuda PUBLIC
     seppia_engine_host
@@ -424,6 +434,7 @@ if(SEPPIA_ENABLE_CUDA)
     seppia_gpu_cuda
     seppia_models_common
     seppia_model_inkling2
+    seppia_model_muse_glimmer
     seppia_model_qwen4
   )
 
