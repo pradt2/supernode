@@ -39,8 +39,7 @@ constexpr int k_hidden = kd::k_hidden;
 constexpr int k_local_slots = kd::k_window + kd::k_block_tokens;
 constexpr int k_commit_piece = 512;
 constexpr int k_note_stage_tokens = 1024;
-// Keep DSpark's private context cache in 16-bit; NInfer does not reuse the target's FP8 cache.
-constexpr bool k_global_fp8 = false;
+constexpr bool k_global_fp8 = true;
 constexpr std::size_t k_global_slot_bytes = std::size_t(kd::k_kv_dim) * (k_global_fp8 ? 1 : 2);
 constexpr std::size_t k_local_ring_bytes = std::size_t(kd::k_window) * kd::k_kv_dim * 2;
 constexpr std::size_t k_checkpoint_head_bytes =
