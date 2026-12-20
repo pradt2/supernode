@@ -401,10 +401,54 @@ bool test_gemv_bf16(const GpuContext& ctx, Rng& rng, int m, int rows, int k,
     return OracleCheck{what, 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
 }
 
+bool test_real_q3_token_embedding(const char* path, const GpuContext& ctx) {
+    constexpr int cols = 2560;
+    constexpr std::array<int32_t, 5> rows{0, 1, 123, 10000, 248319};
+    gguf::File file(path);
+    const gguf::TensorInfo& tensor = file.require("token_embd.weight");
+    const auto row_bytes_opt = weights::storage_bytes(weights::Storage::q3_k, cols);
+    if (tensor.storage != weights::Storage::q3_k || tensor.ne.size() != 2 ||
+        tensor.ne[0] != cols || tensor.ne[1] <= rows.back() || !row_bytes_opt.has_value() ||
+        tensor.bytes != static_cast<std::size_t>(tensor.ne[1]) * *row_bytes_opt) {
+        std::printf("FAIL real Q3_K token embedding: unexpected storage or shape in %s\n", path);
+        return false;
+    }
+
+    std::vector<uint8_t> raw(tensor.bytes);
+    file.read_bytes(tensor.name, raw.data(), raw.size());
+    DeviceArray<uint8_t> d_raw(raw);
+    DeviceArray<int32_t> d_rows(std::span<const int32_t>(rows));
+    const weights::Dense w{d_raw.get(), nullptr, nullptr, d_rows.get(),
+                           static_cast<int>(rows.size()), cols, 0, weights::DenseFormat::q3_k};
+    DeviceArray<uint16_t> out(rows.size() * static_cast<std::size_t>(cols));
+    dense::dequant_rows(w, out.get(), ctx.stream.get());
+    ctx.sync();
+
+    const auto got = bf16_download(out);
+    std::vector<double> ref(got.size()), rnd(got.size());
+    std::array<float, 256> block_f32{};
+    for (std::size_t dst_row = 0; dst_row < rows.size(); ++dst_row) {
+        const uint8_t* src = raw.data() + static_cast<std::size_t>(rows[dst_row]) * *row_bytes_opt;
+        for (int b = 0; b < cols / kq::k_qk_q3_k; ++b) {
+            const auto block = kq::load_block_unaligned<kq::BlockQ3_K>(src, b);
+            kq::dequant_block(block, block_f32.data());
+            for (int k = 0; k < kq::k_qk_q3_k; ++k) {
+                const std::size_t i = dst_row * static_cast<std::size_t>(cols) +
+                                      static_cast<std::size_t>(b * kq::k_qk_q3_k + k);
+                ref[i] = block_f32[k];
+                rnd[i] = rbf(block_f32[k]);
+            }
+        }
+    }
+    return OracleCheck{"real Q3_K token embedding row_map", 1.0 / 128.0, 1e-5, 0.01}(got, ref,
+                                                                                     &rnd);
+}
+
 bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
     const char* path = std::getenv("SEPPIA_TEST_Q2_PLE_GGUF");
     if (path == nullptr || path[0] == '\0') return true;
 
+    const bool q3_ok = test_real_q3_token_embedding(path, ctx);
     constexpr int rows = 10240;
     constexpr int cols = 2560;
     constexpr std::size_t row_bytes = (cols / kq::k_qk_q2_0) * sizeof(kq::BlockQ2_0);
@@ -445,7 +489,8 @@ bool test_real_q2_ple_key(const GpuContext& ctx, Rng& rng) {
         ref[r] = sum;
         rnd[r] = rbf(sum);
     }
-    return OracleCheck{"real Q2_0 PLE key BF16 GEMV", 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
+    return q3_ok &&
+           OracleCheck{"real Q2_0 PLE key BF16 GEMV", 1.0 / 64.0, 2e-5, 0.02}(got, ref, &rnd);
 }
 
 bool test_dequant_and_quantize(const GpuContext& ctx, Rng& rng, weights::DenseFormat fmt) {
