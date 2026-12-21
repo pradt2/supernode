@@ -1,0 +1,49 @@
+{
+  "label": "supernode-qwen38-iq3s-vram20-host32-mtp1-holdout",
+  "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+  "revision": "Engine source 0113614; repo 57bf6d0",
+  "settings": {
+    "request_context_limit": 4096,
+    "context_capacity": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "bf16",
+    "vram_budget": "20gb",
+    "drafter": "shared Q8 MTP width 1; nonuniform 32 GiB route-profile cache"
+  },
+  "warmup": {
+    "finish_reason": "length",
+    "completion_tokens": 96,
+    "wall_seconds": 1.7511807149858214,
+    "text": "Sunlight contains all colors of the visible spectrum, but shorter blue wavelengths scatter more easily than longer red wavelengths when they collide with gas molecules in the atmosphere. This phenomenon, known as Rayleigh scattering, causes blue light to be dispersed in all directions across the sky. As a result, when we look away from the sun, our eyes detect this scattered blue light coming from every part of the sky. Although violet light scatters even more than blue, our eyes are less sensitive to"
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.6979988000239246,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound betrayal and disgust following her hasty remarriage to his uncle Claudius. He views her actions as a moral failure that violates his idealized image of his father and compromises her own dignity. This disillusionment fuels his obsessive desire to confront her, culminating in the intense closet scene where he forces her to acknowledge her guilt. Ultimately, their bond remains fractured by his inability to reconcile her humanity with her"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.7022254839539528,
+      "text": "Hamlet stages \"The Mousetrap\" specifically to observe Claudius’s reaction to a reenactment of the murder, thereby seeking empirical proof of his uncle's guilt rather than relying solely on the Ghost’s testimony. When Claudius abruptly stops the play and flees in visible distress, Hamlet interprets this dramatic response as a definitive confirmation that the Ghost was truthful and not a demonic deception. This public display of guilt significantly strengthens Hamlet’s confidence, allowing him to dismiss"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.544574252970051,
+      "text": "The Ghost’s revelation of a murder committed by Claudius transforms Hamlet’s vague sense of injustice into a specific, divinely sanctioned mandate for vengeance. By demanding that Hamlet avenge his death while sparing Gertrude, the spirit imposes a complex moral framework that distinguishes political retribution from personal hatred. This supernatural command forces Hamlet to grapple with the ethical and spiritual consequences of killing, leading him to question whether the Ghost is a truthful messenger or a demonic deception."
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 4.944798536947928,
+    "api_wall_tokens_per_second": 58.243019983127944
+  }
+}

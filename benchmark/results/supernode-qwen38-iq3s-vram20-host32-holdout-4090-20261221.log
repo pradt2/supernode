@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 288,
+  "api_wall_seconds": 5.876771515002474,
+  "api_wall_tokens_per_second": 49.006499446980584
+}
+saved /opt/inference-lab/results/supernode-qwen38-iq3s-vram20-host32-holdout-4090-20261221.json

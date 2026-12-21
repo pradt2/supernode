@@ -1,0 +1,49 @@
+{
+  "label": "strata-qwen38-iq3s-engine0184-holdout2",
+  "runtime": "Strata 0.2.36 / Qwen engine 0.1.84",
+  "revision": "Control 0.1.87; engine 0.1.84",
+  "settings": {
+    "request_context_limit": 4096,
+    "context_capacity": 262144,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "k8v4",
+    "vram_budget": "auto",
+    "drafter": "embedded MTP, spec 4, min-p 0.7"
+  },
+  "warmup": {
+    "finish_reason": "length",
+    "completion_tokens": 96,
+    "wall_seconds": 0.7635957709862851,
+    "text": "Sunlight enters Earth's atmosphere and scatters in all directions, with shorter blue wavelengths scattering more efficiently than longer red ones due to Rayleigh scattering. Nitrogen and oxygen molecules in the air are small enough to interact strongly with these short wavelengths, directing blue light across the entire sky. Our eyes perceive this scattered light as a uniform blue hue rather than the white spectrum of direct sunlight. This effect is most pronounced when looking away from the sun, where the atmosphere acts like a diffuse"
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.7667382439831272,
+      "text": "Hamlet is consumed by disgust and betrayal upon learning that his mother, Gertrude, hastily married his uncle Claudius shortly after King Hamlet's death. He views her hasty remarriage as a profound moral failure that corrupts the royal court and undermines his own sense of reality. This disillusionment fuels his obsession with revenge, leading him to confront Gertrude violently in her private chambers to force her acknowledgment of Claudius's guilt. Ultimately, their relationship remains fractured by"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.7436156519688666,
+      "text": "Hamlet uses the play-within-the-play, known as \"The Mousetrap,\" to mirror the specific details of his father’s alleged murder by Claudius. He closely observes Claudius’s physical and emotional reactions during the performance to gauge his guilt without relying on hearsay or supernatural claims alone. Claudius’s abrupt departure from the theater serves as immediate, tangible confirmation that he is indeed responsible for King Hamlet’s death. This public reaction solidifies Hamlet’s conviction,"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.710664554964751,
+      "text": "The Ghost’s revelation of a foul murder transforms Hamlet’s personal grief into a divine mandate for vengeance, compelling him to act with purpose rather than despair. By demanding retribution while forbidding harm to his mother, the spirit creates a moral paradox that complicates Hamlet’s understanding of justice and restraint. This supernatural command isolates Hamlet from conventional societal norms, forcing him to navigate a secret burden that deepens his psychological turmoil and delays immediate action. Ultimately, the Ghost serves"
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 2.2210184509167448,
+    "api_wall_tokens_per_second": 129.67024199241817
+  }
+}

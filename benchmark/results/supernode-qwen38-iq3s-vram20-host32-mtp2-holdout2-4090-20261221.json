@@ -1,0 +1,49 @@
+{
+  "label": "supernode-qwen38-iq3s-vram20-host32-mtp2-holdout2",
+  "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+  "revision": "Engine source 0113614; repo 57bf6d0",
+  "settings": {
+    "request_context_limit": 4096,
+    "context_capacity": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "bf16",
+    "vram_budget": "20gb",
+    "drafter": "shared Q8 MTP width 2; nonuniform 32 GiB route-profile cache"
+  },
+  "warmup": {
+    "finish_reason": "length",
+    "completion_tokens": 96,
+    "wall_seconds": 1.4973625779966824,
+    "text": "Sunlight contains all colors of the visible spectrum, but shorter blue wavelengths scatter more efficiently than longer red wavelengths when they interact with gas molecules in the atmosphere. This phenomenon, known as Rayleigh scattering, causes blue light to be dispersed in all directions across the sky. As a result, when we look up, our eyes receive this scattered blue light from every part of the sky rather than direct sunlight. Although violet light scatters even more than blue, our eyes are less sensitive to"
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.4995469090063125,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound disillusionment and moral outrage following her hasty marriage to his uncle Claudius. He views her actions as a betrayal of his late father’s memory and a violation of natural order, leading to intense accusations of lust and disloyalty. This conflict culminates in the closet scene, where Hamlet confronts Gertrude with harsh words and violent imagery to force her toward repentance. Ultimately, while"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.4407834019511938,
+      "text": "Hamlet stages \"The Mousetrap\" to recreate the exact circumstances of his father's murder, aiming to provoke a visible reaction from Claudius that would confirm his guilt. When Claudius abruptly rises and demands the lights be turned off during the play's climax, his panicked behavior serves as undeniable proof of his conscience being troubled by the crime. This public display of distress validates Hamlet’s suspicions, transforming his uncertainty into a firm conviction that Claudius is indeed the murderer. Consequently"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.389323013019748,
+      "text": "The Ghost’s revelation of a murder committed by Claudius transforms Hamlet’s grief into a specific, righteous duty to avenge his father. By demanding that Hamlet kill Claudius while leaving Gertrude to divine judgment, the spirit imposes a moral framework that isolates revenge as a sacred obligation rather than a personal vendetta. This command introduces a profound conflict for Hamlet, who must reconcile the Ghost’s violent directive with his own philosophical doubts about the nature of the afterlife"
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 4.329653323977254,
+    "api_wall_tokens_per_second": 66.51802776104043
+  }
+}

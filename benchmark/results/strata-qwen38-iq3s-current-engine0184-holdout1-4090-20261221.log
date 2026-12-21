@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 288,
+  "api_wall_seconds": 2.631504455988761,
+  "api_wall_tokens_per_second": 109.44309797559774
+}
+saved /opt/inference-lab/results/strata-qwen38-iq3s-current-engine0184-holdout1-4090-20261221.json

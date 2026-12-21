@@ -1,0 +1,109 @@
+{
+  "label": "qwen38-iq3s-current-framework-mtp-width-holdout-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_source": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S; the same GGUF shard pair on Supernode and Strata; Adamant Basalt pack from same source release",
+  "workload": {
+    "request_context_limit": 4096,
+    "holdout_prompts": 3,
+    "completion_tokens_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "warmup": "one unrelated 96-token request before each holdout run"
+  },
+  "supernode_revision": "Engine source 0113614; repository 57bf6d0",
+  "runtimes": [
+    {
+      "runtime": "Strata 0.2.36 / Qwen engine 0.1.84",
+      "settings": "K8V4; embedded MTP spec 4 / min-p 0.7; automatic expert cache; 262144 capacity",
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 4.852522906905506,
+      "api_wall_tokens_per_second": 118.70113980921317,
+      "runs": [
+        "strata-qwen38-iq3s-current-engine0184-holdout1-4090-20261221.json",
+        "strata-qwen38-iq3s-current-engine0184-holdout2-4090-20261221.json"
+      ],
+      "percent_slower_than_fastest": 16.52034873691923,
+      "server_log": "strata-qwen38-iq3s-engine0184-server-4090-20261221.log"
+    },
+    {
+      "runtime": "Supernode MTP1",
+      "settings": "shared Q8 MTP width 1; nonuniform 32 GiB route-profile cache",
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 9.185735812003259,
+      "api_wall_tokens_per_second": 62.70591837045048,
+      "runs": [
+        "supernode-qwen38-iq3s-vram20-host32-mtp1-holdout-4090-20261221.json",
+        "supernode-qwen38-iq3s-vram20-host32-mtp1-holdout2-4090-20261221.json"
+      ],
+      "percent_slower_than_fastest": 55.900438646924265,
+      "server_log": "supernode-qwen38-iq3s-vram20-host32-mtp1-server-4090-20261221.log"
+    },
+    {
+      "runtime": "Supernode MTP2",
+      "settings": "shared Q8 MTP width 2; nonuniform 32 GiB route-profile cache",
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 9.775506679958198,
+      "api_wall_tokens_per_second": 58.92277698310192,
+      "runs": [
+        "supernode-qwen38-iq3s-vram20-host32-mtp2-holdout-4090-20261221.json",
+        "supernode-qwen38-iq3s-vram20-host32-mtp2-holdout2-4090-20261221.json"
+      ],
+      "percent_slower_than_fastest": 58.56103082154358,
+      "server_log": "supernode-qwen38-iq3s-vram20-host32-mtp2-server-4090-20261221.log"
+    },
+    {
+      "runtime": "Supernode MTP4",
+      "settings": "shared Q8 MTP width 4; nonuniform 32 GiB route-profile cache",
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 9.95198822004022,
+      "api_wall_tokens_per_second": 57.87788201357739,
+      "runs": [
+        "supernode-qwen38-iq3s-vram20-host32-mtp4-holdout-4090-20261221.json",
+        "supernode-qwen38-iq3s-vram20-host32-mtp4-holdout2-4090-20261221.json"
+      ],
+      "percent_slower_than_fastest": 59.29588027457036,
+      "server_log": "supernode-qwen38-iq3s-vram20-host32-mtp4-server-4090-20261221.log"
+    },
+    {
+      "runtime": "Supernode no draft",
+      "settings": "no drafter; nonuniform 32 GiB route-profile cache",
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 10.375163737975527,
+      "api_wall_tokens_per_second": 55.517196118236214,
+      "runs": [
+        "supernode-qwen38-iq3s-vram20-host32-nodraft-holdout-4090-20261221.json",
+        "supernode-qwen38-iq3s-vram20-host32-nodraft-holdout2-4090-20261221.json"
+      ],
+      "percent_slower_than_fastest": 60.95609377885096,
+      "server_log": "supernode-qwen38-iq3s-vram20-host32-nodraft-server-4090-20261221.log"
+    },
+    {
+      "runtime": "Adamant 0.2.1",
+      "settings": "INT8 KV; MTP6 with suffix draft 3; automatic expert cache",
+      "repeats": 1,
+      "completion_tokens": 288,
+      "api_wall_seconds": 2.025434600072913,
+      "api_wall_tokens_per_second": 142.19170541948498,
+      "runs": [
+        "qwen38-iq3s-adamant-warmholdout-4090-20261221.json"
+      ],
+      "percent_slower_than_fastest": 0.0
+    }
+  ],
+  "best_supernode_setting": "MTP width 1 at 62.71 API wall tok/s pooled across two holdout runs",
+  "compatibility_gate": "Not passed: best Supernode result is 55.9% slower than Adamant, exceeding the 5% pass* allowance.",
+  "notes": [
+    "Each Supernode MTP width and no-draft configuration used a separate server process, with two holdout runs in the same process per configuration. Strata also used two holdout runs in one process.",
+    "Each holdout result is API wall time over three 96-token completions. All scored requests reach the output limit; this compares throughput, not response quality or same-quant perplexity.",
+    "The two per-process repeats vary noticeably; retain both runs and treat pooled rates as exploratory until repeated under controlled GPU clocks.",
+    "Supernode used a 20 GiB VRAM target, 32 GiB host target, bf16 KV, and the same nonuniform route-profile cache for every tested draft width."
+  ]
+}
