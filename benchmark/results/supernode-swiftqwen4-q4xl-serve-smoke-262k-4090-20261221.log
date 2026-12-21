@@ -1,0 +1,11 @@
+[07:14:44.122] [info] qwen4: moe-cache avg 165/256 slots x 40 layers (per-layer 165..165, 12.89 GiB VRAM), 20.31 GiB pinned host
+[07:14:44.132] [info] qwen4: kv-grow VMM 16384/262144 tokens mapped (180/2640 MiB)
+  . : = +###   sfumato - seppia v0.6.3  ready in 29.1 s
+   : = +####   model      swift-qwen4-q4xl | dense=int8 expert=q4_k/q5_k | kv fp8
+  . : = +###   gpu        RTX 4090 (sm_89, 23.6 GB) | 262,144 tok
+   : = +####   drafter    no drafter | parking 5.3 GB
+  . : = +###   listen     http://127.0.0.1:8007
+start id=chatcmpl-4a8b60147d2f5260ec3c656432d383ca prompt=36
+[seppia:perf] decode_graph=ON spec_graph=N/A l2_hints=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=36 generated=51 accept=0.00/rnd prefill=0.430s decode=0.355s ttft=0.430s total=0.785s
+chat id=chatcmpl-4a8b60147d2f5260ec3c656432d383ca prompt=36 completion=51 finish=stop queued_s=0.000 ttft_s=0.430 tok_s=140.7
+request id=chatcmpl-4a8b60147d2f5260ec3c656432d383ca reuse=none reused=0 prefilled=36 generated=51 prefill_s=0.430 decode_s=0.355

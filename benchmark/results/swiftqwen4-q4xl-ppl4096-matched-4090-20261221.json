@@ -1,0 +1,52 @@
+{
+  "label": "swiftqwen4-q4xl-ppl4096-matched-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": {
+    "release": "UkisAI Swift Qwen4-35B-A3B GGUF, Q4_K_XL",
+    "repository": "https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B-GGUF",
+    "model_file": "Swift-Qwen4-35B-A3B-Q4_K_XL-00001-of-00002.gguf",
+    "engram_file": "Swift-Qwen4-35B-A3B-Q4_K_XL-00002-of-00002.gguf",
+    "model_file_sha256": "c0b1a1570b8bb9bc44d91f6b7782e509ca9dedd73da0858c1530a78b507df712",
+    "engram_file_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "workload": {
+    "dataset": "WikiText-2 raw test rows 0-511",
+    "scored_tokens": 4096,
+    "window": 4096,
+    "stride": 2048,
+    "token_ids_fnv1a64": "3f3d1796be15e70e",
+    "context": 4096,
+    "vram_budget": "16gb",
+    "drafter": "none",
+    "vision": "off"
+  },
+  "runtimes": {
+    "supernode": {
+      "source_commit": "db0fbdd",
+      "cache": "automatic 167/256 slots x 40 layers; 98.8% hit rate",
+      "ppl": 6.295917184789795,
+      "elapsed_seconds": 25.536281704,
+      "scored_tokens_per_second": 160.39923303941322,
+      "result": "supernode-swiftqwen4-q4xl-ppl4096-auto-cache-4090-20261221.json"
+    },
+    "seppia_v064": {
+      "source_commit": "8729d15",
+      "cache": "profile-free dynamic migration, 174/256 slots x 40 layers; 99.0% hit rate; SEPPIA_MOE_REUSE_WINDOWS=128",
+      "ppl": 6.289940969483739,
+      "elapsed_seconds": 25.944759506,
+      "scored_tokens_per_second": 157.87388582471758,
+      "result": "seppia-v064-swiftqwen4-q4xl-ppl4096-graph-4090-20261221.json"
+    }
+  },
+  "comparison": {
+    "supernode_speed_percent_vs_seppia": 1.58,
+    "supernode_ppl_percent_vs_seppia": 0.095,
+    "speed_gate": "pass* (within 5%)",
+    "quality_gate": "pass* (within 5%)"
+  },
+  "notes": [
+    "The same model file, corpus token IDs, context, VRAM cap, no-draft setting, and graph-enabled decode scoring were used in both processes.",
+    "Both shard hashes match the Hugging Face repository's published GGUF file hashes.",
+    "The measured workload scores 4,096 tokens at a 4,096-token context and does not qualify every context length."
+  ]
+}

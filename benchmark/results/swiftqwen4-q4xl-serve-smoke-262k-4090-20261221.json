@@ -1,0 +1,32 @@
+{
+  "label": "swiftqwen4-q4xl-serve-smoke-262k-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "UkisAI Swift Qwen4-35B-A3B Q4_K_XL",
+  "runtime": {
+    "source_commit": "db0fbdd",
+    "context_capacity": 262144,
+    "vram_budget": "16gb",
+    "kv": "fp8",
+    "drafter": "none",
+    "vision": "off",
+    "model_id": "swift-qwen4-q4xl"
+  },
+  "request": {
+    "prompt": "Reply in one sentence: why does the sky look orange at sunset?",
+    "temperature": 0,
+    "max_tokens": 64,
+    "prompt_tokens": 36,
+    "completion_tokens": 51,
+    "finish_reason": "stop",
+    "content": "At sunset, sunlight travels through a much thicker layer of atmosphere, scattering away the shorter blue wavelengths and leaving the longer red and orange ones to reach your eyes.",
+    "reasoning_tokens": 17,
+    "time_to_first_token_seconds": 0.430,
+    "decode_seconds": 0.355,
+    "decode_tokens_per_second": 140.7
+  },
+  "notes": [
+    "The server loaded the model with a 262,144-token context capacity and accepted a chat-completions request.",
+    "This was a short-prompt smoke test; it did not test answer quality near the context limit.",
+    "Startup and request details are in supernode-swiftqwen4-q4xl-serve-smoke-262k-4090-20261221.log."
+  ]
+}
