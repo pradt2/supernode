@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 576,
+  "api_wall_seconds": 2.3793460779706948,
+  "api_wall_tokens_per_second": 242.08332084723924
+}
+saved /opt/inference-lab/results/seppia-v064-qwen4-q3xl-mtp4-api-holdout-4090-20261221.json

@@ -1,0 +1,183 @@
+{
+  "label": "qwen4-unsloth-ud-q3-k-xl-framework-comparison-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "model_source": "unsloth/Qwen4-35B-A3B-GGUF",
+  "model_files": [
+    {
+      "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+      "sha256": "8f74f0d5a9dda914c5dc2046249002d529cdbb84155559514921779d68b61810"
+    },
+    {
+      "file": "Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    },
+    {
+      "file": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "sha256": "09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6"
+    }
+  ],
+  "supernode_source": {
+    "engine_commit": "0113614",
+    "repository_commit": "cb05005"
+  },
+  "generation_workload": {
+    "prompts": "three fixed Hamlet prompts; two measured repetitions per process",
+    "warmup": "one request per repetition, excluded from aggregate",
+    "context_tokens": 4096,
+    "max_completion_tokens": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "completion_tokens_per_runtime": 576,
+    "metric": "completion tokens / aggregate API wall seconds"
+  },
+  "generation_results": {
+    "Supernode": {
+      "revision": "engine 0113614; repository cb05005",
+      "kv": "fp8",
+      "vram_budget": "21 GiB, automatic expert placement",
+      "runs": {
+        "mtp1": {
+          "api_wall_seconds": 2.059113495,
+          "api_wall_tokens_per_second": 279.732031
+        },
+        "mtp2": {
+          "api_wall_seconds": 2.235160594,
+          "api_wall_tokens_per_second": 257.7
+        },
+        "mtp4": {
+          "api_wall_seconds": 2.216800019,
+          "api_wall_tokens_per_second": 259.834
+        }
+      },
+      "best": "MTP width 1",
+      "best_api_wall_tokens_per_second": 279.732031
+    },
+    "Seppia_v0.6.4": {
+      "revision": "source commit 1928c38",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "runs": {
+        "mtp1": {
+          "api_wall_seconds": 2.439646436,
+          "api_wall_tokens_per_second": 236.1
+        },
+        "mtp2": {
+          "api_wall_seconds": 2.221519105,
+          "api_wall_tokens_per_second": 259.282038
+        },
+        "mtp4": {
+          "api_wall_seconds": 2.379346078,
+          "api_wall_tokens_per_second": 242.083
+        }
+      },
+      "best": "MTP width 2",
+      "best_api_wall_tokens_per_second": 259.282038
+    },
+    "Strata": {
+      "revision": "Control 0.1.87 / Q4-lite engine 0.1.79",
+      "kv": "int8",
+      "vram_budget": "automatic",
+      "drafter": "embedded Qwen4 MTP spec 2, min-p 0.5",
+      "api_wall_seconds": 2.454420755,
+      "api_wall_tokens_per_second": 234.678589
+    },
+    "Seppia_v0.8.1": {
+      "revision": "release v0.8.1; source commit ea46446",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "runs": {
+        "mtp1": {
+          "api_wall_seconds": 2.344733579,
+          "api_wall_tokens_per_second": 245.656908
+        },
+        "mtp2": {
+          "api_wall_seconds": 2.223502899,
+          "api_wall_tokens_per_second": 259.050708
+        },
+        "mtp4": {
+          "api_wall_seconds": 2.388944043,
+          "api_wall_tokens_per_second": 241.110713
+        }
+      },
+      "best": "MTP width 2",
+      "best_api_wall_tokens_per_second": 259.050708
+    }
+  },
+  "speed_comparison": {
+    "fastest_external": "Seppia v0.8.1 MTP width 2",
+    "supernode_best_vs_fastest_external_percent": 7.984,
+    "supernode_best_vs_strata_percent": 19.2,
+    "gate": "pass",
+    "note": "Supernode MTP1 at 279.732 API wall tok/s is 7.984% faster than the latest tested Seppia v0.8.1 MTP2 at 259.051. Seppia v0.6.4 MTP2 measured 259.282. All used the same Unsloth GGUF shards and fixed 4K holdout prompts; Strata used INT8 KV while Supernode and Seppia used FP8 KV."
+  },
+  "quality_workload": {
+    "corpus_file": "benchmark/corpus/qwen4-q2-quality-smoke.txt",
+    "corpus_token_ids_fnv1a64": "dbf6189b1cbfc1ab",
+    "scored_tokens": 512,
+    "window": 4096,
+    "stride": 2048,
+    "mode": "teacher-forced decode",
+    "tokenizer_vocab_size": 248320
+  },
+  "quality_results": {
+    "corpus": "WikiText-2 raw test split, rows 0-511",
+    "corpus_sha256": "db424fcfe3564037b4d9f538533a6ebffabddba862979520ef1b0f9ff2a62176",
+    "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+    "scored_tokens": 40057,
+    "window": 4096,
+    "stride": 2048,
+    "mode": "teacher-forced decode",
+    "Supernode": {
+      "mean_nll": 1.8109313372,
+      "ppl": 6.1161409702,
+      "elapsed_seconds": 232.2715
+    },
+    "Seppia_v0.8.1": {
+      "mean_nll": 1.811139061,
+      "ppl": 6.1174115699,
+      "elapsed_seconds": 231.770574
+    },
+    "ppl_difference_percent": -0.021,
+    "gate": "pass*",
+    "note": "Same model files, corpus, tokenizer, scored-token span and settings. The 512-token Hamlet-domain smoke was also within 1% but is superseded by this full 40,057-token result."
+  },
+  "evidence_files": [
+    "seppia-v064-qwen4-q3xl-mtp1-api-holdout-4090-20261221.json",
+    "seppia-v064-qwen4-q3xl-mtp1-server-4090-20261221.log",
+    "seppia-v064-qwen4-q3xl-mtp2-api-holdout-4090-20261221.json",
+    "seppia-v064-qwen4-q3xl-mtp2-server-4090-20261221.log",
+    "seppia-v064-qwen4-q3xl-mtp4-api-holdout-4090-20261221.json",
+    "seppia-v064-qwen4-q3xl-mtp4-server-4090-20261221.log",
+    "seppia-v064-qwen4-q3xl-ppl512-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-mtp1-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-mtp1-server-4090-20261221.log",
+    "seppia-v081-qwen4-q3xl-mtp2-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-mtp2-server-4090-20261221.log",
+    "seppia-v081-qwen4-q3xl-mtp4-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-mtp4-server-4090-20261221.log",
+    "seppia-v081-qwen4-q3xl-wikitext2-40057tokens-ppl-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-wikitext2-40057tokens-ppl-4090-20261221.log",
+    "strata-qwen4-q3xl-api-holdout-4090-20261221.json",
+    "strata-qwen4-q3xl-server-4090-20261221.log",
+    "supernode-qwen4-q3xl-mtp1-autocache-api-holdout-4090-20261221.json",
+    "supernode-qwen4-q3xl-mtp1-autocache-server-4090-20261221.log",
+    "supernode-qwen4-q3xl-mtp2-autocache-api-holdout-4090-20261221.json",
+    "supernode-qwen4-q3xl-mtp2-autocache-server-4090-20261221.log",
+    "supernode-qwen4-q3xl-mtp4-autocache-api-holdout-4090-20261221.json",
+    "supernode-qwen4-q3xl-mtp4-autocache-server-4090-20261221.log",
+    "supernode-qwen4-q3xl-ppl512-4090-20261221.json",
+    "supernode-qwen4-q3xl-wikitext2-40057tokens-ppl-4090-20261221.json",
+    "supernode-qwen4-q3xl-wikitext2-40057tokens-ppl-4090-20261221.log"
+  ],
+  "external_runtime_release": {
+    "name": "Seppia",
+    "version": "v0.8.1",
+    "source_commit": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+    "release_asset": "seppia-linux-x86_64-cu134.tar.gz",
+    "release_asset_sha256": "7c745d81f18604c3ae18b57c35e70a52590305c2539743a3f8d47326e1464074"
+  }
+}

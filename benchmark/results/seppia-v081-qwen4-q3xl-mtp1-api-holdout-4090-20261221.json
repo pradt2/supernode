@@ -1,0 +1,202 @@
+{
+  "label": "seppia-v081-qwen4-q3xl-mtp1",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.8.1",
+  "revision": "ea46446",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.37828300398541614,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 24.879502000000002,
+          "prompt_per_token_ms": 0.7108429142857143,
+          "prompt_per_second": 1406.7805698040097,
+          "predicted_n": 96,
+          "predicted_ms": 349.362287,
+          "predicted_per_token_ms": 3.6774977578947365,
+          "predicted_per_second": 271.92402710599384,
+          "spec_rounds": 56,
+          "draft_n_accepted": 39
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with tiny gas molecules, shorter wavelengths like blue and violet scatter far more efficiently than longer ones like red and yellow—a phenomenon known as Rayleigh scattering. Although violet scatters even more than blue, our eyes are far more sensitive to blue light, and the sun emits less violet, so we perceive the sky as blue. The result is that when you look at any part of the sky away"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3872993449913338,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 20.237714,
+            "prompt_per_token_ms": 0.4818503333333333,
+            "prompt_per_second": 2075.3332120416367,
+            "predicted_n": 96,
+            "predicted_ms": 366.17495,
+            "predicted_per_token_ms": 3.854473157894737,
+            "predicted_per_second": 259.4388283524037,
+            "spec_rounds": 59,
+            "draft_n_accepted": 36
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and moral outrage at her seemingly hasty remarriage to Claudius, whom he considers a murderer far beneath his father. His disgust festers into the famous \"Frailty, thy name is woman\" speech, revealing how her remarriage has shattered his idealized image of his mother and deepened his cynicism about all human bonds. Throughout the play, Hamlet's violence toward"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4051668889587745,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 20.729258,
+            "prompt_per_token_ms": 0.46065017777777784,
+            "prompt_per_second": 2170.8447065495543,
+            "predicted_n": 96,
+            "predicted_ms": 383.613578,
+            "predicted_per_token_ms": 4.038037663157895,
+            "predicted_per_second": 247.64504034317574,
+            "spec_rounds": 62,
+            "draft_n_accepted": 33
+          },
+          "text": "Hamlet stages \"The Mousetrap\" as a deliberate experiment, hoping the play's reenactment of his father's murder will force Claudius to reveal guilt through reaction. When Claudius abruptly interrupts the performance and exits in visible distress, Hamlet takes this as near-confirmation that the king is indeed a murderer. This gives Hamlet a surge of confidence in his plan, declaring \"the drink I have in it is poison\" and feeling justified in his certainty. However"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.37999378895619884,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 19.814016,
+            "prompt_per_token_ms": 0.5080516923076923,
+            "prompt_per_second": 1968.3036492955289,
+            "predicted_n": 96,
+            "predicted_ms": 359.39199,
+            "predicted_per_token_ms": 3.7830735789473686,
+            "predicted_per_second": 264.33532923201767,
+            "spec_rounds": 58,
+            "draft_n_accepted": 37
+          },
+          "text": "The Ghost initially presents revenge as a filial duty, commanding Hamlet to kill Claudius and thereby framing murder as an act of justice rather than sin. Yet this very demand destabilizes Hamlet's moral certainty, plunging him into agonizing self-interrogation about whether the Ghost might be a devil tempting him to damnation. The Ghost's insistence on Hamlet sparing Claudius at prayer—only to later learn Claudius is praying—deepens Hamlet's suspicion that"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.3674579379730858,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 19.308531,
+          "prompt_per_token_ms": 0.5516723142857143,
+          "prompt_per_second": 1812.6702647653517,
+          "predicted_n": 96,
+          "predicted_ms": 347.36228400000005,
+          "predicted_per_token_ms": 3.6564450947368425,
+          "predicted_per_second": 273.4896803016185,
+          "spec_rounds": 56,
+          "draft_n_accepted": 39
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with tiny gas molecules, shorter wavelengths like blue and violet scatter far more efficiently than longer ones like red and yellow—a phenomenon known as Rayleigh scattering. Although violet scatters even more than blue, our eyes are far more sensitive to blue light, and the sun emits less violet, so we perceive the sky as blue. The result is that when you look at any part of the sky away"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.38714187702862546,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 20.210403,
+            "prompt_per_token_ms": 0.4812000714285714,
+            "prompt_per_second": 2078.137679886938,
+            "predicted_n": 96,
+            "predicted_ms": 366.20765,
+            "predicted_per_token_ms": 3.8548173684210525,
+            "predicted_per_second": 259.4156621250266,
+            "spec_rounds": 59,
+            "draft_n_accepted": 36
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and moral outrage at her seemingly hasty remarriage to Claudius, whom he considers a murderer far beneath his father. His disgust festers into the famous \"Frailty, thy name is woman\" speech, revealing how her remarriage has shattered his idealized image of his mother and deepened his cynicism about all human bonds. Throughout the play, Hamlet's violence toward"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4050956900464371,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 20.705129,
+            "prompt_per_token_ms": 0.46011397777777774,
+            "prompt_per_second": 2173.374529567046,
+            "predicted_n": 96,
+            "predicted_ms": 383.61502800000005,
+            "predicted_per_token_ms": 4.03805292631579,
+            "predicted_per_second": 247.64410428675905,
+            "spec_rounds": 62,
+            "draft_n_accepted": 33
+          },
+          "text": "Hamlet stages \"The Mousetrap\" as a deliberate experiment, hoping the play's reenactment of his father's murder will force Claudius to reveal guilt through reaction. When Claudius abruptly interrupts the performance and exits in visible distress, Hamlet takes this as near-confirmation that the king is indeed a murderer. This gives Hamlet a surge of confidence in his plan, declaring \"the drink I have in it is poison\" and feeling justified in his certainty. However"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.38003598898649216,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 19.800507,
+            "prompt_per_token_ms": 0.5077053076923077,
+            "prompt_per_second": 1969.646534808427,
+            "predicted_n": 96,
+            "predicted_ms": 359.452498,
+            "predicted_per_token_ms": 3.7837105052631577,
+            "predicted_per_second": 264.2908326651829,
+            "spec_rounds": 58,
+            "draft_n_accepted": 37
+          },
+          "text": "The Ghost initially presents revenge as a filial duty, commanding Hamlet to kill Claudius and thereby framing murder as an act of justice rather than sin. Yet this very demand destabilizes Hamlet's moral certainty, plunging him into agonizing self-interrogation about whether the Ghost might be a devil tempting him to damnation. The Ghost's insistence on Hamlet sparing Claudius at prayer—only to later learn Claudius is praying—deepens Hamlet's suspicion that"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.344733578967862,
+    "api_wall_tokens_per_second": 245.65690753384095
+  }
+}

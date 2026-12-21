@@ -1,0 +1,6 @@
+[2026-12-21 09:24:29.716] [info] qwen4: migration budget full_ctx=16384 gpu_MiB=18802.576660 host_MiB=47286.930664 expert_MiB=15392.000000 slot_MiB=60.125000 slots_max=255 slots_min=8
+[2026-12-21 09:24:29.716] [warning] qwen4: dynamic migration plan does not fit configured context and host budgets; using automatic placement
+[2026-12-21 09:24:33.651] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)
+domain                     docs     tokens     mean_nll          ppl
+default                       1        512     1.935834     6.929818
+OVERALL                       1        512     1.935834     6.929818  (2.99s, 171.1 tok/s, prefill=0.262s, decode=2.262s/511 steps=225.9 tok/s, mode=decode, win=4096, stride=2048)

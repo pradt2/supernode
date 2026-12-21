@@ -1,0 +1,202 @@
+{
+  "label": "qwen4-q3xl-seppia-mtp1",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.6.4 / Unsloth UD-Q3_K_XL",
+  "revision": "Seppia source commit 1928c38",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.8885395349934697,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 453.93348100000003,
+          "prompt_per_token_ms": 12.96952802857143,
+          "prompt_per_second": 77.10380807975694,
+          "predicted_n": 96,
+          "predicted_ms": 429.195453,
+          "predicted_per_token_ms": 4.517846873684211,
+          "predicted_per_second": 221.34437663765277,
+          "spec_rounds": 55,
+          "draft_n_accepted": 40
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter much more efficiently when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, causes blue light to be redirected in every direction across the sky, blanketing our field of view. Although violet light actually scatters even more than blue, our eyes are far less sensitive to violet and more attuned to blue, so we perceive the sky as"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4081439319998026,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 24.396351,
+            "prompt_per_token_ms": 0.5808655,
+            "prompt_per_second": 1721.5689346328884,
+            "predicted_n": 96,
+            "predicted_ms": 383.102147,
+            "predicted_per_token_ms": 4.032654178947369,
+            "predicted_per_second": 247.97563977108172,
+            "spec_rounds": 61,
+            "draft_n_accepted": 34
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and obsession, as he cannot reconcile the woman he once loved with the one who \"married with my father\" so soon after his death. His fury at her perceived moral quickness manifests in cruel language and a refusal to grant her the filial respect she expects, culminating in the confrontational \"sermon\" in her closet where he accuses her of frailer nature than she"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4183394410065375,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 25.094275,
+            "prompt_per_token_ms": 0.5576505555555555,
+            "prompt_per_second": 1793.237700630921,
+            "predicted_n": 96,
+            "predicted_ms": 392.59887100000003,
+            "predicted_per_token_ms": 4.132619694736842,
+            "predicted_per_second": 241.97726233400198,
+            "spec_rounds": 63,
+            "draft_n_accepted": 32
+          },
+          "text": "Hamlet stages \"The Mousetrap\" precisely because his doubts about the ghost's claim still gnaw at him, and he needs external confirmation that Claudius is truly the murderer. When the play's dramatic poisoning mirrors the details Old Hamlet's ghost described, Hamlet takes this as a near-certain sign that Claudius's guilty conscience confirms the crime. His triumphant exclamation \"O, good! Well spoken! Dost thou hear, my lord?\" and his"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3934717240044847,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 24.078294,
+            "prompt_per_token_ms": 0.6173921538461539,
+            "prompt_per_second": 1619.7160812140594,
+            "predicted_n": 96,
+            "predicted_ms": 368.81543500000004,
+            "predicted_per_token_ms": 3.8822677368421057,
+            "predicted_per_second": 257.58141060446667,
+            "spec_rounds": 60,
+            "draft_n_accepted": 35
+          },
+          "text": "The Ghost's demand for vengeance initially pushes Hamlet toward action, but its insistence that he kill Claudius immediately clashes with Hamlet's contemplative nature, planting the first seed of doubt about whether revenge is justified or even possible. Because the Ghost claims to be Hamlet's father suffering in Purgatory, Hamlet questions whether it might be a devil exploiting his grief to damn him, making the moral foundation of revenge unstable from the start. The Ghost's singular focus on punishment"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.3487336660036817,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 23.40785,
+          "prompt_per_token_ms": 0.6687957142857143,
+          "prompt_per_second": 1495.2248925040103,
+          "predicted_n": 96,
+          "predicted_ms": 324.803261,
+          "predicted_per_token_ms": 3.4189816947368423,
+          "predicted_per_second": 292.4847481749883,
+          "spec_rounds": 55,
+          "draft_n_accepted": 40
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter much more efficiently when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, causes blue light to be redirected in every direction across the sky, blanketing our field of view. Although violet light actually scatters even more than blue, our eyes are far less sensitive to violet and more attuned to blue, so we perceive the sky as"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.40807395294541493,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 24.342801,
+            "prompt_per_token_ms": 0.5795905,
+            "prompt_per_second": 1725.3560919304232,
+            "predicted_n": 96,
+            "predicted_ms": 383.205767,
+            "predicted_per_token_ms": 4.033744915789473,
+            "predicted_per_second": 247.90858640705167,
+            "spec_rounds": 61,
+            "draft_n_accepted": 34
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and obsession, as he cannot reconcile the woman he once loved with the one who \"married with my father\" so soon after his death. His fury at her perceived moral quickness manifests in cruel language and a refusal to grant her the filial respect she expects, culminating in the confrontational \"sermon\" in her closet where he accuses her of frailer nature than she"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.41828627104405314,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 25.058065,
+            "prompt_per_token_ms": 0.5568458888888889,
+            "prompt_per_second": 1795.8290075470711,
+            "predicted_n": 96,
+            "predicted_ms": 392.74132000000003,
+            "predicted_per_token_ms": 4.134119157894737,
+            "predicted_per_second": 241.88949611922678,
+            "spec_rounds": 63,
+            "draft_n_accepted": 32
+          },
+          "text": "Hamlet stages \"The Mousetrap\" precisely because his doubts about the ghost's claim still gnaw at him, and he needs external confirmation that Claudius is truly the murderer. When the play's dramatic poisoning mirrors the details Old Hamlet's ghost described, Hamlet takes this as a near-certain sign that Claudius's guilty conscience confirms the crime. His triumphant exclamation \"O, good! Well spoken! Dost thou hear, my lord?\" and his"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3933311149594374,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 24.114653999999998,
+            "prompt_per_token_ms": 0.6183244615384614,
+            "prompt_per_second": 1617.2738783645827,
+            "predicted_n": 96,
+            "predicted_ms": 368.70878600000003,
+            "predicted_per_token_ms": 3.881145115789474,
+            "predicted_per_second": 257.6559160160615,
+            "spec_rounds": 60,
+            "draft_n_accepted": 35
+          },
+          "text": "The Ghost's demand for vengeance initially pushes Hamlet toward action, but its insistence that he kill Claudius immediately clashes with Hamlet's contemplative nature, planting the first seed of doubt about whether revenge is justified or even possible. Because the Ghost claims to be Hamlet's father suffering in Purgatory, Hamlet questions whether it might be a devil exploiting his grief to damn him, making the moral foundation of revenge unstable from the start. The Ghost's singular focus on punishment"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.4396464359597303,
+    "api_wall_tokens_per_second": 236.09978540739158
+  }
+}

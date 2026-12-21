@@ -1,0 +1,202 @@
+{
+  "label": "seppia-v081-qwen4-q3xl-mtp4",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.8.1",
+  "revision": "ea46446",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 4",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.3492881680140272,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 23.712942,
+          "prompt_per_token_ms": 0.6775126285714286,
+          "prompt_per_second": 1475.9872478075474,
+          "predicted_n": 96,
+          "predicted_ms": 323.144746,
+          "predicted_per_token_ms": 3.4015236421052633,
+          "predicted_per_second": 293.98590314694457,
+          "spec_rounds": 41,
+          "draft_n_accepted": 54
+        },
+        "text": "Sunlight enters Earth's atmosphere and collides with tiny gas molecules, primarily nitrogen and oxygen. These collisions scatter shorter wavelengths—like blue and violet—much more strongly than longer wavelengths such as red and yellow, a phenomenon known as Rayleigh scattering. Although violet light scatters even more than blue, our eyes are far more sensitive to blue, and the sun emits less violet, so we perceive the sky as blue. The scattered blue light reaches us from all directions, giving the"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.40058489999501035,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 20.243483,
+            "prompt_per_token_ms": 0.4819876904761905,
+            "prompt_per_second": 2074.7417823306396,
+            "predicted_n": 96,
+            "predicted_ms": 379.550743,
+            "predicted_per_token_ms": 3.9952709789473686,
+            "predicted_per_second": 250.29591366127295,
+            "spec_rounds": 51,
+            "draft_n_accepted": 44
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and possessive love, as he is repulsed by her seemingly hasty remarriage to his uncle Claudius. He interprets her union as a profound act of treachery and spiritual sloth, leading him to launch scathing attacks on her virtue and accuse her of a nature so weak it could forget a husband's death within a month. This moral outrage isolates her"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4067998650134541,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 20.723588,
+            "prompt_per_token_ms": 0.46052417777777777,
+            "prompt_per_second": 2171.4386524186834,
+            "predicted_n": 96,
+            "predicted_ms": 385.371013,
+            "predicted_per_token_ms": 4.056536978947369,
+            "predicted_per_second": 246.51568694918942,
+            "spec_rounds": 52,
+            "draft_n_accepted": 43
+          },
+          "text": "Hamlet initially stages \"The Mousetrap\" as a tentative experiment, hoping the play's reenactment of his father's murder will \"catch the conscience of the king\" and confirm what the ghost has claimed. When Claudius abruptly interrupts the performance and flees the scene, Hamlet takes this reaction as near-certain proof of guilt, declaring to Horatio that \"Methinks I see The murder of a royal father done.\" This victory over his long-standing doubt"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.38703844702104107,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 19.819567,
+            "prompt_per_token_ms": 0.5081940256410257,
+            "prompt_per_second": 1967.7523731976587,
+            "predicted_n": 96,
+            "predicted_ms": 366.458897,
+            "predicted_per_token_ms": 3.8574620736842102,
+            "predicted_per_second": 259.2378047789627,
+            "spec_rounds": 50,
+            "draft_n_accepted": 45
+          },
+          "text": "The Ghost initially presents revenge as a straightforward moral obligation, commanding Hamlet to kill Claudius while sparing his mother, which seems to resolve the question of action. Yet this spectral authority immediately destabilizes Hamlet's understanding, since the Ghost's own claims about its afterlife state cast doubt on whether it is a truthful spirit or a demonic tempter. The demand for revenge thus becomes entangled with epistemological uncertainty—Hamlet can no longer trust the source of the command precisely"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.3416156049934216,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 19.337540999999998,
+          "prompt_per_token_ms": 0.5525011714285714,
+          "prompt_per_second": 1809.950913614094,
+          "predicted_n": 96,
+          "predicted_ms": 321.50005999999996,
+          "predicted_per_token_ms": 3.3842111578947365,
+          "predicted_per_second": 295.48983598945523,
+          "spec_rounds": 41,
+          "draft_n_accepted": 54
+        },
+        "text": "Sunlight enters Earth's atmosphere and collides with tiny gas molecules, primarily nitrogen and oxygen. These collisions scatter shorter wavelengths—like blue and violet—much more strongly than longer wavelengths such as red and yellow, a phenomenon known as Rayleigh scattering. Although violet light scatters even more than blue, our eyes are far more sensitive to blue, and the sun emits less violet, so we perceive the sky as blue. The scattered blue light reaches us from all directions, giving the"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4002779319998808,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 20.242273,
+            "prompt_per_token_ms": 0.481958880952381,
+            "prompt_per_second": 2074.8658018790675,
+            "predicted_n": 96,
+            "predicted_ms": 379.316555,
+            "predicted_per_token_ms": 3.992805842105263,
+            "predicted_per_second": 250.45044501155505,
+            "spec_rounds": 51,
+            "draft_n_accepted": 44
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and possessive love, as he is repulsed by her seemingly hasty remarriage to his uncle Claudius. He interprets her union as a profound act of treachery and spiritual sloth, leading him to launch scathing attacks on her virtue and accuse her of a nature so weak it could forget a husband's death within a month. This moral outrage isolates her"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4070548429735936,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 20.721649000000003,
+            "prompt_per_token_ms": 0.46048108888888895,
+            "prompt_per_second": 2171.6418418244607,
+            "predicted_n": 96,
+            "predicted_ms": 385.555361,
+            "predicted_per_token_ms": 4.058477484210527,
+            "predicted_per_second": 246.3978188595334,
+            "spec_rounds": 52,
+            "draft_n_accepted": 43
+          },
+          "text": "Hamlet initially stages \"The Mousetrap\" as a tentative experiment, hoping the play's reenactment of his father's murder will \"catch the conscience of the king\" and confirm what the ghost has claimed. When Claudius abruptly interrupts the performance and flees the scene, Hamlet takes this reaction as near-certain proof of guilt, declaring to Horatio that \"Methinks I see The murder of a royal father done.\" This victory over his long-standing doubt"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3871880560182035,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 19.832646999999998,
+            "prompt_per_token_ms": 0.5085294102564102,
+            "prompt_per_second": 1966.4546038660399,
+            "predicted_n": 96,
+            "predicted_ms": 366.612285,
+            "predicted_per_token_ms": 3.859076684210526,
+            "predicted_per_second": 259.12934150583635,
+            "spec_rounds": 50,
+            "draft_n_accepted": 45
+          },
+          "text": "The Ghost initially presents revenge as a straightforward moral obligation, commanding Hamlet to kill Claudius while sparing his mother, which seems to resolve the question of action. Yet this spectral authority immediately destabilizes Hamlet's understanding, since the Ghost's own claims about its afterlife state cast doubt on whether it is a truthful spirit or a demonic tempter. The demand for revenge thus becomes entangled with epistemological uncertainty—Hamlet can no longer trust the source of the command precisely"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.3889440430211835,
+    "api_wall_tokens_per_second": 241.1107123595747
+  }
+}

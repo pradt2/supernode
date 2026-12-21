@@ -1,0 +1,106 @@
+{
+  "label": "qwen4-q3xl-supernode-mtp4-autocache",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode Qwen4Exp / Unsloth UD-Q3_K_XL",
+  "revision": "Engine source 0113614; repository cb05005",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 4",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.647425972041674,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter much more efficiently when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, causes blue light to be dispersed in all directions across the sky far more than longer wavelengths like red or yellow. Although violet actually scatters even more than blue, we perceive the sky as blue because human eyes are more sensitive to blue light and because the sun emits"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3703758019837551,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude after King Hamlet's death is defined by a volatile mixture of grief, disgust, and fury at her seemingly swift remarriage to Claudius, whom he considers a worthy rival only in the dirt. He interprets her hasty union as a profound betrayal of both marital and moral loyalty, famously charging her to \"forget thy name, mother!\" and renouncing any bond between them. Throughout the play, Hamlet oscillates between savage condemnation"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3488618549890816,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to test whether the ghost's claim about Claudius's murder is true, making his confidence initially a hypothesis rather than a certainty. When the play reenacts the poisoning of Hamlet's father, Claudius's visible agitation and abrupt departure from the scene serve as the confirmation Hamlet needs, bolstering his confidence that the king is indeed a murderer. This dramatic evidence transforms Hamlet's uncertainty into near-conviction, embold"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.39362199301831424,
+          "timings": {},
+          "text": "The Ghost's demand for vengeance initially thrusts Hamlet into a moral crisis, forcing him to question whether a supernatural apparition—possibly a demon in disguise—can be trusted as a reliable source for action. Its specific instructions about murder in Hell reveal that revenge is not merely personal justice but a spiritual dilemma tied to damnation and the afterlife. The Ghost's increasingly desperate and emotional pleas push Hamlet from contemplation toward impulsive confrontation, yet they also deepen his hesitation by"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.31498202902730554,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter much more efficiently when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, causes blue light to be dispersed in all directions across the sky far more than longer wavelengths like red or yellow. Although violet actually scatters even more than blue, we perceive the sky as blue because human eyes are more sensitive to blue light and because the sun emits"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.361500350991264,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude after King Hamlet's death is defined by a volatile mixture of grief, disgust, and fury at her seemingly swift remarriage to Claudius, whom he considers a worthy rival only in the dirt. He interprets her hasty union as a profound betrayal of both marital and moral loyalty, famously charging her to \"forget thy name, mother!\" and renouncing any bond between them. Throughout the play, Hamlet oscillates between savage condemnation"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3488253149553202,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to test whether the ghost's claim about Claudius's murder is true, making his confidence initially a hypothesis rather than a certainty. When the play reenacts the poisoning of Hamlet's father, Claudius's visible agitation and abrupt departure from the scene serve as the confirmation Hamlet needs, bolstering his confidence that the king is indeed a murderer. This dramatic evidence transforms Hamlet's uncertainty into near-conviction, embold"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3936147030326538,
+          "timings": {},
+          "text": "The Ghost's demand for vengeance initially thrusts Hamlet into a moral crisis, forcing him to question whether a supernatural apparition—possibly a demon in disguise—can be trusted as a reliable source for action. Its specific instructions about murder in Hell reveal that revenge is not merely personal justice but a spiritual dilemma tied to damnation and the afterlife. The Ghost's increasingly desperate and emotional pleas push Hamlet from contemplation toward impulsive confrontation, yet they also deepen his hesitation by"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.216800018970389,
+    "api_wall_tokens_per_second": 259.8339927241285
+  }
+}

@@ -1,0 +1,5 @@
+[2026-12-21 09:31:33.580] [info] qwen4: moe-cache avg 220/256 slots x 40 layers (per-layer 220..220, 12.95 GiB VRAM), 15.42 GiB pinned host
+[2026-12-21 09:35:25.864] [info] qwen4: moe-cache hit rate 99.9% (12950990 hits, 8419 misses, 40 layers)
+domain                     docs     tokens     mean_nll          ppl
+default                       1      40057     1.810931     6.116141
+OVERALL                       1      40057     1.810931     6.116141  (232.27s, 172.5 tok/s, mode=decode, win=4096, stride=2048)

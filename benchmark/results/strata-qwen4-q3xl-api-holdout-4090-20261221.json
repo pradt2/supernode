@@ -1,0 +1,202 @@
+{
+  "label": "qwen4-q3xl-strata-4090",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Strata 0.2.36 / Q4-lite engine 0.1.79",
+  "revision": "Control 0.1.87; engine 0.1.79; embedded Qwen4 MTP spec2",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "int8",
+    "vram_budget": "auto",
+    "drafter": "embedded MTP spec 2, min-p 0.5",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.37459275301080197,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 51.1,
+          "prompt_per_token_ms": 1.46,
+          "prompt_per_second": 684.9,
+          "predicted_n": 96,
+          "predicted_ms": 319.1,
+          "predicted_per_token_ms": 3.324,
+          "predicted_per_second": 300.8,
+          "draft_n": 52,
+          "draft_n_accepted": 39
+        },
+        "text": "Sunlight enters Earth's atmosphere and collides with tiny gas molecules, primarily nitrogen and oxygen. These collisions scatter shorter wavelengths of light—blues and violets—more efficiently than longer ones, a phenomenon known as Rayleigh scattering. Although violet light scatters even more than blue, our eyes are far more sensitive to blue and the sun emits less violet, so we perceive the sky as blue rather than violet. The scattered blue light reaches us from all directions, giving the entire"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.41584084299393,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 66.6,
+            "prompt_per_token_ms": 1.586,
+            "prompt_per_second": 630.6,
+            "predicted_n": 96,
+            "predicted_ms": 347.5,
+            "predicted_per_token_ms": 3.62,
+            "predicted_per_second": 276.3,
+            "draft_n": 49,
+            "draft_n_accepted": 33
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by raw anguish and moral revulsion—he mourns his father while simultaneously damning his mother for remarrying so soon. His grief curdles into misogyny, as seen in his declaration that \"frailty, thy name is woman,\" revealing how her swift marriage to Claudius shattered his idealized vision of both motherhood and love. Throughout the play, Hamlet's obsessive need to confront Gertrude—most brutally"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4116765010403469,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 70.6,
+            "prompt_per_token_ms": 1.569,
+            "prompt_per_second": 637.4,
+            "predicted_n": 96,
+            "predicted_ms": 339.1,
+            "predicted_per_token_ms": 3.532,
+            "predicted_per_second": 283.1,
+            "draft_n": 51,
+            "draft_n_accepted": 35
+          },
+          "text": "In Hamlet, the play-within-the-play (\"The Mousetrap\") is designed to confirm whether the ghost's claim about Claudius's murder of King Hamlet is true. When Hamlet observes Claudius react with visible guilt and flee the scene during the performance, he takes this as definitive proof that Claudius is indeed a murderer. This dramatic confirmation transforms Hamlet's uncertainty into near-certainty, restoring his confidence that he has correctly identified his father's killer and just"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4456923549878411,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 81.8,
+            "prompt_per_token_ms": 2.097,
+            "prompt_per_second": 476.8,
+            "predicted_n": 96,
+            "predicted_ms": 362.4,
+            "predicted_per_token_ms": 3.775,
+            "predicted_per_second": 264.9,
+            "draft_n": 48,
+            "draft_n_accepted": 30
+          },
+          "text": "The Ghost's demand that Hamlet kill Claudius initially propels him toward action, yet its uncertain nature—whether a damn'd spirit or a benevolent one sent to tempt him—plunges Hamlet into paralyzing doubt about whether revenge is truly just. The apparition's description of murder in Gethsemane and the warning about purgatorial fire frames vengeance as both a moral duty and a spiritual obligation, complicating Hamlet's understanding by entangling it"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.36418029700871557,
+        "timings": {
+          "cache_n": 30,
+          "prompt_n": 5,
+          "prompt_ms": 43.6,
+          "prompt_per_token_ms": 8.72,
+          "prompt_per_second": 114.7,
+          "predicted_n": 96,
+          "predicted_ms": 319.0,
+          "predicted_per_token_ms": 3.323,
+          "predicted_per_second": 300.9,
+          "draft_n": 52,
+          "draft_n_accepted": 39
+        },
+        "text": "Sunlight enters Earth's atmosphere and collides with tiny gas molecules, primarily nitrogen and oxygen. These collisions scatter shorter wavelengths of light—blues and violets—more efficiently than longer ones, a phenomenon known as Rayleigh scattering. Although violet light scatters even more than blue, our eyes are far more sensitive to blue and the sun emits less violet, so we perceive the sky as blue rather than violet. The scattered blue light reaches us from all directions, giving the entire"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3912060049478896,
+          "timings": {
+            "cache_n": 37,
+            "prompt_n": 5,
+            "prompt_ms": 42.4,
+            "prompt_per_token_ms": 8.48,
+            "prompt_per_second": 117.9,
+            "predicted_n": 96,
+            "predicted_ms": 347.5,
+            "predicted_per_token_ms": 3.62,
+            "predicted_per_second": 276.3,
+            "draft_n": 49,
+            "draft_n_accepted": 33
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by raw anguish and moral revulsion—he mourns his father while simultaneously damning his mother for remarrying so soon. His grief curdles into misogyny, as seen in his declaration that \"frailty, thy name is woman,\" revealing how her swift marriage to Claudius shattered his idealized vision of both motherhood and love. Throughout the play, Hamlet's obsessive need to confront Gertrude—most brutally"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.38381251104874536,
+          "timings": {
+            "cache_n": 40,
+            "prompt_n": 5,
+            "prompt_ms": 43.5,
+            "prompt_per_token_ms": 8.7,
+            "prompt_per_second": 114.9,
+            "predicted_n": 96,
+            "predicted_ms": 339.1,
+            "predicted_per_token_ms": 3.532,
+            "predicted_per_second": 283.1,
+            "draft_n": 51,
+            "draft_n_accepted": 35
+          },
+          "text": "In Hamlet, the play-within-the-play (\"The Mousetrap\") is designed to confirm whether the ghost's claim about Claudius's murder of King Hamlet is true. When Hamlet observes Claudius react with visible guilt and flee the scene during the performance, he takes this as definitive proof that Claudius is indeed a murderer. This dramatic confirmation transforms Hamlet's uncertainty into near-certainty, restoring his confidence that he has correctly identified his father's killer and just"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.40619254001649097,
+          "timings": {
+            "cache_n": 34,
+            "prompt_n": 5,
+            "prompt_ms": 42.3,
+            "prompt_per_token_ms": 8.46,
+            "prompt_per_second": 118.2,
+            "predicted_n": 96,
+            "predicted_ms": 362.3,
+            "predicted_per_token_ms": 3.774,
+            "predicted_per_second": 265.0,
+            "draft_n": 48,
+            "draft_n_accepted": 30
+          },
+          "text": "The Ghost's demand that Hamlet kill Claudius initially propels him toward action, yet its uncertain nature—whether a damn'd spirit or a benevolent one sent to tempt him—plunges Hamlet into paralyzing doubt about whether revenge is truly just. The apparition's description of murder in Gethsemane and the warning about purgatorial fire frames vengeance as both a moral duty and a spiritual obligation, complicating Hamlet's understanding by entangling it"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.454420755035244,
+    "api_wall_tokens_per_second": 234.67858916134736
+  }
+}

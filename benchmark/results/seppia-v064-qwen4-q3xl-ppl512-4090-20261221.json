@@ -1,0 +1,50 @@
+{
+  "model": "/opt/inference-lab/models/qwen4-unsloth-q3xl/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+  "corpus": "benchmark/corpus/qwen4-q2-quality-smoke.txt",
+  "mode": "decode",
+  "prefill_eval_stride": 0,
+  "prefill_tail_tokens": 0,
+  "prefill_tokens_processed": 1,
+  "prefill_s": 0.262237014,
+  "decode_s": 2.2617580399999984,
+  "decode_steps": 511,
+  "decode_tok_s": 225.93044479682732,
+  "corpus_token_ids_fnv1a64": "dbf6189b1cbfc1ab",
+  "vocab_size": 248320,
+  "window": 4096,
+  "stride": 2048,
+  "docs": 1,
+  "tokens": 512,
+  "sum_nll": 991.1467887167803,
+  "mean_nll": 1.9358335717124615,
+  "ppl": 6.929818148864835,
+  "elapsed_s": 2.993220311,
+  "tok_per_s": 171.05322923221337,
+  "domains": [
+    {
+      "domain": "default",
+      "docs": 1,
+      "tokens": 512,
+      "sum_nll": 991.1467887167803,
+      "mean_nll": 1.9358335717124615,
+      "ppl": 6.929818148864835
+    }
+  ],
+  "documents": [
+    {
+      "index": 0,
+      "id": "qwen4-q2-quality-smoke.txt",
+      "domain": "default",
+      "total_tokens": 768,
+      "token_ids_fnv1a64": "0c7c66281d84ee2b",
+      "eval_start": 1,
+      "scored_tokens": 512,
+      "prefill_s": 0.262237014,
+      "decode_s": 2.2617580399999984,
+      "decode_steps": 511,
+      "sum_nll": 991.1467887167803,
+      "mean_nll": 1.9358335717124615,
+      "ppl": 6.929818148864835
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 576,
+  "api_wall_seconds": 2.235160594107583,
+  "api_wall_tokens_per_second": 257.6996040098745
+}
+saved /opt/inference-lab/results/supernode-qwen4-q3xl-mtp2-autocache-api-holdout-4090-20261221.json

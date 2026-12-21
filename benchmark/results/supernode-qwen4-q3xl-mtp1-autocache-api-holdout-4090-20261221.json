@@ -1,0 +1,106 @@
+{
+  "label": "qwen4-q3xl-supernode-mtp1-autocache",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode Qwen4Exp / Unsloth UD-Q3_K_XL",
+  "revision": "Engine source 0113614; repository cb05005",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q3_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.6702884759870358,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter more easily when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, affects blue light roughly ten times more than red light. Although violet actually scatters even more than blue, our eyes are far more sensitive to blue, and the sun emits less violet light, so we perceive the sky as blue. The effect is strongest when the sun"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3466667350148782,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude after King Hamlet's death is defined by visceral disgust at her hasty marriage to Claudius, whom he views as a beastly usurper of his father's throne and bed. He channels this grief into blistering condemnation, accusing her of \"frailty\" and \"infection\" for forgetting his father within a single season of mourning. Yet beneath the hostility lurks a deeper wound—Hamlet's anguish stems less from hatred"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3346461720066145,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to observe Claudius's reaction and thereby confirm the Ghost's claim that he murdered King Hamlet. Before the play, Hamlet wavers between doubt and belief, uncertain whether the Ghost is a truthful spirit or a devilish temptation to damn his soul. When Claudius abruptly rises from the scene mirroring the murder, Hamlet takes this as irrefutable proof of the king's guilt, declaring he now has \"a villain"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3515419709729031,
+          "timings": {},
+          "text": "The Ghost's demand that Hamlet kill Claudius presents revenge as a sacred, almost divine duty, compelling Hamlet to accept it without question at first. Yet this same supernatural command plunges Hamlet into paralyzing doubt, since a ghost might be a devil tempting him to damnation, making the moral certainty of revenge dangerously unstable. The Ghost thus becomes both catalyst and obstacle—spurting Hamlet into action while simultaneously undermining the righteousness of that very action. Through this contradictory"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.33927632099948823,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter more easily when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, affects blue light roughly ten times more than red light. Although violet actually scatters even more than blue, our eyes are far more sensitive to blue, and the sun emits less violet light, so we perceive the sky as blue. The effect is strongest when the sun"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3401785629685037,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude after King Hamlet's death is defined by visceral disgust at her hasty marriage to Claudius, whom he views as a beastly usurper of his father's throne and bed. He channels this grief into blistering condemnation, accusing her of \"frailty\" and \"infection\" for forgetting his father within a single season of mourning. Yet beneath the hostility lurks a deeper wound—Hamlet's anguish stems less from hatred"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3345703629893251,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to observe Claudius's reaction and thereby confirm the Ghost's claim that he murdered King Hamlet. Before the play, Hamlet wavers between doubt and belief, uncertain whether the Ghost is a truthful spirit or a devilish temptation to damn his soul. When Claudius abruptly rises from the scene mirroring the murder, Hamlet takes this as irrefutable proof of the king's guilt, declaring he now has \"a villain"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.35150969098322093,
+          "timings": {},
+          "text": "The Ghost's demand that Hamlet kill Claudius presents revenge as a sacred, almost divine duty, compelling Hamlet to accept it without question at first. Yet this same supernatural command plunges Hamlet into paralyzing doubt, since a ghost might be a devil tempting him to damnation, making the moral certainty of revenge dangerously unstable. The Ghost thus becomes both catalyst and obstacle—spurting Hamlet into action while simultaneously undermining the righteousness of that very action. Through this contradictory"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.0591134949354455,
+    "api_wall_tokens_per_second": 279.73203100106826
+  }
+}
