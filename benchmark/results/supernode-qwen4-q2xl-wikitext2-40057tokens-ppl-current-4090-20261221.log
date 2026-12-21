@@ -1,0 +1,3 @@
+domain                     docs     tokens     mean_nll          ppl
+default                       1      40057     1.805319     6.081912
+OVERALL                       1      40057     1.805319     6.081912  (225.36s, 177.7 tok/s, mode=decode, win=4096, stride=2048)

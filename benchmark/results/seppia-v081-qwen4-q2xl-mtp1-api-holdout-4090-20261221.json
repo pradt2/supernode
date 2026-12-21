@@ -1,0 +1,202 @@
+{
+  "label": "seppia-v081-qwen4-q2xl-mtp1",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.8.1",
+  "revision": "ea46446",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q2_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "stop",
+        "prompt_tokens": 35,
+        "completion_tokens": 92,
+        "wall_seconds": 0.35105827200459316,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 29.600327,
+          "prompt_per_token_ms": 0.8457236285714286,
+          "prompt_per_second": 1182.419369894123,
+          "predicted_n": 92,
+          "predicted_ms": 318.855838,
+          "predicted_per_token_ms": 3.503910307692308,
+          "predicted_per_second": 285.39543315496707,
+          "spec_rounds": 52,
+          "draft_n_accepted": 39
+        },
+        "text": "Sunlight enters Earth's atmosphere and collides with gas molecules, which scatter shorter wavelengths of light more effectively than longer ones. This phenomenon, known as Rayleigh scattering, redirects blue light in all directions across the sky. Because blue light travels as shorter, more energetic waves than other colors, it scatters far more intensely than red or yellow light. When we look up, our eyes detect this widespread scattered blue light, giving the sky its characteristic color."
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3764396659680642,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 23.109803000000003,
+            "prompt_per_token_ms": 0.5502334047619049,
+            "prompt_per_second": 1817.4105594928697,
+            "predicted_n": 96,
+            "predicted_ms": 352.58297999999996,
+            "predicted_per_token_ms": 3.711399789473684,
+            "predicted_per_second": 269.4401187487836,
+            "spec_rounds": 58,
+            "draft_n_accepted": 37
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by visceral disgust and betrayal, as he views her hasty marriage to Claudius as both incestuous and a profound moral failing that tarnishes his father's memory. This disillusionment manifests in his cruel behavior, particularly during the \"closet\" scene, where he aggressively confronts her, blurs the boundary between sexual transgression and maternal duty, and refuses to let her alleviate his anguish. His hostility is compounded by a desperate"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3656741179875098,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 23.853165999999998,
+            "prompt_per_token_ms": 0.5300703555555555,
+            "prompt_per_second": 1886.5420212981371,
+            "predicted_n": 96,
+            "predicted_ms": 340.83636,
+            "predicted_per_token_ms": 3.587751157894737,
+            "predicted_per_second": 278.72613121440446,
+            "spec_rounds": 56,
+            "draft_n_accepted": 39
+          },
+          "text": "Hamlet initially stages \"The Mousetrap\" hoping that the actors' performance of a murder mirroring his father's death will confirm his suspicions about Claudius, since he has no proof beyond the ghost's word. When the play's playacting causes Claudius to rise abruptly and flee the room, Hamlet takes this visible reaction as near-certain confirmation of the king's guilt, and his confidence surges—he declares, \"the play's the thing / Wherein I"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4001901429728605,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 22.552397,
+            "prompt_per_token_ms": 0.5782665897435897,
+            "prompt_per_second": 1729.3062019083827,
+            "predicted_n": 96,
+            "predicted_ms": 376.874433,
+            "predicted_per_token_ms": 3.967099294736842,
+            "predicted_per_second": 252.07334772958717,
+            "spec_rounds": 62,
+            "draft_n_accepted": 33
+          },
+          "text": "The Ghost of Hamlet's father presents revenge as a sacred, divinely sanctioned duty, demanding that Hamlet kill Claudius and thereby restoring cosmic and moral order. Yet this very framing unsettles Hamlet, because the Ghost's claim to authority is unverifiable—Catholic doctrine on purgatory and Protestant warnings about deceptive spirits suggest it may itself be a demonic temptation. The Ghost thus splits revenge into two contradictory forces: a filial obligation and a spiritual trap, leaving Ham"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "stop",
+        "prompt_tokens": 35,
+        "completion_tokens": 92,
+        "wall_seconds": 0.3385969589580782,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 21.784294,
+          "prompt_per_token_ms": 0.6224084,
+          "prompt_per_second": 1606.6621208839726,
+          "predicted_n": 92,
+          "predicted_ms": 316.06888100000003,
+          "predicted_per_token_ms": 3.473284406593407,
+          "predicted_per_second": 287.9119251224229,
+          "spec_rounds": 52,
+          "draft_n_accepted": 39
+        },
+        "text": "Sunlight enters Earth's atmosphere and collides with gas molecules, which scatter shorter wavelengths of light more effectively than longer ones. This phenomenon, known as Rayleigh scattering, redirects blue light in all directions across the sky. Because blue light travels as shorter, more energetic waves than other colors, it scatters far more intensely than red or yellow light. When we look up, our eyes detect this widespread scattered blue light, giving the sky its characteristic color."
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.37615685898344964,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 23.089653000000002,
+            "prompt_per_token_ms": 0.5497536428571429,
+            "prompt_per_second": 1818.9965869127611,
+            "predicted_n": 96,
+            "predicted_ms": 352.308202,
+            "predicted_per_token_ms": 3.708507389473684,
+            "predicted_per_second": 269.65026491208397,
+            "spec_rounds": 58,
+            "draft_n_accepted": 37
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by visceral disgust and betrayal, as he views her hasty marriage to Claudius as both incestuous and a profound moral failing that tarnishes his father's memory. This disillusionment manifests in his cruel behavior, particularly during the \"closet\" scene, where he aggressively confronts her, blurs the boundary between sexual transgression and maternal duty, and refuses to let her alleviate his anguish. His hostility is compounded by a desperate"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.365489129035268,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 23.838586,
+            "prompt_per_token_ms": 0.5297463555555555,
+            "prompt_per_second": 1887.6958557860773,
+            "predicted_n": 96,
+            "predicted_ms": 340.92418000000004,
+            "predicted_per_token_ms": 3.588675578947369,
+            "predicted_per_second": 278.6543330543466,
+            "spec_rounds": 56,
+            "draft_n_accepted": 39
+          },
+          "text": "Hamlet initially stages \"The Mousetrap\" hoping that the actors' performance of a murder mirroring his father's death will confirm his suspicions about Claudius, since he has no proof beyond the ghost's word. When the play's playacting causes Claudius to rise abruptly and flee the room, Hamlet takes this visible reaction as near-certain confirmation of the king's guilt, and his confidence surges—he declares, \"the play's the thing / Wherein I"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.40047807100927457,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 22.573957,
+            "prompt_per_token_ms": 0.5788194102564103,
+            "prompt_per_second": 1727.6545711502863,
+            "predicted_n": 96,
+            "predicted_ms": 377.13532,
+            "predicted_per_token_ms": 3.9698454736842104,
+            "predicted_per_second": 251.89897355675942,
+            "spec_rounds": 62,
+            "draft_n_accepted": 33
+          },
+          "text": "The Ghost of Hamlet's father presents revenge as a sacred, divinely sanctioned duty, demanding that Hamlet kill Claudius and thereby restoring cosmic and moral order. Yet this very framing unsettles Hamlet, because the Ghost's claim to authority is unverifiable—Catholic doctrine on purgatory and Protestant warnings about deceptive spirits suggest it may itself be a demonic temptation. The Ghost thus splits revenge into two contradictory forces: a filial obligation and a spiritual trap, leaving Ham"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.2844279859564267,
+    "api_wall_tokens_per_second": 252.1418944002495
+  }
+}

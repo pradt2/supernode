@@ -1,0 +1,106 @@
+{
+  "label": "supernode-qwen4-q2xl-mtp1-autocache",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode",
+  "revision": "0113614",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q2_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "native Qwen4 MTP; width 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 6.7427030529943295,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere is composed of all colors, but shorter wavelengths like blue and violet scatter more easily when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, causes blue light to disperse in all directions across the sky rather than traveling in a straight line. Although violet actually scatters even more than blue, human eyes are far more sensitive to blue wavelengths, and the sun emits less violet light to begin with. The result is that"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 1.4975039249984547,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mix of grief, disgust, and obsessive fixation—her hasty marriage to Claudius within weeks of his father's death strikes him as both a betrayal of love and a corruption of the natural order. He channels his fury at Claudius through venom directed at her, most brutally in the closet scene, where he hurls accusations of desire and sin, calling her a \"monster\" and an \"inceuous, mad"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 1.20391112199286,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to corroborate his suspicions about Claudius, since he cannot trust his own mind or the ghost's testimony alone. When the play mirrors the murder of his father and Claudius rises in guilt and interrupts the performance, Hamlet takes this as near-irrefutable confirmation of the king's crime. This temporarily restores his confidence, allowing him to act with purpose rather than being paralyzed by doubt about whether the ghost was a demonic deception"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 1.1641420309897512,
+          "timings": {},
+          "text": "The Ghost's demand for vengeance initially presents revenge as a sacred, divinely ordained duty that Hamlet feels bound to fulfill, overriding his natural inclinations toward patience and moral reflection. Yet the Ghost's ambiguous nature—claiming to be his father's spirit while warning of damnation—plunges Hamlet into doubt, forcing him to question whether this command truly originates from love or from a demonic force designed to corrupt his soul. Through the Ghost's accusation of murder, Ham"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.32503595401067287,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere is composed of all colors, but shorter wavelengths like blue and violet scatter more easily when they collide with gas molecules in the air. This phenomenon, known as Rayleigh scattering, causes blue light to disperse in all directions across the sky rather than traveling in a straight line. Although violet actually scatters even more than blue, human eyes are far more sensitive to blue wavelengths, and the sun emits less violet light to begin with. The result is that"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.34874169301474467,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mix of grief, disgust, and obsessive fixation—her hasty marriage to Claudius within weeks of his father's death strikes him as both a betrayal of love and a corruption of the natural order. He channels his fury at Claudius through venom directed at her, most brutally in the closet scene, where he hurls accusations of desire and sin, calling her a \"monster\" and an \"inceuous, mad"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.33782624604646116,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to corroborate his suspicions about Claudius, since he cannot trust his own mind or the ghost's testimony alone. When the play mirrors the murder of his father and Claudius rises in guilt and interrupts the performance, Hamlet takes this as near-irrefutable confirmation of the king's crime. This temporarily restores his confidence, allowing him to act with purpose rather than being paralyzed by doubt about whether the ghost was a demonic deception"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.38273035298334435,
+          "timings": {},
+          "text": "The Ghost's demand for vengeance initially presents revenge as a sacred, divinely ordained duty that Hamlet feels bound to fulfill, overriding his natural inclinations toward patience and moral reflection. Yet the Ghost's ambiguous nature—claiming to be his father's spirit while warning of damnation—plunges Hamlet into doubt, forcing him to question whether this command truly originates from love or from a demonic force designed to corrupt his soul. Through the Ghost's accusation of murder, Ham"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 4.934855370025616,
+    "api_wall_tokens_per_second": 116.72074596119522
+  }
+}

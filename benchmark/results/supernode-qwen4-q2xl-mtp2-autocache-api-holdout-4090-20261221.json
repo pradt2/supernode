@@ -1,0 +1,106 @@
+{
+  "label": "supernode-qwen4-q2xl-mtp2-autocache",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode",
+  "revision": "0113614",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q2_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "native Qwen4 MTP; width 2",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.8540509679587558,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As this light collides with gas molecules and particles in the air, shorter wavelengths scatter far more efficiently than longer ones—a phenomenon known as Rayleigh scattering. Blue light, with its short wavelength, scatters roughly ten times more than red light, spreading in all directions across the sky. When we look away from the sun, our eyes detect this scattered blue light arriving from every direction, making the sky appear blue"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.5222046909620985,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and fury—he views her hasty marriage to Claudius as both a betrayal of his father's memory and a profound moral corruption. His contempt deepens after the play-within-a-play confirms Claudius's guilt, prompting him to confront Gertrude aggressively in her closet, where he calls her a \"sin\" and an \"unweeded garden.\" Yet beneath the vitriol"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.48208810400683433,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to test whether the ghost's claim about Claudius's murder is truthful, knowing that guilt would betray itself through reaction. When he observes Claudius rise abruptly from his seat and halt the play, Hamlet takes this as near-irrefutable confirmation of the king's guilt, remarking that \"the king rises\" and that the play has \"ta'en him like a ghost.\" This moment temporarily strengthens Hamlet's resolve,"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.43476926803123206,
+          "timings": {},
+          "text": "The Ghost's demand for vengeance initially presents revenge as a sacred, almost divine obligation, compelling Hamlet to abandon his melancholy and swear to act. Yet this spectral command immediately plunges Hamlet into doubt, since the Ghost's ambiguous nature—whether it is a genuine spirit of his father or a demonic temptation—undermines the moral certainty the call to revenge supposedly provides. Through the Ghost's accusation, Hamlet comes to see revenge not as a clean act of justice but"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.31755263899685815,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As this light collides with gas molecules and particles in the air, shorter wavelengths scatter far more efficiently than longer ones—a phenomenon known as Rayleigh scattering. Blue light, with its short wavelength, scatters roughly ten times more than red light, spreading in all directions across the sky. When we look away from the sun, our eyes detect this scattered blue light arriving from every direction, making the sky appear blue"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.36213111801771447,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and fury—he views her hasty marriage to Claudius as both a betrayal of his father's memory and a profound moral corruption. His contempt deepens after the play-within-a-play confirms Claudius's guilt, prompting him to confront Gertrude aggressively in her closet, where he calls her a \"sin\" and an \"unweeded garden.\" Yet beneath the vitriol"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.37065024505136535,
+          "timings": {},
+          "text": "Hamlet stages \"The Mousetrap\" specifically to test whether the ghost's claim about Claudius's murder is truthful, knowing that guilt would betray itself through reaction. When he observes Claudius rise abruptly from his seat and halt the play, Hamlet takes this as near-irrefutable confirmation of the king's guilt, remarking that \"the king rises\" and that the play has \"ta'en him like a ghost.\" This moment temporarily strengthens Hamlet's resolve,"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.37257073901128024,
+          "timings": {},
+          "text": "The Ghost's demand for vengeance initially presents revenge as a sacred, almost divine obligation, compelling Hamlet to abandon his melancholy and swear to act. Yet this spectral command immediately plunges Hamlet into doubt, since the Ghost's ambiguous nature—whether it is a genuine spirit of his father or a demonic temptation—undermines the moral certainty the call to revenge supposedly provides. Through the Ghost's accusation, Hamlet comes to see revenge not as a clean act of justice but"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.544414165080525,
+    "api_wall_tokens_per_second": 226.37823979484523
+  }
+}
