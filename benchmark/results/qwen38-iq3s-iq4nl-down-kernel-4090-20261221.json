@@ -1,0 +1,92 @@
+{
+  "label": "qwen38-iq3s-iq4nl-down-kernel-specialization",
+  "hardware": "workstation-01 / single RTX 4090",
+  "baseline_revision": "952ca49",
+  "candidate_revision": "ed16255",
+  "parity_test_revision": "468b474",
+  "workload": {
+    "model_shape": {
+      "hidden": 2560,
+      "intermediate": 640,
+      "experts": 512,
+      "top_k": 10
+    },
+    "up_format": "IQ2_S or IQ3_XXS (separate benchmark cases)",
+    "down_format": "IQ4_NL",
+    "batch_rows": [1, 2, 8],
+    "timing": "CUDA graph, cold-L2 pool; graph microseconds per expert kernel"
+  },
+  "runs": {
+    "baseline": [
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-kernel-microbench-baseline1-4090-20261221.txt",
+        "sha256": "4eb577edf706eea4446b7274d01fa164bd0a2906cff846bb07ff3f82d4b05914"
+      },
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-kernel-microbench-baseline2-4090-20261221.txt",
+        "sha256": "b5fe6d32f1fd008853550ab098cd9bcd2eef2231116bbaefecfc7ad887e15f23"
+      }
+    ],
+    "candidate": [
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-kernel-microbench-final1-ed16255-4090-20261221.txt",
+        "sha256": "e09e59160c7e820c32ab48a38e3011b0a18575fec096d9cc21ae034bff822952"
+      },
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-kernel-microbench-final2-ed16255-4090-20261221.txt",
+        "sha256": "9af5931771442c11f4b858c4c3a3f49ad232d83f1ac22f4374dea8ac443f280f"
+      }
+    ],
+    "iq4nl_down_parity": {
+      "path": "/opt/inference-lab/results/profiling/qwen38-iq4nl-down-parity-468b474-4090-20261221.txt",
+      "sha256": "b6d496dead66a9cedd5ee2c1091df1c2a17719a1fc6fa52df2225e7ffb12a6d4",
+      "result": "PASS for M=1,4,8; bf16 up and IQ4_NL down reference comparisons"
+    },
+    "broad_gpu_suite_baseline": {
+      "baseline_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-moe-expert-fulltest-baseline-952ca49-4090-20261221.txt",
+      "baseline_sha256": "4168f3db6b5d364c3dd9f4bb72f00528b8113a3c228ccb0dcf212a9abd0bf7c0",
+      "candidate_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-moe-expert-fulltest-468b474-4090-20261221.txt",
+      "candidate_sha256": "2de049e017d8e62c7d7ec4abe6a86982dc009cd22000bd32333a7aed01f272fe",
+      "result": "Both full GPU test runs return 1 with the same 11 pre-existing NVFP4, MXFP8, BF16, and Qwen4 Q4_K up-oracle failures. The new Qwen38 IQ4_NL down cases pass at M=1,4,8."
+    }
+  },
+  "measurements": {
+    "iq4_nl_down_graph_us": {
+      "m1": {
+        "baseline_repeats": [23.94, 24.03],
+        "candidate_repeats": [21.32, 21.33],
+        "baseline_mean": 23.985,
+        "candidate_mean": 21.325,
+        "latency_reduction_percent": 11.09
+      },
+      "m2": {
+        "baseline_repeats": [45.54, 45.65],
+        "candidate_repeats": [40.76, 40.77],
+        "baseline_mean": 45.595,
+        "candidate_mean": 40.765,
+        "latency_reduction_percent": 10.59
+      },
+      "m8": {
+        "baseline_repeats": [166.06, 166.24],
+        "candidate_repeats": [149.65, 149.70],
+        "baseline_mean": 166.15,
+        "candidate_mean": 149.675,
+        "latency_reduction_percent": 9.92
+      }
+    },
+    "iq2_s_up_m2_graph_us": {
+      "baseline_repeats": [130.82, 130.93],
+      "candidate_repeats": [130.93, 130.88],
+      "baseline_mean": 130.875,
+      "candidate_mean": 130.905,
+      "latency_change_percent": 0.02,
+      "decision": "No measurable benefit; the attempted static IQ2_S up specialization was removed."
+    }
+  },
+  "notes": [
+    "The IQ4_NL down specialization lowers isolated kernel latency by 9.9-11.1% across M=1,2,8 in two repeats.",
+    "The microbenchmark uses synthetic expert buffers and does not establish an end-to-end runtime gain.",
+    "The MTP1 profile attributes 6.8% of sampled GPU kernel time to IQ4_NL down, so end-to-end impact must be measured before ranking the optimization as a compatibility pass.",
+    "The broad GPU MoE test already failed at baseline revision 952ca49 with the same 11 oracle cases; focused Qwen38 Q2 and IQ4_NL tests pass."
+  ]
+}
