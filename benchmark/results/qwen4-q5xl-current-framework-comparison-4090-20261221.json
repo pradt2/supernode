@@ -1,0 +1,211 @@
+{
+  "label": "qwen4-q5xl-current-framework-comparison",
+  "date": "2026-12-21",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q5_K_XL",
+  "model_files": [
+    {
+      "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
+      "bytes": 27838636640,
+      "sha256": "22db74d363c3e30d1c5d6aee2a73cecbf845cb4d072119bafe2b942cd26639a3"
+    },
+    {
+      "file": "Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf",
+      "bytes": 15360344256,
+      "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+    }
+  ],
+  "shared_mtp_sidecar": {
+    "file": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+    "sha256": "09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6"
+  },
+  "dflash2_sidecar": {
+    "file": "Qwen4 DFlash2 safetensors model.safetensors",
+    "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
+  },
+  "speed_workload": {
+    "context": 4096,
+    "prompts": 3,
+    "repetitions": 2,
+    "completion_tokens_per_request": 96,
+    "pooled_completion_tokens_per_candidate": 576,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off"
+  },
+  "candidates": [
+    {
+      "runtime": "Seppia",
+      "revision": "main 397e7aff / v0.8.2",
+      "drafter": "Qwen4-DFlash2 width 8",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 226.77294311005505,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.539985556039028,
+      "raw_result": "seppia-v082-qwen4-q5xl-dflash2-7-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Seppia",
+      "revision": "main 397e7aff / v0.8.2",
+      "drafter": "MTP width 1",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 206.32536817945203,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.7917071229894646,
+      "raw_result": "seppia-v082-qwen4-q5xl-mtp1-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Seppia",
+      "revision": "main 397e7aff / v0.8.2",
+      "drafter": "MTP width 2",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 210.16223905416987,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.740739737986587,
+      "raw_result": "seppia-v082-qwen4-q5xl-mtp2-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Seppia",
+      "revision": "main 397e7aff / v0.8.2",
+      "drafter": "MTP width 4",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 208.1256507605257,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.767558914027177,
+      "raw_result": "seppia-v082-qwen4-q5xl-mtp4-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Strata",
+      "revision": "Strata 0.2.36 / CUDA q4_lite engine 0.1.84",
+      "drafter": "DFlash2 width 6",
+      "kv": "int8",
+      "vram_budget": "automatic Strata placement",
+      "api_wall_tokens_per_second": 205.7890049118266,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.7989833579631522,
+      "raw_result": "strata-qwen4-q5xl-dflash6-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Strata",
+      "revision": "Strata 0.2.36 / CUDA q4_lite engine 0.1.84",
+      "drafter": "MTP auto, requested max 6; effective spec 3",
+      "kv": "int8",
+      "vram_budget": "automatic Strata placement",
+      "api_wall_tokens_per_second": 198.75669427169726,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.8980155969620682,
+      "raw_result": "strata-qwen4-q5xl-mtp-auto-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Supernode",
+      "revision": "73bbbb9",
+      "drafter": "Qwen4-DFlash2 width 8",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 212.88351118318536,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.705705091007985,
+      "raw_result": "supernode-qwen4-q5xl-dflash2-7-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Supernode",
+      "revision": "73bbbb9",
+      "drafter": "MTP width 1",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 113.72131968636097,
+      "completion_tokens": 576,
+      "api_wall_seconds": 5.065013328974601,
+      "raw_result": "supernode-qwen4-q5xl-mtp1-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Supernode",
+      "revision": "73bbbb9",
+      "drafter": "MTP width 2",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 176.19353873998762,
+      "completion_tokens": 576,
+      "api_wall_seconds": 3.2691323650069535,
+      "raw_result": "supernode-qwen4-q5xl-mtp2-api-holdout-4090-20261221.json"
+    },
+    {
+      "runtime": "Supernode",
+      "revision": "73bbbb9",
+      "drafter": "MTP width 4",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 219.70418140893267,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.621707044017967,
+      "raw_result": "supernode-qwen4-q5xl-mtp4-api-holdout-4090-20261221.json"
+    }
+  ],
+  "speed_comparison": {
+    "fastest_external": {
+      "runtime": "Seppia",
+      "revision": "main 397e7aff / v0.8.2",
+      "drafter": "Qwen4-DFlash2 width 8",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 226.77294311005505,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.539985556039028,
+      "raw_result": "seppia-v082-qwen4-q5xl-dflash2-7-api-holdout-4090-20261221.json"
+    },
+    "best_supernode": {
+      "runtime": "Supernode",
+      "revision": "73bbbb9",
+      "drafter": "MTP width 4",
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second": 219.70418140893267,
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.621707044017967,
+      "raw_result": "supernode-qwen4-q5xl-mtp4-api-holdout-4090-20261221.json"
+    },
+    "supernode_vs_fastest_external_percent": -3.117,
+    "gate": "pass*",
+    "note": "Supernode MTP width 4 is within 5% of the fastest tested external candidate, Seppia v0.8.2 with Qwen4 DFlash2."
+  },
+  "quality_workload": {
+    "corpus": "WikiText-2 raw test split, rows 0-511",
+    "corpus_sha256": "db424fcfe3564037b4d9f538533a6ebffabddba862979520ef1b0f9ff2a62176",
+    "scored_tokens": 40057,
+    "window": 4096,
+    "stride": 2048,
+    "mode": "teacher-forced decode",
+    "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+    "results": {
+      "Supernode": {
+        "scored_tokens": 40057,
+        "mean_nll": 1.8450009227905195,
+        "ppl": 6.328105629915258,
+        "elapsed_seconds": 249.961928293,
+        "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+        "raw_result": "supernode-qwen4-q5xl-wikitext2-40057tokens-ppl-4090-20261221.json"
+      },
+      "Seppia_v0.8.2": {
+        "scored_tokens": 40057,
+        "mean_nll": 1.8464024040968707,
+        "ppl": 6.336980569238335,
+        "elapsed_seconds": 247.855272456,
+        "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+        "raw_result": "seppia-v082-qwen4-q5xl-wikitext2-40057tokens-ppl-4090-20261221.json"
+      }
+    },
+    "supernode_ppl_difference_percent": -0.14,
+    "gate": "pass*"
+  },
+  "unsupported_candidate": {
+    "runtime": "Seppia v0.8.1",
+    "status": "blocked",
+    "reason": "Q5_1 PLE table storage unsupported; current Seppia main/v0.8.2 supports the required format."
+  }
+}
