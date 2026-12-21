@@ -143,6 +143,8 @@ class MuseGlimmerRuntime final : public ModelRuntime {
     cuda::DeviceBuffer attention_scratch_;
     cuda::DeviceBuffer token_ids_dev_;
     cuda::PinnedHost token_stage_;
+    bool profile_decode_enabled_ = false;
+    bool profile_verify_enabled_ = false;
     cuda::Event token_copy_done_;
     cuda::DeviceBuffer sample_scratch_;
     cuda::DeviceBuffer sampled_dev_;

@@ -3,6 +3,7 @@
 #include "core/cuda/check.h"
 #include "core/cuda/uploader.h"
 #include "core/host/check.h"
+#include "core/host/os.h"
 #include "core/host/checkpoint.h"
 #include "kernels/dense/dense.h"
 #include "kernels/norm/norm.h"
@@ -19,7 +20,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <functional>
@@ -311,7 +311,10 @@ void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
         k_max_chunk, 1, k_q_heads, k_head_dim);
     attention_scratch_ = cuda::DeviceBuffer(attn_need);
     token_ids_dev_ = cuda::DeviceBuffer(static_cast<std::size_t>(k_max_chunk) * sizeof(int32_t));
-    token_stage_ = cuda::PinnedHost(static_cast<std::size_t>(k_max_chunk) * sizeof(int32_t));
+    const std::size_t token_stage_bytes = static_cast<std::size_t>(k_max_chunk) * sizeof(int32_t);
+    auto token_stage = cuda::try_pin(token_stage_bytes);
+    token_stage_ = token_stage ? std::move(*token_stage)
+                               : cuda::PinnedHost::unpinned(token_stage_bytes);
     token_copy_done_ = cuda::Event::create();
     const auto sample_bytes = head::workspace_bytes(1);
     sample_scratch_ = cuda::DeviceBuffer(sample_bytes.scratch_bytes + sample_bytes.counter_bytes);
@@ -327,8 +330,12 @@ void MuseGlimmerRuntime::finalize_ctx_and_graphs(int fitted_ctx_tokens) {
         verify_result_ = cuda::DeviceBuffer(sizeof(kernels::head::AcceptResult));
     }
     position_dev_ = cuda::DeviceBuffer(sizeof(int32_t));
-    position_stage_ = cuda::PinnedHost(sizeof(int32_t));
+    auto position_stage = cuda::try_pin(sizeof(int32_t));
+    position_stage_ = position_stage ? std::move(*position_stage)
+                                     : cuda::PinnedHost::unpinned(sizeof(int32_t));
     position_copy_done_ = cuda::Event::create();
+    profile_decode_enabled_ = !os::env_var("SEPPIA_MUSE_PROFILE").empty();
+    profile_verify_enabled_ = !os::env_var("SEPPIA_MUSE_PROFILE_VERIFY").empty();
     kernels::dense::q8_1_prewarm_scratch(stream_.get());
 
     cache_limit_ = fitted_ctx_tokens;
@@ -454,9 +461,9 @@ const float* MuseGlimmerRuntime::forward_tokens(const int32_t* token_ids_dev, in
                  "muse-glimmer: invalid tap output buffer");
     struct StageEvents { cudaEvent_t start = nullptr; cudaEvent_t stop = nullptr; };
     static bool verify_profile_done = false;
-    const bool profile_decode = tokens == 1 && std::getenv("SEPPIA_MUSE_PROFILE") != nullptr;
-    const bool profile_verify = tokens > 1 && emit_all_logits && !verify_profile_done &&
-                                std::getenv("SEPPIA_MUSE_PROFILE_VERIFY") != nullptr;
+    const bool profile_decode = tokens == 1 && profile_decode_enabled_;
+    const bool profile_verify =
+        tokens > 1 && emit_all_logits && !verify_profile_done && profile_verify_enabled_;
     if (profile_verify) verify_profile_done = true;
     const bool profile = emit_logits && (profile_decode || profile_verify);
     std::vector<std::array<StageEvents, 6>> profile_events;

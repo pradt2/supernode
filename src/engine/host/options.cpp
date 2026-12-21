@@ -219,6 +219,9 @@ Options options_from_env(Options base) {
     if (const std::string v = env::str("SEPPIA_MOE_EXPERT_PROFILE"); !v.empty()) {
         base.moe_profile_path = v;
     }
+    if (const std::string v = env::str("SEPPIA_MOE_ROUTE_TRACE"); !v.empty()) {
+        base.moe_route_trace_path = v;
+    }
     if (const std::string v = env::str("SEPPIA_LAYER_POLICY"); !v.empty()) {
         auto saved_dir = base.weight_overrides.quant_override_dir;
         base.weight_overrides = weights::parse_overrides(v);

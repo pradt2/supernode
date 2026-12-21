@@ -126,6 +126,7 @@ void test_env_parsing() {
     test::ScopedEnv e_disk_b("SEPPIA_KV_DISK_BUDGET", "64G");
     test::ScopedEnv e_park("SEPPIA_MIN_PARK_TOKENS", "512");
     test::ScopedEnv e_graphs("SEPPIA_CUDA_GRAPHS", "0");
+    test::ScopedEnv e_moe_route_trace("SEPPIA_MOE_ROUTE_TRACE", "/tmp/moe-route.csv");
 
     const Options opt = options_from_env();
     SEPPIA_TEST_EQ(opt.model_path.string(), std::string("/tmp/inkling-test"));
@@ -151,6 +152,7 @@ void test_env_parsing() {
     SEPPIA_TEST_EQ(opt.tier.disk_budget_bytes.value_or(0), std::size_t{64} << 30);
     SEPPIA_TEST_EQ(opt.tier.min_park_tokens, 512);
     SEPPIA_TEST_CHECK(!opt.use_cuda_graphs);
+    SEPPIA_TEST_CHECK(opt.moe_route_trace_path == std::filesystem::path("/tmp/moe-route.csv"));
 
     test::ScopedEnv e_bad("SEPPIA_PROFILE", "bogus");
     SEPPIA_TEST_THROWS(options_from_env(), std::invalid_argument);

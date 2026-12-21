@@ -23,7 +23,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -1538,10 +1537,6 @@ struct MoeExpertProfile {
 std::optional<MoeExpertProfile> load_moe_expert_profile(const ModelConfig& model,
                                                         const RuntimeConfig& cfg) {
     std::optional<std::filesystem::path> profile_path = cfg.moe_profile_path;
-    if (!profile_path.has_value()) {
-        const char* env_path = std::getenv("SEPPIA_MOE_EXPERT_PROFILE");
-        if (env_path != nullptr && env_path[0] != '\0') profile_path = env_path;
-    }
     if (!profile_path.has_value()) return std::nullopt;
     std::ifstream input(*profile_path);
     if (!input) {
@@ -2116,15 +2111,12 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, const ModelConfi
                       static_cast<int>(head_s.size()), head_s.data());
         log::info(msg);
     }
-    const char* route_trace_path = std::getenv("SEPPIA_MOE_ROUTE_TRACE");
-    const bool track_routes = route_trace_path != nullptr && route_trace_path[0] != '\0';
+    const bool track_routes = cfg.moe_route_trace_path.has_value();
     build_caches(*w, residency, experts, stream,
                  expert_profile.has_value() ? &*expert_profile : nullptr, track_routes);
     if (expert_profile.has_value()) {
         log::info(std::string("qwen4: seeded MoE cache from ") +
-                  (cfg.moe_profile_path.has_value()
-                       ? cfg.moe_profile_path->string()
-                       : std::string(std::getenv("SEPPIA_MOE_EXPERT_PROFILE"))));
+                  cfg.moe_profile_path->string());
     }
     if (track_routes) log::info("qwen4: MoE route trace collection enabled");
     w->heap.trim();

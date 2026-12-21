@@ -16,7 +16,6 @@
 #include <cuda_runtime.h>
 
 #include <algorithm>
-#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -97,7 +96,8 @@ std::unique_ptr<ModelRuntime> make_runtime(const RuntimeConfig& cfg, edit::Plan 
     return std::make_unique<Qwen4Runtime>(cfg, std::move(edit_plan));
 }
 
-void report_cache(const Weights& w) noexcept {
+void report_cache(const Weights& w,
+                  const std::optional<std::filesystem::path>& route_trace_path) noexcept {
     kernels::moe::cache::Stats sum{};
     std::vector<std::pair<int, kernels::moe::cache::Stats>> layer_stats;
     layer_stats.reserve(w.layers.size());
@@ -114,9 +114,8 @@ void report_cache(const Weights& w) noexcept {
         layer_stats.emplace_back(static_cast<int>(layer), s);
         ++layers;
     }
-    const char* trace_path = std::getenv("SEPPIA_MOE_ROUTE_TRACE");
-    if (trace_path != nullptr && trace_path[0] != '\0') {
-        std::ofstream trace(trace_path, std::ios::out | std::ios::trunc);
+    if (route_trace_path.has_value()) {
+        std::ofstream trace(*route_trace_path, std::ios::out | std::ios::trunc);
         if (trace) {
             trace << "layer,expert,count\n";
             std::vector<unsigned long long> counts;
@@ -327,7 +326,7 @@ Qwen4Runtime::~Qwen4Runtime() noexcept {
         cuda::drain_teardown(state_->aux_stream.get());
     }
     cuda::drain_teardown(stream_.get());
-    if (weights_ != nullptr) report_cache(*weights_);
+    if (weights_ != nullptr) report_cache(*weights_, cfg_.moe_route_trace_path);
 }
 
 draft::SharedWeights Qwen4Runtime::shared_drafter_weights() const noexcept {

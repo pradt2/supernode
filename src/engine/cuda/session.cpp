@@ -60,6 +60,7 @@ models::RuntimeConfig make_runtime_config(const ResolvedOptions& resolved, const
     cfg.vram_budget_bytes = resolved.vram_budget_bytes;
     cfg.moe_host_bytes = resolved.options.moe_host_bytes;
     cfg.moe_profile_path = resolved.options.moe_profile_path;
+    cfg.moe_route_trace_path = resolved.options.moe_route_trace_path;
     return cfg;
 }
 
