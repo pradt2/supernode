@@ -198,6 +198,8 @@ void repack_to_s8tc(const void* src_raw, weights::DenseFormat fmt, int rows, int
 namespace detail {
 
 void s8tc_dequant_rows(const weights::Dense& w, void* out_bf16, Stream stream);
+void s8tc_dequant_fp8_rows(const weights::Dense& w, void* out_fp8, float* out_scales,
+                           Stream stream);
 void s8tc_gemv_q8(const weights::Dense& w, int m, const int32_t* q8_qs, const void* q8_ds,
                   void* out_bf16, float* out_f32, int sms, bool use_pdl, bool use_l2,
                   Stream stream, float* split_partial, uint32_t* split_done);

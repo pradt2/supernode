@@ -701,8 +701,22 @@ bool test_s8tc_q8_dequant(const GpuContext& ctx, Rng& rng) {
     const auto got = bf16_download(out);
     std::vector<double> rounded(w.ref_vals.size());
     for (std::size_t i = 0; i < rounded.size(); ++i) rounded[i] = rbf(w.ref_vals[i]);
-    return OracleCheck{"S8TC Q8_0 dequant rows", 1.0 / 128.0, 1e-5, 0.01}(
+    bool ok = OracleCheck{"S8TC Q8_0 dequant rows", 1.0 / 128.0, 1e-5, 0.01}(
         got, w.ref_vals, &rounded);
+
+    DeviceArray<uint8_t> raw_fp8(w.ref_vals.size()), s8tc_fp8(w.ref_vals.size());
+    DeviceArray<float> raw_scales(k_rows), s8tc_scales(k_rows);
+    dense::dequant_fp8_rows(w.desc(), raw_fp8.get(), raw_scales.get(), ctx.stream.get());
+    dense::dequant_fp8_rows(desc, s8tc_fp8.get(), s8tc_scales.get(), ctx.stream.get());
+    ctx.sync();
+    const auto raw_values = raw_fp8.download();
+    const auto packed_values = s8tc_fp8.download();
+    const auto raw_row_scales = raw_scales.download();
+    const auto packed_row_scales = s8tc_scales.download();
+    const bool fp8_equal = raw_values == packed_values && raw_row_scales == packed_row_scales;
+    std::printf("%s S8TC Q8_0 fp8 dequant rows: %s\n", fp8_equal ? "PASS" : "FAIL",
+                fp8_equal ? "matches row-major" : "differs from row-major");
+    return ok && fp8_equal;
 }
 
 bool test_dequant_rows_row_map(const GpuContext& ctx, Rng& rng, weights::DenseFormat fmt) {
