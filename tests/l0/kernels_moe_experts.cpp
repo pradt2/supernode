@@ -292,6 +292,29 @@ ExpertMatrix make_expert_matrix(Rng& rng, int rows, int cols, weights::ExpertFor
             }
         }
         m.codes.emplace(raw);
+    } else if (fmt == weights::ExpertFormat::iq4_nl) {
+        const std::size_t row_bytes =
+            weights::storage_bytes(weights::Storage::iq4_nl, static_cast<std::size_t>(cols)).value();
+        std::vector<uint8_t> raw(static_cast<std::size_t>(k_e_alloc) * rows * row_bytes);
+        for (int e = 0; e < k_e_alloc; ++e) {
+            for (int r = 0; r < rows; ++r) {
+                const std::size_t row_idx = static_cast<std::size_t>(e) * rows + r;
+                uint8_t* rp = raw.data() + row_idx * row_bytes;
+                for (int b = 0; b < cols / kq::k_qk_iq4_nl; ++b) {
+                    kq::BlockIQ4_NL blk{};
+                    blk.d = f32_to_f16(static_cast<float>(sd / 80.0 * rng.uniform(0.5, 1.5)));
+                    for (uint8_t& q : blk.qs) q = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    std::memcpy(rp + static_cast<std::size_t>(b) * sizeof(blk), &blk,
+                                sizeof(blk));
+                }
+                model::dequant_row_f32(weights::Storage::iq4_nl, rp, cols,
+                                       &m.decoded[row_idx * cols]);
+                for (int c = 0; c < cols; ++c) {
+                    m.decoded[row_idx * cols + c] = round_bf16_f32(m.decoded[row_idx * cols + c]);
+                }
+            }
+        }
+        m.codes.emplace(raw);
     } else {
         const std::size_t row_bytes =
             weights::storage_bytes(weights::Storage::q8_0, static_cast<std::size_t>(cols)).value();
@@ -1901,6 +1924,24 @@ bool test_qwen38_q2_experts(const GpuContext& ctx) {
     return ok;
 }
 
+bool test_qwen38_iq4nl_down(const GpuContext& ctx) {
+    constexpr moe::Shape shape{.hidden = 2560,
+                               .inter = 640,
+                               .experts = 512,
+                               .top_k = 10,
+                               .softcap_act = false};
+    Rng rng(20261223);
+    const ExpertMatrix w13 = make_expert_matrix(rng, 2 * shape.inter, shape.hidden,
+                                                weights::ExpertFormat::bf16, 0.03);
+    const ExpertMatrix w2 = make_expert_matrix(rng, shape.hidden, shape.inter,
+                                               weights::ExpertFormat::iq4_nl, 0.03);
+    bool ok = true;
+    for (int m : {1, 4, 8}) {
+        ok &= test_arbitrary_decode(ctx, rng, shape, w13, w2, weights::GateUpLayout::split, m);
+    }
+    return ok;
+}
+
 bool test_qwen4_lowbit_k_experts(const GpuContext& ctx) {
     constexpr moe::Shape shape = nn::moe_shape(ModelConfig::qwen4_35b_a3b());
     Rng rng(20261222);
@@ -1934,6 +1975,11 @@ int main() {
         if (const char* env = std::getenv("SEPPIA_MOE_Q2_ONLY");
             env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0) {
             SEPPIA_TEST_CHECK(test_qwen38_q2_experts(ctx));
+            return;
+        }
+        if (const char* env = std::getenv("SEPPIA_MOE_Q4NL_ONLY");
+            env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0) {
+            SEPPIA_TEST_CHECK(test_qwen38_iq4nl_down(ctx));
             return;
         }
         if (const char* env = std::getenv("SEPPIA_MOE_KLOW_ONLY");
@@ -2102,6 +2148,7 @@ int main() {
         }
 
         ok &= test_qwen38_q2_experts(ctx);
+        ok &= test_qwen38_iq4nl_down(ctx);
         SEPPIA_TEST_CHECK(ok);
     });
 }
