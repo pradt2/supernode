@@ -5,6 +5,7 @@
 #include "core/host/math.h"
 #include "kernels/common/convert.cuh"
 #include "kernels/common/fp8x.cuh"
+#include "kernels/common/quant_blocks.cuh"
 
 #include <cuda_fp16.h>
 
@@ -806,6 +807,25 @@ dequant_ple_f32_kernel(const float* __restrict__ src, int elems, __nv_bfloat16* 
 }
 
 __global__ void __launch_bounds__(k_threads)
+dequant_ple_q5_1_kernel(const seppia::kernels::BlockQ5_1* __restrict__ src, int elems,
+                        __nv_bfloat16* __restrict__ dst) {
+    const int idx = static_cast<int>(blockIdx.x) * k_threads + static_cast<int>(threadIdx.x);
+    if (idx >= elems) return;
+
+    const seppia::kernels::BlockQ5_1& block = src[idx / 32];
+    const int in_block = idx % 32;
+    const int packed_idx = in_block & 15;
+    const uint32_t qh = seppia::kernels::load_u32_unaligned(block.qh);
+    const uint8_t packed = block.qs[packed_idx];
+    const int low = in_block < 16 ? static_cast<int>(packed & 0x0Fu)
+                                  : static_cast<int>(packed >> 4);
+    const int quant = low | (static_cast<int>((qh >> in_block) & 1u) << 4);
+    const float d = seppia::kernels::quant_f16_to_f32(block.d);
+    const float m = seppia::kernels::quant_f16_to_f32(block.m);
+    dst[idx] = __float2bfloat16_rn(static_cast<float>(quant) * d + m);
+}
+
+__global__ void __launch_bounds__(k_threads)
 select_row_bf16_kernel(const __nv_bfloat16* __restrict__ src, int row_idx, int cols,
                        __nv_bfloat16* __restrict__ dst) {
     const int idx = static_cast<int>(blockIdx.x) * k_threads + static_cast<int>(threadIdx.x);
@@ -1402,6 +1422,10 @@ void dequant_ple_scalar(const void* src, weights::Storage storage, float scale, 
     } else if (storage == weights::Storage::f32) {
         dequant_ple_f32_kernel<<<grid, k_threads, 0, stream>>>(
             static_cast<const float*>(src), elems, dst);
+    } else if (storage == weights::Storage::q5_1) {
+        SEPPIA_CHECK((elems % 32) == 0, "qwen4: Q5_1 PLE element count must be block aligned");
+        dequant_ple_q5_1_kernel<<<grid, k_threads, 0, stream>>>(
+            static_cast<const seppia::kernels::BlockQ5_1*>(src), elems, dst);
     } else {
         SEPPIA_CHECK(false, "qwen4: unsupported scalar PLE storage");
     }
