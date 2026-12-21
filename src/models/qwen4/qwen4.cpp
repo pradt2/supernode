@@ -98,6 +98,7 @@ std::unique_ptr<ModelRuntime> make_runtime(const RuntimeConfig& cfg, edit::Plan 
 
 void report_cache(const Weights& w,
                   const std::optional<std::filesystem::path>& route_trace_path) noexcept {
+    const std::string trace_path = route_trace_path.has_value() ? route_trace_path->string() : "";
     kernels::moe::cache::Stats sum{};
     std::vector<std::pair<int, kernels::moe::cache::Stats>> layer_stats;
     layer_stats.reserve(w.layers.size());
@@ -114,8 +115,8 @@ void report_cache(const Weights& w,
         layer_stats.emplace_back(static_cast<int>(layer), s);
         ++layers;
     }
-    if (route_trace_path.has_value()) {
-        std::ofstream trace(*route_trace_path, std::ios::out | std::ios::trunc);
+    if (!trace_path.empty()) {
+        std::ofstream trace(trace_path, std::ios::out | std::ios::trunc);
         if (trace) {
             trace << "layer,expert,count\n";
             std::vector<unsigned long long> counts;
@@ -143,7 +144,7 @@ void report_cache(const Weights& w,
             log::warn(std::string("qwen4: cannot write MoE route trace to ") + trace_path);
         }
     }
-    if (trace_path != nullptr && trace_path[0] != '\0') {
+    if (!trace_path.empty()) {
         std::string cache_path(trace_path);
         cache_path += ".cache.csv";
         std::ofstream cache_trace(cache_path, std::ios::out | std::ios::trunc);
