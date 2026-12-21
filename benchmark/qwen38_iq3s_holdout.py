@@ -68,6 +68,7 @@ def main() -> None:
         "label": args.label,
         "runtime": args.runtime,
         "revision": args.revision,
+        "model": args.model,
         "settings": {
             "request_context_limit": 4096,
             "context_capacity": args.context_capacity,

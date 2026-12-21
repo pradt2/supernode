@@ -1,0 +1,99 @@
+{
+  "label": "qwen38-iq3s-vram-budget-recheck",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+  "revision": "91f45e8",
+  "model": "ISTA-DAS Qwen3.8 Flash Next IQ3_S",
+  "workload": {
+    "request_context_limit": 4096,
+    "context_capacity": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "bf16"
+  },
+  "candidates": [
+    {
+      "settings": {
+        "context_capacity": 4096,
+        "drafter": "shared Q8 MTP width 1; nonuniform 32 GiB route-profile cache",
+        "kv": "bf16",
+        "max_tokens": 96,
+        "reasoning": "off",
+        "request_context_limit": 4096,
+        "seed": 42,
+        "temperature": 0.6,
+        "top_k": 40,
+        "top_p": 0.95,
+        "vram_budget": "20 GiB"
+      },
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 9.061126968939789,
+      "pooled_api_wall_tokens_per_second": 63.56825171686076,
+      "per_run_api_wall_tokens_per_second": [
+        59.30185351143316,
+        68.49612000720249
+      ],
+      "run_to_run_range_percent_of_mean": 14.388751625124346,
+      "all_rows_reached_generation_cap": true,
+      "evidence": [
+        {
+          "file": "supernode-qwen38-iq3s-vram20-recheck-host32-mtp1-holdout1-4090-20261221.json",
+          "sha256": "916c062523d3e13b376af88ac58243e905fcb6363e98616cc2539f61b89ec09a"
+        },
+        {
+          "file": "supernode-qwen38-iq3s-vram20-recheck-host32-mtp1-holdout2-4090-20261221.json",
+          "sha256": "ee205446acdacd4398df61579e1f1c74ef80be2f68b825476c5e5763423831b8"
+        }
+      ],
+      "percent_slower_than_fastest": 0.0
+    },
+    {
+      "settings": {
+        "context_capacity": 4096,
+        "drafter": "shared Q8 MTP width 1; nonuniform 32 GiB route-profile cache",
+        "kv": "bf16",
+        "max_tokens": 96,
+        "reasoning": "off",
+        "request_context_limit": 4096,
+        "seed": 42,
+        "temperature": 0.6,
+        "top_k": 40,
+        "top_p": 0.95,
+        "vram_budget": "21 GiB"
+      },
+      "repeats": 2,
+      "completion_tokens": 576,
+      "api_wall_seconds": 9.629267486045137,
+      "pooled_api_wall_tokens_per_second": 59.817634190217156,
+      "per_run_api_wall_tokens_per_second": [
+        53.93715479625592,
+        67.13724925527193
+      ],
+      "run_to_run_range_percent_of_mean": 21.804929889885237,
+      "all_rows_reached_generation_cap": true,
+      "evidence": [
+        {
+          "file": "supernode-qwen38-iq3s-vram21-host32-mtp1-holdout1-4090-20261221.json",
+          "sha256": "48a12109d5c4e55cc9f1097aa31798ede4d8234232defcf1a341c164f69feab6"
+        },
+        {
+          "file": "supernode-qwen38-iq3s-vram21-host32-mtp1-holdout2-4090-20261221.json",
+          "sha256": "cdb57eaf8080fa3af174fc4b1d47b1114eccc60cdf289f7788e45744770c07e8"
+        }
+      ],
+      "percent_slower_than_fastest": 5.900142642508435
+    }
+  ],
+  "pooling": "sum completion tokens divided by sum API wall seconds",
+  "notes": [
+    "All inputs must share runtime, revision, model, and workload settings; complete settings define candidate groups.",
+    "Per-run raw JSON is retained in the workstation lab and identified here by filename and SHA-256.",
+    "Two 96-token holdouts were run after a harness warmup in each fresh server process. The 21 GiB process ran before the 20 GiB process.",
+    "21 GiB produced no stable gain: pooled API speed was lower by 5.9%, while within-setting run ranges were 14.4% and 21.8% of the mean. Cache occupancy stayed at 157/512 experts per layer (13.87 GiB VRAM) at both budgets. Repeat with clock-controlled paired runs before changing source."
+  ]
+}
