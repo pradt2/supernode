@@ -703,6 +703,14 @@ void up_runtime(const uint16_t* x_bf16, int m, const int32_t* idx, const Expert&
             expert.w13_factor, shape.hidden, shape.inter, shape.top_k, out_bf16));
         return;
     }
+    if (shape.matches(2560, 640, 512, 10) && fmt == ExpertFormat::iq2_s && split &&
+        !shape.softcap_act) {
+        CUDA_CHECK(pdl_launch(
+            moe_up_runtime_kernel<ExpertFormat::iq2_s, true, false, 2560, 640, 10>, grid,
+            dim3(256), 0, stream, policy.pdl, x_bf16, idx, w, expert.w13_scale,
+            expert.w13_factor, shape.hidden, shape.inter, shape.top_k, out_bf16));
+        return;
+    }
     dispatch_expert_format(fmt, [&](auto fmt_tag) {
         dispatch_bool(split, [&](auto split_c) {
             dispatch_bool(shape.softcap_act, [&](auto soft_c) {

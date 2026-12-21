@@ -944,6 +944,17 @@ void down_runtime(const uint16_t* act_bf16, int m, const int32_t* idx, const flo
         });
         return;
     }
+    if (shape.matches(2560, 640, 512, 10) && fmt == ExpertFormat::iq4_nl) {
+        dispatch_bool(use_tree, [&](auto tree_c) {
+            CUDA_CHECK(pdl_launch(
+                moe_down_runtime_kernel<ExpertFormat::iq4_nl,
+                                        std::decay_t<decltype(tree_c)>::value, 2560, 640, 10>,
+                grid, dim3(256), 0, stream, policy.pdl, act_bf16, idx, wts, w, expert.w2_scale,
+                expert.w2_factor, m, shape.hidden, shape.inter, shape.top_k, conv_w, conv_state,
+                out_f32, conv_hist_f32, active_tree_mask));
+        });
+        return;
+    }
     dispatch_expert_format(fmt, [&](auto fmt_tag) {
         dispatch_bool(use_tree, [&](auto tree_c) {
             CUDA_CHECK(pdl_launch(
