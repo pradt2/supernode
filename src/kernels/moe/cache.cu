@@ -16,7 +16,6 @@ constexpr int k_fill_threads = 256;
 constexpr int k_fill_unroll = 4;
 constexpr std::size_t k_chunk_vec = static_cast<std::size_t>(k_fill_threads) * k_fill_unroll;
 constexpr int k_fill_max_blocks = 16;
-constexpr int k_stage_fill_max_blocks = 64;
 constexpr int k_ctl_words = 4;
 constexpr std::size_t k_align_bytes = 256;
 constexpr uint64_t k_pinned_key = ~uint64_t{0};
@@ -564,8 +563,7 @@ void stage_batch(int experts, const TileDesc* miss_tiles, const int32_t* miss_n,
         experts, miss_tiles, miss_n, miss_experts, miss_exp_n, start, cap, out_tiles, out_n,
         batch_count);
     CUDA_CHECK(cudaGetLastError());
-    const unsigned grid = static_cast<unsigned>(
-        (sms > 0 && sms < k_stage_fill_max_blocks) ? sms : k_stage_fill_max_blocks);
+    const unsigned grid = static_cast<unsigned>((sms > 0 && sms < k_fill_max_blocks) ? sms : k_fill_max_blocks);
     stage_fill_kernel<<<grid, k_fill_threads, 0, stream>>>(stage, miss_experts, start, batch_count);
     CUDA_CHECK(cudaGetLastError());
 }

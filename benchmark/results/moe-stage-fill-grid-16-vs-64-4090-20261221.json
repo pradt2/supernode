@@ -1,0 +1,89 @@
+{
+  "label": "moe-stage-fill-grid-16-vs-64",
+  "hardware": "workstation-01 / single RTX 4090",
+  "baseline_revision": "468b474",
+  "candidate_revision": "edfcb07",
+  "experiment": "Raised only the stage_fill grid cap from 16 to 64; fill_kernel stayed at 16.",
+  "cache_test": {
+    "result": "PASS",
+    "path": "/opt/inference-lab/results/profiling/qwen38-cache-stagegrid64-cachetest-edfcb07-4090-20261221.txt",
+    "sha256": "8211e77880288069e16cbcf271dfab33142ed3c3122e73fa8a90445bcf2942b2"
+  },
+  "qwen38_iq3s_mtp1": {
+    "settings": "4K context, 20 GiB VRAM target, 32 GiB host target, bf16 KV, shared Q8 MTP1, same route-profile cache, 3 x 96-token holdouts",
+    "grid16": {
+      "repeats": 2,
+      "per_run_api_tok_s": [61.76891683980558, 56.00008186090338],
+      "pooled_api_tok_s": 58.743208104861345,
+      "range_percent_of_mean": 9.79686512163149,
+      "holdouts": [
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-iq4nl-kernel-candidate-holdout1-4090-20261221.json",
+          "sha256": "7049d8dd97aa4e9b786356c2925c44bc4448412f5a047784b32cf8446cdc99b4"
+        },
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-iq4nl-kernel-candidate-holdout2-4090-20261221.json",
+          "sha256": "19612906e1b114198eea6ccd994026f743abcd25beb3daa47f607b63a2bc204a"
+        }
+      ]
+    },
+    "grid64": {
+      "repeats": 2,
+      "per_run_api_tok_s": [60.855872257920055, 60.654996091982895],
+      "pooled_api_tok_s": 60.75526813534288,
+      "range_percent_of_mean": 0.33063078005288654
+    },
+    "candidate_change_percent": 3.43,
+    "comparison_aggregate_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-stage-fill-grid16-vs64-4090-20261221.json",
+    "comparison_aggregate_sha256": "393f81b6cfbbeec21e493618cbd20d54c2fc2c1bb404762bbcba93d3cecdf488",
+    "holdouts": [
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-stagegrid64-candidate-holdout1-4090-20261221.json",
+        "sha256": "2382c35a77714136e77ded58a92329e7f9dde1b0aa6a6adcec7600275dc1f0b0"
+      },
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-stagegrid64-candidate-holdout2-4090-20261221.json",
+        "sha256": "27b8afadeefd2dcf29b47309e78275f805f2dcba1d064bfb7152550419ae7353"
+      }
+    ]
+  },
+  "qwen4_q4kxl_mtp1": {
+    "settings": "4K context, 20 GiB VRAM target, 32 GiB host target, K8V4 KV, shared Q8 MTP1, same Q4_K_XL file, 3 x 96-token holdouts",
+    "grid16": {
+      "repeats": 2,
+      "per_run_api_tok_s": [22.345847063982074, 22.691566709014783],
+      "pooled_api_tok_s": 22.517379966689443,
+      "range_percent_of_mean": 1.535255318057328,
+      "holdouts": [
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen4-q4xl-stagegrid16-holdout1-4090-20261221.json",
+          "sha256": "3cea0a0628909bad088d55fc54dfe5416765d860f0c0c34a32d9d7165cbe8230"
+        },
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen4-q4xl-stagegrid16-holdout2-4090-20261221.json",
+          "sha256": "206217627ed19b5c59f5a1cd3964c414922614f239d271d35250d29abf3a5050"
+        }
+      ]
+    },
+    "grid64": {
+      "repeats": 2,
+      "per_run_api_tok_s": [22.347360282031513, 22.348562179241274],
+      "pooled_api_tok_s": 22.347961214476566,
+      "range_percent_of_mean": 0.005378106742520468
+    },
+    "candidate_change_percent": -0.75,
+    "aggregate_path": "/opt/inference-lab/results/profiling/qwen4-q4xl-stage-fill-grid16-vs64-4090-20261221.json",
+    "aggregate_sha256": "aab2584fc8f7f297222db3aff7263f0b3d1046057b1124da65800ea6032c1874",
+    "holdouts": [
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen4-q4xl-stagegrid64-holdout1-4090-20261221.json",
+        "sha256": "586694ddde652f69e9c14fb17978d4cbb4ff9f23ce04c50303e255897d83cfdb"
+      },
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen4-q4xl-stagegrid64-holdout2-4090-20261221.json",
+        "sha256": "e5578e76e46fdb158b4223039dcdde7d868021a3bbb4ae2ca7017f23522a01c8"
+      }
+    ]
+  },
+  "decision": "Do not keep grid 64. Qwen38's 3.4% apparent improvement is below the 9.8% spread in the grid-16 pair; Qwen4 is 0.75% slower under grid 64 with tight repeatability. There is no cross-model evidence of a benefit. Keep the 16-block stage-fill cap and profile miss-job sizes before another scheduling experiment."
+}
