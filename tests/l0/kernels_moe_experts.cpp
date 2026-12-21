@@ -148,6 +148,32 @@ ExpertMatrix make_expert_matrix(Rng& rng, int rows, int cols, weights::ExpertFor
             }
         }
         m.codes.emplace(raw);
+    } else if (fmt == weights::ExpertFormat::q2_k) {
+        const std::size_t row_bytes =
+            weights::storage_bytes(weights::Storage::q2_k, static_cast<std::size_t>(cols)).value();
+        std::vector<uint8_t> raw(static_cast<std::size_t>(k_e_alloc) * rows * row_bytes);
+        for (int e = 0; e < k_e_alloc; ++e) {
+            for (int r = 0; r < rows; ++r) {
+                const std::size_t row_idx = static_cast<std::size_t>(e) * rows + r;
+                uint8_t* rp = raw.data() + row_idx * row_bytes;
+                for (int b = 0; b < cols / 256; ++b) {
+                    kq::BlockQ2_K blk{};
+                    for (uint8_t& sc : blk.scales) {
+                        sc = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    }
+                    for (uint8_t& q : blk.qs) q = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    blk.d = f32_to_f16(static_cast<float>(sd / 8.0 * rng.uniform(0.5, 1.5)));
+                    blk.dmin = f32_to_f16(static_cast<float>(sd / 12.0 * rng.uniform(0.2, 1.0)));
+                    std::memcpy(rp + static_cast<std::size_t>(b) * sizeof(blk), &blk, sizeof(blk));
+                }
+                model::dequant_row_f32(weights::Storage::q2_k, rp, cols,
+                                       &m.decoded[row_idx * cols]);
+                for (int c = 0; c < cols; ++c) {
+                    m.decoded[row_idx * cols + c] = round_bf16_f32(m.decoded[row_idx * cols + c]);
+                }
+            }
+        }
+        m.codes.emplace(raw);
     } else if (fmt == weights::ExpertFormat::q4_k) {
         const std::size_t row_bytes =
             weights::storage_bytes(weights::Storage::q4_k, static_cast<std::size_t>(cols)).value();
@@ -1892,12 +1918,20 @@ int main() {
                 make_expert_matrix(rng, k_q4.hidden, k_q4.inter, weights::ExpertFormat::q4_k, 0.03);
             const ExpertMatrix q4_w13_q4k =
                 make_expert_matrix(rng, 2 * k_q4.inter, k_q4.hidden, weights::ExpertFormat::q4_k, 0.03);
+            const ExpertMatrix q4_w13_q2k =
+                make_expert_matrix(rng, 2 * k_q4.inter, k_q4.hidden, weights::ExpertFormat::q2_k, 0.03);
+            const ExpertMatrix q4_w2_q2k =
+                make_expert_matrix(rng, k_q4.hidden, k_q4.inter, weights::ExpertFormat::q2_k, 0.03);
             const ExpertMatrix q4_w2_iq4xs =
                 make_expert_matrix(rng, k_q4.hidden, k_q4.inter, weights::ExpertFormat::iq4_xs, 0.03);
             for (int m : {1, 4, 8}) {
                 ok &= test_qwen4_decode_up_down(ctx, rng, q4_w13_iq4xs, q4_w2_q4k,
                                                 weights::GateUpLayout::split, m);
                 ok &= test_qwen4_decode_up_down(ctx, rng, q4_w13_q4k, q4_w2_iq4xs,
+                                                weights::GateUpLayout::interleaved, m);
+                ok &= test_qwen4_decode_up_down(ctx, rng, q4_w13_q2k, q4_w2_q4k,
+                                                weights::GateUpLayout::split, m);
+                ok &= test_qwen4_decode_up_down(ctx, rng, q4_w13_q4k, q4_w2_q2k,
                                                 weights::GateUpLayout::interleaved, m);
             }
             Rng kq_rng(20261206);

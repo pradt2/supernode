@@ -37,6 +37,14 @@ struct BlockQ2_0 {
 };
 static_assert(sizeof(BlockQ2_0) == 18);
 
+struct BlockQ2_K {
+    uint8_t scales[16];
+    uint8_t qs[64];
+    uint16_t d;
+    uint16_t dmin;
+};
+static_assert(sizeof(BlockQ2_K) == 84);
+
 struct BlockIQ2_S {
     uint16_t d;
     uint8_t qs[64];
@@ -234,6 +242,32 @@ SEPPIA_HD void dequant_block(const BlockQ2_0& blk, float* out) {
     for (int j = 0; j < 64; ++j) {
         const uint8_t q = static_cast<uint8_t>((blk.qs[j / 4] >> ((j % 4) * 2)) & 0x03u);
         out[j] = static_cast<float>(static_cast<int>(q) - 1) * d;
+    }
+}
+
+SEPPIA_HD void dequant_block(const BlockQ2_K& blk, float* out) {
+    const float d = quant_f16_to_f32(blk.d);
+    const float dmin = quant_f16_to_f32(blk.dmin);
+    const uint8_t* q = blk.qs;
+    int scale_idx = 0;
+    for (int base = 0; base < 256; base += 128) {
+        for (int shift = 0; shift < 8; shift += 2) {
+            const uint8_t sc0 = blk.scales[scale_idx++];
+            const float dl0 = d * static_cast<float>(sc0 & 0x0Fu);
+            const float ml0 = dmin * static_cast<float>(sc0 >> 4);
+            for (int i = 0; i < 16; ++i) {
+                out[base + (shift / 2) * 32 + i] =
+                    dl0 * static_cast<float>((q[i] >> shift) & 3u) - ml0;
+            }
+            const uint8_t sc1 = blk.scales[scale_idx++];
+            const float dl1 = d * static_cast<float>(sc1 & 0x0Fu);
+            const float ml1 = dmin * static_cast<float>(sc1 >> 4);
+            for (int i = 0; i < 16; ++i) {
+                out[base + (shift / 2) * 32 + 16 + i] =
+                    dl1 * static_cast<float>((q[i + 16] >> shift) & 3u) - ml1;
+            }
+        }
+        q += 32;
     }
 }
 

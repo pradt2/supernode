@@ -1,6 +1,7 @@
 #include "models/common/nvfp4_reorder.h"
 
 #include "core/host/convert.h"
+#include "kernels/common/quant_blocks.cuh"
 
 #include <algorithm>
 #include <bit>
@@ -437,6 +438,16 @@ void dequant_row_f32(weights::Storage type, const void* src, int cols, float* ou
     const auto* bytes = static_cast<const uint8_t*>(src);
     switch (type) {
         case weights::Storage::q4_0:       dequant_q4_0(bytes, cols, out); return;
+        case weights::Storage::q2_k: {
+            require_divisible(cols, 256, "dequant_q2_k");
+            const int blocks = cols / 256;
+            for (int i = 0; i < blocks; ++i) {
+                const auto blk = kernels::load_block_unaligned<kernels::BlockQ2_K>(bytes,
+                                                                                   static_cast<std::size_t>(i));
+                kernels::dequant_block(blk, out + static_cast<std::size_t>(i) * 256);
+            }
+            return;
+        }
         case weights::Storage::q5_0:       dequant_q5_0(bytes, cols, out); return;
         case weights::Storage::q8_0:       dequant_q8_0(bytes, cols, out); return;
         case weights::Storage::q4_k:       dequant_q4_k(bytes, cols, out); return;

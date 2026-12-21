@@ -240,6 +240,7 @@ std::size_t storage_row_bytes(weights::Storage storage, int cols) {
         case weights::Storage::i8:       return c;
         case weights::Storage::q4_0:     return (c / 32) * 18;
         case weights::Storage::q2_0:     return (c / 64) * 18;
+        case weights::Storage::q2_k:     return (c / 256) * 84;
         case weights::Storage::q5_0:     return (c / 32) * 22;
         case weights::Storage::q5_1:     return (c / 32) * 24;
         case weights::Storage::q8_0:     return (c / 32) * 34;

@@ -31,6 +31,7 @@ enum class Storage : uint8_t {
     i64,
     q4_0,
     q2_0,
+    q2_k,
     q5_0,
     q5_1,
     q8_0,
@@ -95,6 +96,7 @@ inline constexpr auto k_expert_names = std::to_array<std::pair<std::string_view,
     {"int8", ExpertFormat::int8},
     {"q4_0", ExpertFormat::q4_0},
     {"q2_0", ExpertFormat::q2_0},
+    {"q2_k", ExpertFormat::q2_k},
     {"q5_0", ExpertFormat::q5_0},
     {"q5_1", ExpertFormat::q5_1},
     {"q8_0", ExpertFormat::q8_0},
@@ -188,6 +190,7 @@ constexpr std::optional<std::size_t> storage_bytes(Storage type, std::size_t row
         case Storage::i64:        qk = 1;   block_bytes = 8;   break;
         case Storage::q4_0:       qk = 32;  block_bytes = 18;  break;
         case Storage::q2_0:       qk = 64;  block_bytes = 18;  break;
+        case Storage::q2_k:       qk = 256; block_bytes = 84;  break;
         case Storage::q5_0:       qk = 32;  block_bytes = 22;  break;
         case Storage::q5_1:       qk = 32;  block_bytes = 24;  break;
         case Storage::q8_0:       qk = 32;  block_bytes = 34;  break;
