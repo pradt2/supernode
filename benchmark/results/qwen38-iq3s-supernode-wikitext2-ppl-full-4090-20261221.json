@@ -1,0 +1,43 @@
+{
+  "model": "/opt/inference-lab/models/ista-iq3s/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+  "corpus": "/opt/inference-lab/data/supernode-ppl/wikitext-2-raw-v1-test-rows-0000-0511.txt",
+  "mode": "decode",
+  "prefill_eval_stride": 0,
+  "prefill_tail_tokens": 0,
+  "prefill_tokens_processed": 39815,
+  "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+  "vocab_size": 248320,
+  "window": 2048,
+  "stride": 1024,
+  "docs": 1,
+  "tokens": 40057,
+  "sum_nll": 49750.062044313185,
+  "mean_nll": 1.2419817271466456,
+  "ppl": 3.4624683377746814,
+  "elapsed_s": 774.934349753,
+  "tok_per_s": 51.69083034294148,
+  "domains": [
+    {
+      "domain": "default",
+      "docs": 1,
+      "tokens": 40057,
+      "sum_nll": 49750.062044313185,
+      "mean_nll": 1.2419817271466456,
+      "ppl": 3.4624683377746814
+    }
+  ],
+  "documents": [
+    {
+      "index": 0,
+      "id": "wikitext-2-raw-v1-test-rows-0000-0511.txt",
+      "domain": "default",
+      "total_tokens": 40058,
+      "token_ids_fnv1a64": "9befb65109b349dc",
+      "eval_start": 1,
+      "scored_tokens": 40057,
+      "sum_nll": 49750.062044313185,
+      "mean_nll": 1.2419817271466456,
+      "ppl": 3.4624683377746814
+    }
+  ]
+}
