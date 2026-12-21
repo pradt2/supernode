@@ -99,8 +99,11 @@ std::unique_ptr<ModelRuntime> make_runtime(const RuntimeConfig& cfg, edit::Plan 
 
 void report_cache(const Weights& w) noexcept {
     kernels::moe::cache::Stats sum{};
+    std::vector<std::pair<int, kernels::moe::cache::Stats>> layer_stats;
+    layer_stats.reserve(w.layers.size());
     int layers = 0;
-    for (const LayerWeights& lw : w.layers) {
+    for (std::size_t layer = 0; layer < w.layers.size(); ++layer) {
+        const LayerWeights& lw = w.layers[layer];
         if (!lw.moe.cache.is_backed()) continue;
         kernels::moe::cache::Stats s{};
         if (cudaMemcpy(&s, lw.moe.cache.stats, sizeof(s), cudaMemcpyDeviceToHost) != cudaSuccess) {
@@ -108,6 +111,7 @@ void report_cache(const Weights& w) noexcept {
         }
         sum.hits += s.hits;
         sum.misses += s.misses;
+        layer_stats.emplace_back(static_cast<int>(layer), s);
         ++layers;
     }
     const char* trace_path = std::getenv("SEPPIA_MOE_ROUTE_TRACE");
@@ -138,6 +142,26 @@ void report_cache(const Weights& w) noexcept {
             }
         } else {
             log::warn(std::string("qwen4: cannot write MoE route trace to ") + trace_path);
+        }
+    }
+    if (trace_path != nullptr && trace_path[0] != '\0') {
+        std::string cache_path(trace_path);
+        cache_path += ".cache.csv";
+        std::ofstream cache_trace(cache_path, std::ios::out | std::ios::trunc);
+        if (cache_trace) {
+            cache_trace << "layer,hits,misses,hit_rate_percent\n";
+            for (const auto& [layer, stats] : layer_stats) {
+                const auto requests = stats.hits + stats.misses;
+                const double hit_rate = requests == 0
+                                            ? 0.0
+                                            : 100.0 * static_cast<double>(stats.hits) /
+                                                  static_cast<double>(requests);
+                cache_trace << layer << ',' << stats.hits << ',' << stats.misses << ','
+                            << hit_rate << '\n';
+            }
+            log::info(std::string("qwen4: wrote MoE cache stats to ") + cache_path);
+        } else {
+            log::warn(std::string("qwen4: cannot write MoE cache stats to ") + cache_path);
         }
     }
     const unsigned long long loads = sum.hits + sum.misses;
