@@ -53,13 +53,23 @@
       "kernel": "MoE cache fill_kernel",
       "total_seconds": 1.487743661,
       "share_percent": 14.9,
-      "instances": 18471
+      "instances": 18471,
+      "average_microseconds": 80.5448,
+      "median_microseconds": 61.504,
+      "min_microseconds": 0.896,
+      "max_microseconds": 1479.305,
+      "stddev_microseconds": 121.317
     },
     {
       "kernel": "MoE cache stage_fill_kernel",
       "total_seconds": 1.119813951,
       "share_percent": 11.2,
-      "instances": 5396
+      "instances": 5396,
+      "average_microseconds": 207.5267,
+      "median_microseconds": 1.024,
+      "min_microseconds": 0.960,
+      "max_microseconds": 2076.620,
+      "stddev_microseconds": 444.289
     },
     {
       "kernel": "MoE up runtime, expert format iq2_s",
@@ -110,6 +120,8 @@
   },
   "notes": [
     "The startup-free MTP1 capture attributes 26.1% of sampled GPU kernel time to cache fill and stage_fill.",
+    "The stage_fill distribution is long-tailed: median 1.024 us and maximum 2.077 ms over 5,396 calls. Aggregate time should not be used to judge typical batches; correlate each duration with active miss jobs and bytes before choosing a scheduling change.",
+    "The fill_kernel distribution has a 61.504 us median and 1.479 ms maximum over 18,471 calls.",
     "Only 1.47 MB of explicit host-to-device copies appear in this steady workload. The earlier 2.77 GB total came from a capture that included model startup.",
     "MoE up IQ2_S and down IQ4_NL kernels account for another 17.1% of sampled GPU kernel time.",
     "Per-layer cache hit rates are 85.7–92.5%; no isolated layer supports a cache-slot redistribution yet.",
