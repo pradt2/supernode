@@ -1,0 +1,75 @@
+{
+  "label": "qwen38-iq3s-supernode-cache32-layer-profile",
+  "runtime": "Supernode 3ba62e2 MTP6, IQ3_S-native profile, 20gb VRAM/32gb host with route diagnostics",
+  "model": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6",
+    "moe_profile": "qwen38-iq3s-route-training-trace-4090-20261221.csv",
+    "expert_cache_target": "native IQ3_S route trace, 32 GiB host target"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 2.170184474962298
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.9844882679753937,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound betrayal and disgust following her hasty marriage to his uncle, Claudius. He views her union as a moral corruption that shatters his faith in women and distorts his perception of reality. This resentment fuels his obsessive desire to confront her, culminating in the intense closet scene where he demands she acknowledge her sin. Ultimately, their bond remains fractured by unresolved grief and conflicting loyalties, leaving Ham",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 1.619,
+      "accepted_draft_tokens_per_round": 1.5
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.0320094100316055,
+      "text": "Hamlet stages the play \"The Mousetrap\" to recreate the specific details of his father’s murder, thereby creating a controlled environment to observe Claudius’s reaction. When Claudius abruptly halts the performance and storms out in visible distress, Hamlet interprets this visceral response as undeniable proof of his uncle’s guilt. This public display of conscience confirms Hamlet’s suspicions, transforming his uncertainty into a firm conviction that Claudius is indeed the murderer. Consequently, the play-with",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 1.679,
+      "accepted_draft_tokens_per_round": 1.11
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.8986020240117796,
+      "text": "The Ghost’s revelation of a murder committed by Claudius transforms Hamlet’s abstract moral dilemma into a specific, urgent command for retribution. By demanding vengeance, the supernatural figure imposes a divine mandate that compels Hamlet to act, yet simultaneously burdens him with the fear that this directive might originate from a demonic source rather than a holy one. This ambiguity forces Hamlet to delay immediate action, as he seeks empirical proof through the play-within-a-play to ensure his revenge is",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 1.602,
+      "accepted_draft_tokens_per_round": 1.02
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 5.915099702018779,
+    "api_wall_tokens_per_second": 48.68895107578792,
+    "engine_decode_seconds": 4.9,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 58.16326530612245,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "runtime_evidence": {
+    "log": "supernode-qwen38-iq3s-cache32-layer-profile.log",
+    "route_trace": "qwen38-iq3s-holdout-analysis-route-trace-4090-20261221.csv",
+    "per_layer_cache_stats": "qwen38-iq3s-holdout-analysis-cache-by-layer-4090-20261221.csv",
+    "moe_cache_slots_per_layer": "154/512",
+    "moe_cache_vram_gib": 13.88,
+    "pinned_host_gib": 46.24,
+    "moe_cache_hit_rate_percent": 87.8,
+    "diagnostic_route_counters_enabled": true
+  },
+  "notes": [
+    "This dedicated diagnostic run enabled route counters and writes the cache trace files; its throughput is excluded from uninstrumented comparisons.",
+    "All scored responses hit the 96-token cap. This does not qualify IQ3_S quality."
+  ]
+}

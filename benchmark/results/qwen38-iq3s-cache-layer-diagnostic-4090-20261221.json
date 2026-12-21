@@ -1,0 +1,138 @@
+{
+  "label": "qwen38-iq3s-cache-layer-diagnostic-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_source": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair",
+  "workload": {
+    "context": 4096,
+    "warmup": "same unrelated 96-token prompt",
+    "holdout_prompts": 3,
+    "completion_cap_each": 96,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6"
+  },
+  "cache": {
+    "slots_per_layer": "154/512",
+    "vram_gib": 13.88,
+    "pinned_host_gib": 46.24,
+    "hits": 197607,
+    "misses": 27423,
+    "weighted_hit_rate_percent": 87.814,
+    "layer_hit_rate_percentiles": {
+      "min": 74.75,
+      "p10": 82.94,
+      "median": 89.18,
+      "max": 95.34
+    },
+    "lowest_layers": [
+      {
+        "layer": 1,
+        "hit_rate_percent": 74.75,
+        "misses": 1616
+      },
+      {
+        "layer": 2,
+        "hit_rate_percent": 76.16,
+        "misses": 1469
+      },
+      {
+        "layer": 7,
+        "hit_rate_percent": 81.9,
+        "misses": 1034
+      },
+      {
+        "layer": 6,
+        "hit_rate_percent": 82.02,
+        "misses": 1029
+      },
+      {
+        "layer": 13,
+        "hit_rate_percent": 82.94,
+        "misses": 862
+      },
+      {
+        "layer": 18,
+        "hit_rate_percent": 83.14,
+        "misses": 980
+      },
+      {
+        "layer": 22,
+        "hit_rate_percent": 84.24,
+        "misses": 1018
+      },
+      {
+        "layer": 28,
+        "hit_rate_percent": 84.85,
+        "misses": 869
+      }
+    ],
+    "highest_layers": [
+      {
+        "layer": 15,
+        "hit_rate_percent": 95.34,
+        "misses": 145
+      },
+      {
+        "layer": 31,
+        "hit_rate_percent": 93.86,
+        "misses": 188
+      },
+      {
+        "layer": 43,
+        "hit_rate_percent": 93.71,
+        "misses": 250
+      },
+      {
+        "layer": 16,
+        "hit_rate_percent": 93.61,
+        "misses": 226
+      },
+      {
+        "layer": 47,
+        "hit_rate_percent": 93.1,
+        "misses": 384
+      },
+      {
+        "layer": 39,
+        "hit_rate_percent": 92.95,
+        "misses": 236
+      },
+      {
+        "layer": 32,
+        "hit_rate_percent": 92.83,
+        "misses": 248
+      },
+      {
+        "layer": 40,
+        "hit_rate_percent": 92.18,
+        "misses": 284
+      }
+    ]
+  },
+  "route_profile_analysis": {
+    "training_route_trace": "qwen38-iq3s-route-training-trace-4090-20261221.csv",
+    "holdout_route_trace": "qwen38-iq3s-holdout-analysis-route-trace-4090-20261221.csv",
+    "route_events_per_layer": 7110,
+    "uniform_154_slot_holdout_route_coverage_percent": 95.29,
+    "training_optimized_154_average_slots_holdout_route_coverage_percent": 96.32,
+    "training_optimized_slot_allocation_range": [
+      80,
+      212
+    ],
+    "allocation_floor_slots": 80,
+    "interpretation": "Offline route-count coverage estimate only. A nonuniform runtime cache policy has not been implemented or measured."
+  },
+  "limitations": [
+    "Cache counters and per-expert route counters are enabled in this process, so throughput is diagnostic only and excluded from framework rankings.",
+    "One short holdout and one route-training trace; route distribution may vary with prompts.",
+    "Route-count coverage is not the same as runtime cache hit rate or token throughput.",
+    "This run does not qualify IQ3_S model quality."
+  ],
+  "evidence_files": [
+    "qwen38-iq3s-supernode-cache32-layer-profile-4090-20261221.json",
+    "qwen38-iq3s-holdout-analysis-cache-by-layer-4090-20261221.csv",
+    "qwen38-iq3s-holdout-analysis-route-trace-4090-20261221.csv",
+    "supernode-qwen38-iq3s-cache32-layer-profile.log",
+    "qwen38-iq3s-route-training-trace-4090-20261221.csv"
+  ]
+}
