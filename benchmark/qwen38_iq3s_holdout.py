@@ -51,6 +51,12 @@ def main() -> None:
     parser.add_argument("label")
     parser.add_argument("model")
     parser.add_argument("output")
+    parser.add_argument("--runtime", default="Supernode Qwen4Exp / Qwen 3.8 IQ3_S")
+    parser.add_argument("--revision", default="unknown")
+    parser.add_argument("--context-capacity", type=int, default=4096)
+    parser.add_argument("--kv", default="bf16")
+    parser.add_argument("--vram-budget", default="unspecified")
+    parser.add_argument("--drafter", default="shared Q8 MTP width 6")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -60,16 +66,20 @@ def main() -> None:
     wall_seconds = sum(row["wall_seconds"] for row in rows)
     result = {
         "label": args.label,
-        "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+        "runtime": args.runtime,
+        "revision": args.revision,
         "settings": {
-            "context": 4096,
+            "request_context_limit": 4096,
+            "context_capacity": args.context_capacity,
             "temperature": 0.6,
             "top_p": 0.95,
             "top_k": 40,
             "seed": args.seed,
             "max_tokens": 96,
             "reasoning": "off",
-            "drafter": "shared Q8 MTP width 6 (server setting)",
+            "kv": args.kv,
+            "vram_budget": args.vram_budget,
+            "drafter": args.drafter,
         },
         "warmup": warmup,
         "rows": rows,
