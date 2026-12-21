@@ -16,4 +16,6 @@ Work in this repository on this machine; use `workstation-01` over SSH for build
 
 ## Priority and resources
 
+Prioritise architectural and algorithmic improvements over adding quant support. Address the largest measured performance deficits first, favouring changes that help multiple models. Profile bottlenecks before optimising; avoid tuning without evidence. Keep CI green and resolve regressions before proceeding. Automate benchmark workflows and consolidate evidence instead of repeatedly committing raw results. Qualify more quants once their backend is competitive. Reassess priorities periodically using measured progress, remaining bottlenecks, and expected engineering return.
+
 Supernode is the lab's top-priority project. Install development tools on either machine as needed. If resources conflict, reclaim disk space by removing existing model files when needed. Root access on `workstation-01` and local sudo access are authorized; do not store credentials in the repository.
