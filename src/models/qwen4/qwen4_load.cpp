@@ -572,7 +572,7 @@ class Loader {
                          "qwen4 load: unsupported quantized dense format for " + std::string(name));
             const std::array<std::pair<const checkpoint::TensorInfo*, int>, 1> part{
                 std::pair{&t, rows}};
-            if (allow_s8tc) {
+            if (allow_s8tc && *fmt == weights::DenseFormat::q8_0) {
                 if (const auto packed = upload_s8tc(part, rows, cols, t.bytes, *fmt)) {
                     return *packed;
                 }
@@ -783,10 +783,10 @@ class Loader {
         const std::size_t total_bytes = t0.bytes + t1.bytes + t2.bytes;
         const std::array<std::pair<const checkpoint::TensorInfo*, int>, 3> parts{
             std::pair{&t0, r0}, std::pair{&t1, r1}, std::pair{&t2, r2}};
-        if (const auto packed = upload_s8tc(parts, total_rows, cols, total_bytes, *fmt)) {
-            return *packed;
-        }
         if (*fmt == weights::DenseFormat::q8_0) {
+            if (const auto packed = upload_s8tc(parts, total_rows, cols, total_bytes, *fmt)) {
+                return *packed;
+            }
             if (const auto split = upload_q8_split(parts, total_rows, cols, total_bytes)) {
                 return *split;
             }
@@ -1853,7 +1853,7 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, const ModelConfi
     w->hc_head = load_hc(ld, "output_hc", ld.hf_prefix() + "hyper_connection_mixer.", hc_count,
                          hidden, hc_lowrank, false, hc_head_fmt);
     w->lm_head = ld.dense(head_name, vocab, hidden, cfg.policy.head,
-                          /*allow_exl3_transcode=*/false);
+                          /*allow_exl3_transcode=*/false, /*allow_s8tc=*/false);
 
     w->layers.resize(static_cast<std::size_t>(model.num_layers));
     w->resolved_policy.wproj.resize(static_cast<std::size_t>(model.num_layers), dense_fmt);
