@@ -156,6 +156,8 @@
     "seppia-v081-qwen4-q3xl-mtp1-api-holdout-4090-20261221.json",
     "seppia-v081-qwen4-q3xl-mtp1-server-4090-20261221.log",
     "seppia-v081-qwen4-q3xl-mtp2-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-mtp2-ctx262144-api-smoke-4090-20261221.json",
+    "seppia-v081-qwen4-q3xl-mtp2-ctx262144-server-4090-20261221.log",
     "seppia-v081-qwen4-q3xl-mtp2-server-4090-20261221.log",
     "seppia-v081-qwen4-q3xl-mtp4-api-holdout-4090-20261221.json",
     "seppia-v081-qwen4-q3xl-mtp4-server-4090-20261221.log",
@@ -165,6 +167,8 @@
     "strata-qwen4-q3xl-server-4090-20261221.log",
     "supernode-qwen4-q3xl-mtp1-autocache-api-holdout-4090-20261221.json",
     "supernode-qwen4-q3xl-mtp1-autocache-server-4090-20261221.log",
+    "supernode-qwen4-q3xl-mtp1-ctx262144-api-smoke-4090-20261221.json",
+    "supernode-qwen4-q3xl-mtp1-ctx262144-server-4090-20261221.log",
     "supernode-qwen4-q3xl-mtp2-autocache-api-holdout-4090-20261221.json",
     "supernode-qwen4-q3xl-mtp2-autocache-server-4090-20261221.log",
     "supernode-qwen4-q3xl-mtp4-autocache-api-holdout-4090-20261221.json",
@@ -181,5 +185,23 @@
     "release_asset_sha256": "7c745d81f18604c3ae18b57c35e70a52590305c2539743a3f8d47326e1464074",
     "release_url": "https://github.com/sfumato-ai/seppia/releases/tag/v0.8.1",
     "release_asset_url": "https://github.com/sfumato-ai/seppia/releases/download/v0.8.1/seppia-linux-x86_64-cu134.tar.gz"
+  },
+  "context_smoke": {
+    "configured_context_tokens": 262144,
+    "supernode": {
+      "draft_width": 1,
+      "completion_tokens": 288,
+      "api_wall_seconds": 1.47949649,
+      "api_wall_tokens_per_second": 194.66082,
+      "evidence": "supernode-qwen4-q3xl-mtp1-ctx262144-api-smoke-4090-20261221.json"
+    },
+    "seppia_v0.8.1": {
+      "draft_width": 2,
+      "completion_tokens": 288,
+      "api_wall_seconds": 1.109354463,
+      "api_wall_tokens_per_second": 259.61044,
+      "evidence": "seppia-v081-qwen4-q3xl-mtp2-ctx262144-api-smoke-4090-20261221.json"
+    },
+    "note": "Both servers loaded with a 262144-token context limit and completed short requests. This does not measure long-prompt throughput, KV residency at depth, or long-context quality."
   }
 }
