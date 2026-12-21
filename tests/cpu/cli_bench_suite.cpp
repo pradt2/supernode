@@ -26,7 +26,7 @@ text::ChatFormat make_test_chat_format() {
         "{%- elif m.role == 'user' -%}"
         "<|message_user|><|content_text|>{{ m.content }}<|end_message|>"
         "{%- elif m.role == 'assistant' -%}"
-        "<|message_model|><|content_text|>{{ m.content }}<|end_message|>"
+        "<|message_model|><|content_thinking|>{{ m.content }}<|end_message|>"
         "{%- endif -%}"
         "{%- endfor -%}"
         "{%- if add_generation_prompt -%}<|message_model|><|content_text|>{%- endif -%}";
@@ -187,7 +187,6 @@ void test_runner_with_fake_engine() {
     cfg.initial_stats.vram_used_bytes = std::size_t{12} * 1024 * 1024 * 1024ULL;
     cfg.responder = [&](const Prompt&) {
         std::string reply;
-        reply.append(models::inkling2::k_message_model).append(models::inkling2::k_content_text);
         reply.append("The correct answer is (B).").append(models::inkling2::k_end_message);
         return fmt.tokenizer().encode(reply, true);
     };

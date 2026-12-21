@@ -217,6 +217,11 @@ std::optional<std::filesystem::path> resolve_checkpoint_dir(const std::filesyste
                 }
             } catch (...) {
             }
+        } else if (path.filename() == "config.json") {
+            const std::filesystem::path dir = path.parent_path();
+            if (!dir.empty() && std::filesystem::is_regular_file(dir / "config.json", ec)) {
+                return dir;
+            }
         }
         return std::nullopt;
     }
