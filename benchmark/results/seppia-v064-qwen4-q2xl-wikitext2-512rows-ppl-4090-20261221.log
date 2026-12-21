@@ -1,0 +1,5 @@
+[2026-12-21 04:22:44.183] [info] qwen4: moe-host 40/40 layers zero-copy in pinned host RAM
+[2026-12-21 04:22:50.405] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)
+domain                     docs     tokens     mean_nll          ppl
+default                       1      40057     1.805728     6.084402
+OVERALL                       1      40057     1.805728     6.084402  (1047.50s, 38.2 tok/s, mode=decode, win=4096, stride=2048)

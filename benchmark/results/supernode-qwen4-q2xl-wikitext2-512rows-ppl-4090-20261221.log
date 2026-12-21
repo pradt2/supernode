@@ -1,0 +1,4 @@
+[2026-12-21 04:02:29.768] [info] qwen4: moe-host 40/40 layers zero-copy in pinned host RAM
+domain                     docs     tokens     mean_nll          ppl
+default                       1      40057     1.805319     6.081912
+OVERALL                       1      40057     1.805319     6.081912  (1158.48s, 34.6 tok/s, mode=decode, win=4096, stride=2048)

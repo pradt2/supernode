@@ -1,0 +1,83 @@
+{
+  "label": "qwen4-unsloth-q2-q4-wikitext2-512rows-ppl-parity-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "settings": {
+    "mode": "teacher-forced decode",
+    "kv": "bf16",
+    "vram_budget": "16gb",
+    "moe_host_mb": "16gb",
+    "window": 4096,
+    "stride": 2048
+  },
+  "corpus": {
+    "dataset": "Salesforce/wikitext, wikitext-2-raw-v1 test split",
+    "rows": "0\u2013511 (512 rows)",
+    "file": "wikitext2-raw-test-512rows-4090-20261221.txt",
+    "bytes": 167254,
+    "sha256": "db424fcfe3564037b4d9f538533a6ebffabddba862979520ef1b0f9ff2a62176",
+    "total_tokens": 40058,
+    "scored_tokens": 40057,
+    "tokenizer_vocab_size": 248320,
+    "token_ids_fnv1a64": "3f3d1796be15e70e",
+    "scoring_window": 4096,
+    "stride": 2048
+  },
+  "results": {
+    "q2xl": {
+      "supernode": {
+        "source_commit": "1217a08",
+        "ppl": 6.081912318905771,
+        "mean_nll": 1.8053191726609175,
+        "elapsed_seconds": 1158.47826918,
+        "scored_tokens_per_second": 34.57725627288058,
+        "evidence": "supernode-qwen4-q2xl-wikitext2-512rows-ppl-4090-20261221.json"
+      },
+      "seppia_v064": {
+        "source_commit": "1928c38",
+        "ppl": 6.084402292952532,
+        "mean_nll": 1.8057284953130046,
+        "elapsed_seconds": 1047.501106233,
+        "scored_tokens_per_second": 38.240532407695575,
+        "evidence": "seppia-v064-qwen4-q2xl-wikitext2-512rows-ppl-4090-20261221.json"
+      },
+      "supernode_ppl_percent_difference_vs_seppia": -0.04092388909993083,
+      "quality_gate": "pass* (absolute PPL difference is below 5% on 40,057 aligned scored tokens)"
+    },
+    "q4xl": {
+      "supernode": {
+        "source_commit": "1217a08",
+        "ppl": 6.345439542563417,
+        "mean_nll": 1.8477363726146911,
+        "elapsed_seconds": 843.651354909,
+        "scored_tokens_per_second": 47.480514038077644,
+        "evidence": "supernode-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.json"
+      },
+      "seppia_v064": {
+        "source_commit": "8729d15",
+        "ppl": 6.343279998033701,
+        "mean_nll": 1.8473959845174275,
+        "elapsed_seconds": 430.731817274,
+        "scored_tokens_per_second": 92.99754137855732,
+        "evidence": "seppia-v064-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.json"
+      },
+      "supernode_ppl_percent_difference_vs_seppia": 0.03404460358655825,
+      "quality_gate": "pass* (absolute PPL difference is below 5% on 40,057 aligned scored tokens)"
+    }
+  },
+  "notes": [
+    "Each quant was evaluated in Supernode and Seppia v0.6.4 using the same model files, corpus, tokenizer, scored-token span, and evaluation settings.",
+    "Q2_K_XL is within 0.041% PPL of Seppia; Q4_K_XL is within 0.035%. Both meet the user-defined pass* quality tolerance.",
+    "This is same-quant implementation parity, not quality against a higher-precision checkpoint. PPL throughput is diagnostic and separate from generation-speed gates.",
+    "The corpus can be recreated with benchmark/fetch_wikitext2_subset.py; its expected SHA-256 is checked by the fetcher."
+  ],
+  "evidence_files": [
+    "supernode-qwen4-q2xl-wikitext2-512rows-ppl-4090-20261221.json",
+    "supernode-qwen4-q2xl-wikitext2-512rows-ppl-4090-20261221.log",
+    "seppia-v064-qwen4-q2xl-wikitext2-512rows-ppl-4090-20261221.json",
+    "seppia-v064-qwen4-q2xl-wikitext2-512rows-ppl-4090-20261221.log",
+    "supernode-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.json",
+    "supernode-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.log",
+    "seppia-v064-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.json",
+    "seppia-v064-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.log"
+  ]
+}

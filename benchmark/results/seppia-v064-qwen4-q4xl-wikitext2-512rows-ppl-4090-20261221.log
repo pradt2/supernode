@@ -1,0 +1,6 @@
+[2026-12-21 03:54:12.422] [info] qwen4: moe-cache 50/256 slots x 40 layers (4.00 GiB VRAM), 20.31 GiB pinned host
+[2026-12-21 03:54:15.188] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)
+[2026-12-21 04:01:25.935] [info] qwen4: moe-cache hit rate 81.2% (10525891 hits, 2434448 misses, 40 layers)
+domain                     docs     tokens     mean_nll          ppl
+default                       1      40057     1.847396     6.343280
+OVERALL                       1      40057     1.847396     6.343280  (430.73s, 93.0 tok/s, prefill=11.455s, decode=382.506s/40038 steps=104.7 tok/s, mode=decode, win=4096, stride=2048)

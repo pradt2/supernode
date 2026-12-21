@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch a fixed WikiText-2 raw test prefix for the Qwen38 PPL comparison.
+"""Fetch a fixed WikiText-2 raw test prefix for language-model PPL comparisons.
 
 Source: Salesforce/wikitext, config wikitext-2-raw-v1, test split
 (CC BY-SA 3.0 / GFDL; https://huggingface.co/datasets/Salesforce/wikitext).
