@@ -1,0 +1,43 @@
+{
+  "model": "/opt/inference-lab/models/ista-iq3s/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+  "corpus": "/opt/inference-lab/data/supernode-ppl/wikitext2-rows0000-0511-aligned-to-llama.json",
+  "mode": "decode",
+  "prefill_eval_stride": 0,
+  "prefill_tail_tokens": 0,
+  "prefill_tokens_processed": 38912,
+  "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+  "vocab_size": 248320,
+  "window": 2048,
+  "stride": 1024,
+  "docs": 1,
+  "tokens": 38912,
+  "sum_nll": 48796.33231946194,
+  "mean_nll": 1.2540175863348566,
+  "ppl": 3.504393918205934,
+  "elapsed_s": 806.367471604,
+  "tok_per_s": 48.255914791053655,
+  "domains": [
+    {
+      "domain": "wikitext",
+      "docs": 1,
+      "tokens": 38912,
+      "sum_nll": 48796.33231946194,
+      "mean_nll": 1.2540175863348566,
+      "ppl": 3.504393918205934
+    }
+  ],
+  "documents": [
+    {
+      "index": 0,
+      "id": "wikitext-2-raw-v1 rows 0-511",
+      "domain": "wikitext",
+      "total_tokens": 40058,
+      "token_ids_fnv1a64": "9befb65109b349dc",
+      "eval_start": 1024,
+      "scored_tokens": 38912,
+      "sum_nll": 48796.33231946194,
+      "mean_nll": 1.2540175863348566,
+      "ppl": 3.504393918205934
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[2026-12-21 02:15:48.848] [info] qwen4: moe-cache 154/512 slots x 47 layers (13.88 GiB VRAM), 46.24 GiB pinned host
+[2026-12-21 02:15:48.848] [info] qwen4: seeded MoE cache from /opt/inference-lab/results/qwen38-iq3s-route-training-trace-4090-20261221.csv
+[2026-12-21 02:29:15.235] [info] qwen4: moe-cache hit rate 88.4% (16679647 hits, 2193102 misses, 47 layers)
+domain                     docs     tokens     mean_nll          ppl
+wikitext                      1      38912     1.254018     3.504394
+OVERALL                       1      38912     1.254018     3.504394  (806.37s, 48.3 tok/s, mode=decode, win=2048, stride=1024)

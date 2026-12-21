@@ -1,0 +1,64 @@
+{
+  "label": "qwen38-iq3s-wikitext2-ppl-parity-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_source": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S; the exact same GGUF shard pair was loaded by both runtimes.",
+  "corpus": {
+    "dataset": "Salesforce/wikitext, wikitext-2-raw-v1 test split",
+    "rows": "0\u2013511 (512 rows)",
+    "file": "wikitext-2-raw-v1-test-rows-0000-0511.txt",
+    "bytes": 167254,
+    "sha256": "db424fcfe3564037b4d9f538533a6ebffabddba862979520ef1b0f9ff2a62176",
+    "total_tokens": 40058,
+    "tokenizer_vocab_size": 248320
+  },
+  "scoring_alignment": {
+    "scored_tokens_each": 38912,
+    "context_tokens": 2048,
+    "stride_tokens": 1024,
+    "llama_chunks": 38,
+    "supernode_eval_start": 1024,
+    "supernode_max_tokens": 38912,
+    "supernode_token_digest": "9befb65109b349dc",
+    "tokenization_note": "Both tools reported 40,058 tokens for the same text and model vocabulary; llama.cpp does not expose a matching token-ID digest."
+  },
+  "runtimes": {
+    "supernode": {
+      "source_revision": "3ba62e2",
+      "kv": "bf16",
+      "drafting": "none",
+      "moe_profile": "IQ3_S route trace, 154/512 slots per layer, 13.88 GiB GPU cache",
+      "ppl": 3.504393918205934,
+      "mean_nll": 1.2540175863348566,
+      "scored_tokens": 38912,
+      "elapsed_seconds": 806.367471604
+    },
+    "llama.cpp": {
+      "runtime": "llama-perplexity 1.2.0-dev, build 46, commit 7b923e60a",
+      "kv": "f16 K/V",
+      "drafting": "none",
+      "moe": "CPU experts with 14,213 MiB GPU expert cache; all model layers GPU-offloaded except MoE weights",
+      "effective_context_tokens": 2048,
+      "stride_tokens": 1024,
+      "chunks": 38,
+      "ppl": 3.5362,
+      "scored_tokens": 38912
+    }
+  },
+  "comparison": {
+    "supernode_ppl_percent_difference_vs_llama": -0.899,
+    "quality_gate": "pass* (PPL is within 5% on the matched 38,912-token span)",
+    "ranking": "PPL parity only; this does not change IQ3_S throughput ranking. Adamant remains the speed reference."
+  },
+  "notes": [
+    "The exact ISTA-DAS IQ3_S GGUF is the target in both runtimes; Adamant used a Basalt pack converted from the same source release in the speed comparison.",
+    "llama.cpp inserts a BOS token at the start of each PPL chunk; Supernode scores continuous overlapping windows. KV formats also differ (f16 versus bf16), so this is a close same-quant implementation parity check, not bit-identical logits.",
+    "PPL parity does not measure IQ3_S quality against a higher-precision checkpoint.",
+    "The text fixture can be recreated with benchmark/fetch_wikitext2_subset.py."
+  ],
+  "evidence_files": [
+    "qwen38-iq3s-supernode-wikitext2-ppl-aligned-4090-20261221.json",
+    "qwen38-iq3s-supernode-wikitext2-ppl-aligned-4090-20261221.log",
+    "qwen38-iq3s-llama-v1.2.0-wikitext2-ppl-full-4090-20261221.log",
+    "qwen38-iq3s-supernode-wikitext2-ppl-full-4090-20261221.json"
+  ]
+}

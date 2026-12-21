@@ -1,0 +1,11 @@
+0.00.110.357 I Will perform strided perplexity calculation -> adjusting context size from 1536 to 2048
+0.00.498.192 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+1.00.217.941 I cmn          init: llama threadpool init, n_threads = 16
+1.00.497.235 I 
+1.00.497.326 I system_info: n_threads = 16 (n_threads_batch = 16) / 32 | CUDA : ARCHS = 890 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+1.00.497.331 I perplexity_v2: tokenizing the input ..
+1.00.520.498 I perplexity_v2: have 40058 tokens. Calculation chunk = 2048
+1.00.520.500 I perplexity_v2: computing over 38 chunks, n_ctx=2048, batch_size=256, n_seq=1
+1.20.622.851 I perplexity_v2: 20.10 seconds per pass - ETA 12.72 minutes
+[1]1.5974,[2]1.4726,[3]1.4478,[4]1.4603,[5]1.5096,[6]1.6831,[7]1.9668,[8]2.1258,[9]2.2643,[10]2.2489,[11]2.1998,[12]2.1373,[13]2.0624,[14]2.0996,[15]2.1556,[16]2.2237,[17]2.3103,[18]2.3917,[19]2.4937,[20]2.5887,[21]2.6624,[22]2.7028,[23]2.8255,[24]2.7890,[25]2.7660,[26]2.8365,[27]2.9114,[28]2.9658,[29]3.0146,[30]3.0643,[31]3.1749,[32]3.2604,[33]3.3285,[34]3.3677,[35]3.4235,[36]3.4714,[37]3.4932,[38]3.5362,
+
