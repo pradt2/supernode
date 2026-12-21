@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cuda_bf16.h>
 #include <cuda_runtime.h>
 
 #include <cstddef>
@@ -62,6 +63,34 @@ __device__ __forceinline__ float pdl_load_dep_f32(const float* ptr) {
     float v;
     asm volatile("ld.global.f32 %0, [%1];" : "=f"(v) : "l"(ptr) : "memory");
     return v;
+}
+
+__device__ __forceinline__ int32_t pdl_ldg_dep_i32(const int32_t* ptr) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
+    return pdl_load_dep_i32(ptr);
+#else
+    return __ldg(ptr);
+#endif
+}
+
+__device__ __forceinline__ float2 pdl_ldg_dep_f32x2(const float2* ptr) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
+    float2 v;
+    asm volatile("ld.global.v2.f32 {%0,%1}, [%2];" : "=f"(v.x), "=f"(v.y) : "l"(ptr) : "memory");
+    return v;
+#else
+    return __ldg(ptr);
+#endif
+}
+
+__device__ __forceinline__ __nv_bfloat16 pdl_ldg_dep_bf16(const __nv_bfloat16* ptr) {
+#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 900
+    unsigned short bits;
+    asm volatile("ld.global.u16 %0, [%1];" : "=h"(bits) : "l"(ptr) : "memory");
+    return __ushort_as_bfloat16(bits);
+#else
+    return __ldg(ptr);
+#endif
 }
 
 __device__ __forceinline__ uint32_t atomic_add_acq_rel(uint32_t* addr, uint32_t val) {
