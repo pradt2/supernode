@@ -1,0 +1,118 @@
+{
+  "label": "qwen38-iq3s-mtp1-current-profile",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+  "revision": "91f45e8",
+  "profiler": "Nsight Systems 2026.5.2",
+  "workload": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "kv": "bf16",
+    "vram_budget": "20 GiB",
+    "host_target": "32 GiB",
+    "drafting": "shared Q8 MTP width 1; nonuniform 32 GiB route-profile cache",
+    "repeats": 2,
+    "warmup_requests_per_repeat": 1,
+    "holdout_prompts_per_repeat": 3,
+    "completion_tokens": 576,
+    "api_wall_seconds": 9.7173428889364,
+    "pooled_api_wall_tokens_per_second": 59.27546311613641,
+    "per_run_api_wall_tokens_per_second": [54.65539268826047, 64.7487328358028],
+    "run_to_run_range_percent_of_mean": 16.906183271713235,
+    "cache_hit_rate_percent": 89.1398781328051
+  },
+  "capture": {
+    "delay_seconds": 70,
+    "duration_seconds": 30,
+    "nvtx_ranges": "not present",
+    "profile_sha256": "b19135236f2639ff77ec490a39f93f7955300d2cfb34fc0d41c7909bd6cf15a0",
+    "profile_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-4090-20261221.nsys-rep",
+    "route_trace_sha256": "56a372ea1863b36921677555606a6686cc948835df9e1f416c865f9d700ba355",
+    "route_trace_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-route-4090-20261221.csv",
+    "cache_stats_sha256": "9f1b0c50909b1fcccb6cb149cf4e8bb8f7b9b39c9d09dcf377a9e69db0f7fc94",
+    "cache_stats_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-route-4090-20261221.csv.cache.csv",
+    "holdouts": [
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-holdout1-4090-20261221.json",
+        "sha256": "39494a7f56f8f2e18b6db4915c39baee5ede0ad872927b74596590fccca07435"
+      },
+      {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-holdout2-4090-20261221.json",
+        "sha256": "d36b79040e98df33f0847ef30f658020679a9de46a660036ea076e2d69accdcd"
+      }
+    ],
+    "scope_note": "Capture started 70 seconds after server start; the model was ready after 40.8 seconds. It contains two warmups and six measured outputs, with no model initialization in the capture."
+  },
+  "gpu_kernel_total_seconds": 9.96052342,
+  "top_gpu_kernels": [
+    {
+      "kernel": "MoE cache fill_kernel",
+      "total_seconds": 1.487743661,
+      "share_percent": 14.9,
+      "instances": 18471
+    },
+    {
+      "kernel": "MoE cache stage_fill_kernel",
+      "total_seconds": 1.119813951,
+      "share_percent": 11.2,
+      "instances": 5396
+    },
+    {
+      "kernel": "MoE up runtime, expert format iq2_s",
+      "total_seconds": 1.028500693,
+      "share_percent": 10.3,
+      "instances": 7860
+    },
+    {
+      "kernel": "Dense GEMV DP4A, dense format 11",
+      "total_seconds": 0.948034360,
+      "share_percent": 9.5,
+      "instances": 31898
+    },
+    {
+      "kernel": "MoE down runtime, expert format iq4_nl",
+      "total_seconds": 0.680226808,
+      "share_percent": 6.8,
+      "instances": 15327
+    }
+  ],
+  "cuda_memory_operations": {
+    "host_to_device_mb": 1.467,
+    "host_to_device_seconds": 0.000727299,
+    "host_to_device_count": 1592,
+    "device_to_device_mb": 714.727,
+    "device_to_device_seconds": 0.001507435,
+    "memset_mb": 860.196,
+    "memset_seconds": 0.001020548,
+    "device_to_host_mb": 0.198
+  },
+  "cuda_api": {
+    "stream_synchronize_seconds": 8.219024079,
+    "stream_synchronize_calls": 799,
+    "stream_synchronize_share_percent": 76.1,
+    "interpretation": "Includes GPU wait time at synchronization points."
+  },
+  "cache_layer_diagnostic": {
+    "hits": 331201,
+    "misses": 40351,
+    "weighted_hit_rate_percent": 89.1398781328051,
+    "per_layer_hit_rate_percent": {
+      "min": 85.6808,
+      "median": 89.1896,
+      "max": 92.4913
+    },
+    "lowest_hit_layers": [44, 21, 47, 46, 45],
+    "interpretation": "No single layer is a clear cache-allocation outlier."
+  },
+  "notes": [
+    "The startup-free MTP1 capture attributes 26.1% of sampled GPU kernel time to cache fill and stage_fill.",
+    "Only 1.47 MB of explicit host-to-device copies appear in this steady workload. The earlier 2.77 GB total came from a capture that included model startup.",
+    "MoE up IQ2_S and down IQ4_NL kernels account for another 17.1% of sampled GPU kernel time.",
+    "Per-layer cache hit rates are 85.7–92.5%; no isolated layer supports a cache-slot redistribution yet.",
+    "The 16-to-64 cache-fill grid cap comparison showed no repeatable throughput gain; do not repeat it."
+  ]
+}
