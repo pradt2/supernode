@@ -15,7 +15,7 @@ namespace {
 constexpr int k_fill_threads = 256;
 constexpr int k_fill_unroll = 4;
 constexpr std::size_t k_chunk_vec = static_cast<std::size_t>(k_fill_threads) * k_fill_unroll;
-constexpr int k_fill_max_blocks = 16;
+constexpr int k_fill_max_blocks = 64;
 constexpr int k_ctl_words = 4;
 constexpr std::size_t k_align_bytes = 256;
 constexpr uint64_t k_pinned_key = ~uint64_t{0};
