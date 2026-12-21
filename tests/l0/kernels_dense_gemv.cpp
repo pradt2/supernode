@@ -1986,7 +1986,10 @@ int main() {
             ok &= test_q8_split_plane(ctx, rng, m, 1, 2048);
             ok &= test_gemv_bf16_prepared(ctx, rng, m, 2048);
         }
-        ok &= test_s8tc_q8_dequant(ctx, rng);
+        // Keep the new format-specific check from shifting the shared fixture RNG
+        // sequence used by the existing parity tests below.
+        Rng s8tc_rng(20261221);
+        ok &= test_s8tc_q8_dequant(ctx, s8tc_rng);
         for (auto fmt : {weights::DenseFormat::q8_0, weights::DenseFormat::q4_k,
                          weights::DenseFormat::q5_k, weights::DenseFormat::q6_k,
                          weights::DenseFormat::iq4_xs}) {
