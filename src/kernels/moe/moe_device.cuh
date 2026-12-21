@@ -619,9 +619,9 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
         const int super = chunk32 >> 2;
         const int sub = chunk32 & 3;
         const auto* blk = reinterpret_cast<const BlockQ2_K*>(row_data) + super;
-        const uint8_t* q = blk->qs + super * 32;
+        const uint8_t* q = blk->qs;
         const int shift = sub * 2;
-        const int scale_idx = super * 8 + sub * 2;
+        const int scale_idx = sub * 2;
         const float d = quant_f16_to_f32(load_u16_unaligned(&blk->d));
         const float dmin = quant_f16_to_f32(load_u16_unaligned(&blk->dmin));
         const uint8_t sc0 = blk->scales[scale_idx];
@@ -631,10 +631,14 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
         const float dl1 = d * static_cast<float>(sc1 & 0x0Fu);
         const float ml1 = dmin * static_cast<float>(sc1 >> 4);
 #pragma unroll
-        for (int i = 0; i < 16; ++i) {
-            const float v0 = dl0 * static_cast<float>((q[i] >> shift) & 3u) - ml0;
-            const float v1 = dl1 * static_cast<float>((q[i + 16] >> shift) & 3u) - ml1;
+        for (int i = 0; i < 8; ++i) {
+            const int j = 2 * i;
+            const float v0 = dl0 * static_cast<float>((q[j] >> shift) & 3u) - ml0;
+            const float v1 = dl0 * static_cast<float>((q[j + 1] >> shift) & 3u) - ml0;
+            const float v2 = dl1 * static_cast<float>((q[j + 16] >> shift) & 3u) - ml1;
+            const float v3 = dl1 * static_cast<float>((q[j + 17] >> shift) & 3u) - ml1;
             out_bf16x2[i] = pack_bf16x2(v0, v1);
+            out_bf16x2[i + 8] = pack_bf16x2(v2, v3);
         }
     } else {
         float vals[32];
