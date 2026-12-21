@@ -1,0 +1,81 @@
+{
+  "label": "qwen38-iq3s-nsys-profile",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode Qwen4Exp IQ3_S, MTP6, code state 23685f9",
+  "profiler": "Nsight Systems 2026.5.2, CUDA graph node tracing",
+  "workload": {
+    "context": 4096,
+    "warmup": 1,
+    "holdout_prompts": 3,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6",
+    "completion_tokens": 284,
+    "api_wall_seconds": 5.639921759080607,
+    "api_wall_tokens_per_second": 50.35530848326809,
+    "cache_hit_rate_percent": 89.7
+  },
+  "capture": {
+    "delay_seconds": 35,
+    "duration_seconds": 45,
+    "profile": "/opt/inference-lab/results/profiling/supernode-qwen38-iq3s-nonuniform32-holdout-4090.nsys-rep",
+    "stats": "/opt/inference-lab/results/profiling/supernode-qwen38-iq3s-nonuniform32-holdout-4090.stats.txt",
+    "nvtx_ranges": "not present",
+    "scope_note": "Capture includes the final seconds of model startup, one warmup, and three holdout prompts; use as a bottleneck diagnostic, not a clean performance result."
+  },
+  "top_gpu_kernels": [
+    {
+      "kernel": "moe cache fill_kernel",
+      "total_seconds": 1.609825,
+      "share_percent": 23.4,
+      "instances": 7802
+    },
+    {
+      "kernel": "MoE up runtime, expert format 18",
+      "total_seconds": 0.88156,
+      "share_percent": 12.8,
+      "instances": 3300
+    },
+    {
+      "kernel": "moe cache stage_fill_kernel",
+      "total_seconds": 0.753977,
+      "share_percent": 11.0,
+      "instances": 3542
+    },
+    {
+      "kernel": "MoE down runtime, expert format 13",
+      "total_seconds": 0.579779,
+      "share_percent": 8.4,
+      "instances": 6435
+    },
+    {
+      "kernel": "CUTLASS BF16 WMMA GEMM",
+      "total_seconds": 0.235228,
+      "share_percent": 3.4,
+      "instances": 26351
+    }
+  ],
+  "cuda_memory_operations": {
+    "host_to_device_mb": 2770.959,
+    "host_to_device_seconds": 0.110088,
+    "host_to_device_count": 1786,
+    "device_to_device_mb": 476.471,
+    "memset_mb": 842.516,
+    "device_to_host_mb": 0.006
+  },
+  "cuda_api": {
+    "stream_synchronize_seconds": 5.551662,
+    "stream_synchronize_calls": 865,
+    "stream_synchronize_share_percent": 76.0,
+    "interpretation": "Includes GPU wait time at synchronization points."
+  },
+  "notes": [
+    "Cache fill plus stage_fill consumed 34.4% of observed GPU kernel time, ahead of any single expert compute kernel.",
+    "The profile also recorded 2.77 GB of explicit host-to-device memops; aggregate counters do not map those bytes to individual cache fills.",
+    "Next experiment: increase the cache fill grid cap on RTX 4090 and compare against the repeated 32 GiB nonuniform holdout."
+  ]
+}
