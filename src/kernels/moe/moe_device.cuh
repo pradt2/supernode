@@ -501,6 +501,7 @@ __host__ __device__ constexpr int expert_block_qk(ExpertFormat fmt) noexcept {
         case ExpertFormat::q4_0:   return 32;
         case ExpertFormat::q2_0:   return 64;
         case ExpertFormat::q2_k:   return 256;
+        case ExpertFormat::q3_k:   return 256;
         case ExpertFormat::q5_0:   return 32;
         case ExpertFormat::q5_1:   return 32;
         case ExpertFormat::q8_0:   return 32;
@@ -530,6 +531,7 @@ __host__ __device__ constexpr std::size_t expert_row_bytes(ExpertFormat fmt,
         case ExpertFormat::q4_0:   return (c / 32) * sizeof(BlockQ4_0);
         case ExpertFormat::q2_0:   return (c / 64) * sizeof(BlockQ2_0);
         case ExpertFormat::q2_k:   return (c / 256) * sizeof(BlockQ2_K);
+        case ExpertFormat::q3_k:   return (c / 256) * sizeof(BlockQ3_K);
         case ExpertFormat::q5_0:   return (c / 32) * sizeof(BlockQ5_0);
         case ExpertFormat::q5_1:   return (c / 32) * sizeof(BlockQ5_1);
         case ExpertFormat::q8_0:   return (c / 32) * sizeof(BlockQ8_0);
@@ -641,6 +643,38 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
             const float v3 = dl1 * static_cast<float>((q[j + 17] >> shift) & 3u) - ml1;
             out_bf16x2[i] = pack_bf16x2(v0, v1);
             out_bf16x2[i + 8] = pack_bf16x2(v2, v3);
+        }
+    } else if constexpr (k_fmt == ExpertFormat::q3_k) {
+        const int super = chunk32 >> 3;
+        const int sub = chunk32 & 7;
+        const int half = sub >> 2;
+        const int group = sub & 3;
+        const auto* blk = reinterpret_cast<const BlockQ3_K*>(row_data) + super;
+        const uint8_t* qs = blk->qs + 32 * half;
+        const int shift = 2 * group;
+        const int scale_base = 8 * half + 2 * group;
+        const uint16_t d_bits = load_u16_unaligned(&blk->d);
+        const float d = quant_f16_to_f32(d_bits);
+        const uint8_t hbit = static_cast<uint8_t>(1u << (4 * half + group));
+#pragma unroll
+        for (int i = 0; i < 8; ++i) {
+            const int j = 2 * i;
+            const int scale0 = q3_k_scale(blk->scales, scale_base + (j >> 4)) - 32;
+            const int scale1 = q3_k_scale(blk->scales, scale_base + ((j + 1) >> 4)) - 32;
+            const int scale2 = q3_k_scale(blk->scales, scale_base + ((j + 16) >> 4)) - 32;
+            const int scale3 = q3_k_scale(blk->scales, scale_base + ((j + 17) >> 4)) - 32;
+            const int q0 = static_cast<int>((qs[j] >> shift) & 3u) -
+                           ((blk->hmask[j] & hbit) ? 0 : 4);
+            const int q1 = static_cast<int>((qs[j + 1] >> shift) & 3u) -
+                           ((blk->hmask[j + 1] & hbit) ? 0 : 4);
+            const int q2 = static_cast<int>((qs[j + 16] >> shift) & 3u) -
+                           ((blk->hmask[j + 16] & hbit) ? 0 : 4);
+            const int q3 = static_cast<int>((qs[j + 17] >> shift) & 3u) -
+                           ((blk->hmask[j + 17] & hbit) ? 0 : 4);
+            out_bf16x2[i] = pack_bf16x2(d * static_cast<float>(scale0 * q0),
+                                        d * static_cast<float>(scale1 * q1));
+            out_bf16x2[i + 8] = pack_bf16x2(d * static_cast<float>(scale2 * q2),
+                                            d * static_cast<float>(scale3 * q3));
         }
     } else {
         float vals[32];
@@ -2362,6 +2396,7 @@ inline void dispatch_expert_format(ExpertFormat fmt, Fn&& fn) {
         case ExpertFormat::q4_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q4_0>{}); return;
         case ExpertFormat::q2_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q2_0>{}); return;
         case ExpertFormat::q2_k:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q2_k>{}); return;
+        case ExpertFormat::q3_k:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q3_k>{}); return;
         case ExpertFormat::q5_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q5_0>{}); return;
         case ExpertFormat::q5_1:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q5_1>{}); return;
         case ExpertFormat::q8_0:   fn(std::integral_constant<ExpertFormat, ExpertFormat::q8_0>{}); return;

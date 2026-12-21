@@ -174,6 +174,31 @@ ExpertMatrix make_expert_matrix(Rng& rng, int rows, int cols, weights::ExpertFor
             }
         }
         m.codes.emplace(raw);
+    } else if (fmt == weights::ExpertFormat::q3_k) {
+        const std::size_t row_bytes =
+            weights::storage_bytes(weights::Storage::q3_k, static_cast<std::size_t>(cols)).value();
+        std::vector<uint8_t> raw(static_cast<std::size_t>(k_e_alloc) * rows * row_bytes);
+        for (int e = 0; e < k_e_alloc; ++e) {
+            for (int r = 0; r < rows; ++r) {
+                const std::size_t row_idx = static_cast<std::size_t>(e) * rows + r;
+                uint8_t* rp = raw.data() + row_idx * row_bytes;
+                for (int b = 0; b < cols / 256; ++b) {
+                    kq::BlockQ3_K blk{};
+                    for (uint8_t& h : blk.hmask) h = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    for (uint8_t& q : blk.qs) q = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    for (uint8_t& s : blk.scales) s = static_cast<uint8_t>(rng.next() & 0xFFu);
+                    blk.d = f32_to_f16(static_cast<float>(sd / 16.0 * rng.uniform(0.5, 1.5)));
+                    std::memcpy(rp + static_cast<std::size_t>(b) * sizeof(blk), &blk, sizeof(blk));
+                    float block_vals[kq::k_qk_q3_k];
+                    kq::dequant_block(blk, block_vals);
+                    for (int c = 0; c < kq::k_qk_q3_k; ++c) {
+                        m.decoded[row_idx * cols + b * kq::k_qk_q3_k + c] =
+                            round_bf16_f32(block_vals[c]);
+                    }
+                }
+            }
+        }
+        m.codes.emplace(raw);
     } else if (fmt == weights::ExpertFormat::q4_k) {
         const std::size_t row_bytes =
             weights::storage_bytes(weights::Storage::q4_k, static_cast<std::size_t>(cols)).value();
@@ -1866,16 +1891,16 @@ bool test_qwen38_q2_experts(const GpuContext& ctx) {
     return ok;
 }
 
-bool test_qwen4_q2k_experts(const GpuContext& ctx) {
+bool test_qwen4_lowbit_k_experts(const GpuContext& ctx) {
     constexpr moe::Shape shape = nn::moe_shape(ModelConfig::qwen4_35b_a3b());
     Rng rng(20261222);
-    const ExpertMatrix w13 = make_expert_matrix(rng, 2 * shape.inter, shape.hidden,
-                                                weights::ExpertFormat::q2_k, 0.03);
-    const ExpertMatrix w2 = make_expert_matrix(rng, shape.hidden, shape.inter,
-                                               weights::ExpertFormat::q2_k, 0.03);
     bool ok = true;
-    for (int m : {1, 4, 8}) {
-        ok &= test_qwen4_decode_up_down(ctx, rng, w13, w2, weights::GateUpLayout::split, m);
+    for (weights::ExpertFormat fmt : {weights::ExpertFormat::q2_k, weights::ExpertFormat::q3_k}) {
+        const ExpertMatrix w13 = make_expert_matrix(rng, 2 * shape.inter, shape.hidden, fmt, 0.03);
+        const ExpertMatrix w2 = make_expert_matrix(rng, shape.hidden, shape.inter, fmt, 0.03);
+        for (int m : {1, 4, 8}) {
+            ok &= test_qwen4_decode_up_down(ctx, rng, w13, w2, weights::GateUpLayout::split, m);
+        }
     }
     return ok;
 }
@@ -1901,9 +1926,9 @@ int main() {
             SEPPIA_TEST_CHECK(test_qwen38_q2_experts(ctx));
             return;
         }
-        if (const char* env = std::getenv("SEPPIA_MOE_Q2K_ONLY");
+        if (const char* env = std::getenv("SEPPIA_MOE_KLOW_ONLY");
             env != nullptr && env[0] != '\0' && std::strcmp(env, "0") != 0) {
-            SEPPIA_TEST_CHECK(test_qwen4_q2k_experts(ctx));
+            SEPPIA_TEST_CHECK(test_qwen4_lowbit_k_experts(ctx));
             return;
         }
         Rng rng(1152);
