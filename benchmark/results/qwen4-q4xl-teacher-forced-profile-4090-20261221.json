@@ -1,0 +1,99 @@
+{
+  "label": "qwen4-q4xl-teacher-forced-profile-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf (same file in both runtimes)",
+  "settings": {
+    "ctx": 4096,
+    "kv": "bf16",
+    "vram_budget": "16gb",
+    "moe_host_mb": "16gb",
+    "window": 4096,
+    "stride": 2048,
+    "scored_tokens": 4096
+  },
+  "corpus": {
+    "dataset": "Salesforce/wikitext, wikitext-2-raw-v1 test split",
+    "rows": "0\u2013511",
+    "sha256": "db424fcfe3564037b4d9f538533a6ebffabddba862979520ef1b0f9ff2a62176",
+    "token_digest": "3f3d1796be15e70e"
+  },
+  "runtimes": {
+    "supernode": {
+      "source_commit": "1217a08",
+      "ppl": 6.310076012071674,
+      "elapsed_seconds": 85.757129685,
+      "scored_tokens_per_second": 47.76279261030867,
+      "same_day_40k_rate": 47.4805
+    },
+    "seppia_v064": {
+      "source_commit": "8729d15",
+      "ppl": 6.318403255944021,
+      "elapsed_seconds": 43.288814585,
+      "scored_tokens_per_second": 94.6202856157513,
+      "same_day_40k_rate": 92.9975
+    }
+  },
+  "comparison": {
+    "supernode_ppl_percent_difference": -0.13179348539542612,
+    "supernode_scoring_rate_percent_difference": -49.52161441969092,
+    "quality_gate": "pass* (PPL is within 5% on the matched 4,096-token slice)",
+    "throughput_gate": "not passed; Supernode teacher-forced scoring is about 49.5% slower on this slice and about 48.9% slower on the 40,057-token run."
+  },
+  "nsight_profiles": {
+    "graph_trace_4096": {
+      "supernode": {
+        "rep": "workstation:/opt/inference-lab/results/supernode-qwen4-q4xl-ppl4096-profile-4090-20261221.nsys-rep",
+        "sha256": "d5bb647eb5288f2bd091b79f2929fef6fe97ec0859c1ef4e7e539b2e8a5a1def",
+        "decode_graphs": 4094,
+        "graph_gpu_total_seconds": 79.375,
+        "graph_median_ms": 19.19
+      },
+      "seppia_v064": {
+        "rep": "workstation:/opt/inference-lab/results/seppia-v064-qwen4-q4xl-ppl4096-profile-4090-20261221.nsys-rep",
+        "sha256": "9ffd70c23f82eee26a0156a77eb1474c5b1c44c106784bb37202b52da76c5cf1",
+        "decode_graphs": 4094,
+        "graph_gpu_total_seconds": 37.587,
+        "graph_median_ms": 8.87
+      }
+    },
+    "graph_node_profile_128": {
+      "supernode": {
+        "rep": "workstation:/opt/inference-lab/results/supernode-qwen4-q4xl-ppl128-nodes-4090-20261221.nsys-rep",
+        "sha256": "28811cd12dfd8623a1107453a191c9cbb92b9881a0fdc333ea4d00c2718d8e5d",
+        "scored_tokens": 128,
+        "dense_q8_0_m1_kernel": "gemv_dp4a_kernel",
+        "dense_kernel_instances": 10240,
+        "dense_kernel_total_seconds": 0.919,
+        "moe_up_instances": 2032,
+        "moe_up_total_seconds": 0.903,
+        "moe_down_instances": 3048,
+        "moe_down_total_seconds": 0.698
+      },
+      "seppia_v064": {
+        "rep": "workstation:/opt/inference-lab/results/seppia-v064-qwen4-q4xl-ppl128-nodes-4090-20261221.nsys-rep",
+        "sha256": "349656dc52fd07fcc4ea429907ff284d8b2e571d88ee8738bdccf37d487ab99f",
+        "scored_tokens": 128,
+        "dense_q8_0_m1_kernel": "s8tc_gemv_16r_sk_kernel",
+        "dense_kernel_instances": 10240,
+        "dense_kernel_total_seconds": 0.154,
+        "moe_up_instances": 3048,
+        "moe_up_total_seconds": 0.033,
+        "moe_down_instances": 2032,
+        "moe_down_total_seconds": 0.027
+      }
+    }
+  },
+  "interpretation": [
+    "On the aligned 4,096-token comparison, Supernode is 49.5% slower in PPL scoring; the 40,057-token run shows the same gap.",
+    "Nsight records 4,094 decoder graph executions at a 19.19 ms median for Supernode and 8.87 ms for Seppia.",
+    "In the 128-token node profile, Supernode routes Q8_0 dense M=1 GEMV through gemv_dp4a_kernel (0.919 s total); Seppia uses its S8TC 16-row kernel (0.154 s total). This is the clearest dense-path lead to port.",
+    "MoE expert kernel totals and format dispatch also differ substantially; inspect those after testing the dense S8TC path.",
+    "Nsight reports are retained on workstation-01; their SHA-256 digests are recorded above. The small profiled slice is diagnostic, not a compatibility workload."
+  ],
+  "evidence_files": [
+    "supernode-qwen4-q4xl-wikitext2-4096tokens-profile-pre-4090-20261221.json",
+    "seppia-v064-qwen4-q4xl-wikitext2-4096tokens-profile-pre-4090-20261221.json",
+    "supernode-qwen4-q4xl-wikitext2-128tokens-profile-4090-20261221.json",
+    "seppia-v064-qwen4-q4xl-wikitext2-128tokens-profile-4090-20261221.json"
+  ]
+}
