@@ -1,0 +1,8 @@
+[2026-12-21 06:59:00.789] [info] qwen4: migration budget full_ctx=16384 gpu_MiB=13941.951660 host_MiB=47286.930664 expert_MiB=20400.000000 slot_MiB=79.687500 slots_max=174 slots_min=8
+[2026-12-21 06:59:00.789] [info] qwen4: profile-free migrating cache planned 174 slots/layer against 16384 token KV budget
+[2026-12-21 06:59:11.497] [info] qwen4: profile-free dynamic migration cache 174 slots/layer, 13.593750 GiB mapped VRAM, 6.772659 GiB pinned host
+[2026-12-21 06:59:12.416] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)
+[2026-12-21 06:59:38.186] [info] qwen4: moe-cache hit rate 99.0% (1313204 hits, 12772 misses, 40 layers)
+domain                     docs     tokens     mean_nll          ppl
+default                       1       4096     1.844996     6.328072
+OVERALL                       1       4096     1.844996     6.328072  (25.76s, 159.0 tok/s, prefill=0.799s, decode=21.194s/4094 steps=193.2 tok/s, mode=decode, win=4096, stride=2048)

@@ -1,0 +1,46 @@
+{
+  "label": "qwen4-q4xl-auto-cache-wikitext2-ppl4096-matched-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "Unsloth UD-Q4_K_XL Qwen4-35B-A3B, same GGUF file and 4,096-token input in both runtimes",
+  "workload": {
+    "dataset": "WikiText-2 raw test rows 0-511",
+    "scored_tokens": 4096,
+    "window": 4096,
+    "stride": 2048,
+    "token_ids_fnv1a64": "3f3d1796be15e70e",
+    "context": 4096,
+    "vram_budget": "16gb",
+    "drafter": "none",
+    "vision": "off",
+    "cuda_graphs": "on"
+  },
+  "runtimes": {
+    "supernode": {
+      "source_commit": "db0fbdd",
+      "cache": "automatic 167/256 slots x 40 layers; 98.8% hit rate",
+      "ppl": 6.346504995181511,
+      "elapsed_seconds": 26.484317465,
+      "scored_tokens_per_second": 154.65756311874054,
+      "result": "supernode-qwen4-q4xl-auto-cache4096-graph-4090-20261221.json"
+    },
+    "seppia_v064": {
+      "source_commit": "8729d15",
+      "cache": "profile-free dynamic migration, 174/256 slots x 40 layers; 99.0% hit rate; SEPPIA_MOE_REUSE_WINDOWS=128",
+      "ppl": 6.328072495802154,
+      "elapsed_seconds": 25.758653302,
+      "scored_tokens_per_second": 159.01452424463398,
+      "result": "seppia-v064-qwen4-q4xl-dynamic-migration4096-graph-4090-20261221.json"
+    }
+  },
+  "comparison": {
+    "supernode_speed_percent_vs_seppia": -2.74,
+    "supernode_ppl_percent_vs_seppia": 0.29,
+    "speed_gate": "pass* (within 5%)",
+    "quality_gate": "pass* (within 5%)"
+  },
+  "notes": [
+    "Both processes used the same corpus token IDs, model path, context, VRAM cap, no-draft setting, and graph-enabled decode scoring.",
+    "The earlier fixed --moe-host-mb 16gb Qwen4 comparison constrained Supernode to 64 cached slots and measured 47.4 tok/s. Automatic placement selected 167 slots and raised the matched 4,096-token rate to 154.7 tok/s.",
+    "The 5% pass* tolerance is the user's compatibility threshold; this result applies to this 4,096-token workload and does not qualify every Qwen4 quant or context length."
+  ]
+}
