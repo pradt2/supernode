@@ -2087,15 +2087,26 @@ void launch_s8tc_gemv_fmt(const weights::Dense &w, int m, const int32_t *q8_qs,
       const dim3 grid(static_cast<unsigned>(n_tiles),
                       static_cast<unsigned>(split_k));
       const auto *w_bytes = static_cast<const uint8_t *>(w.data);
-      for_bools(
-          [&](auto out_c, auto m1_c) {
-            CUDA_CHECK(pdl_launch(
-                s8tc_gemv_16r_splitk_fused_kernel<Fmt, decltype(out_c)::value,
-                                                  decltype(m1_c)::value, Evict>,
-                grid, dim3(128), 0, stream, use_pdl, w_bytes, q8_qs, q8_ds,
-                split_partial, split_done, out, w.rows, w.cols, m));
-          },
-          out_f32 != nullptr, m == 1);
+      const bool out_is_f32 = out_f32 != nullptr;
+      if (out_is_f32) {
+        if (m == 1) {
+          CUDA_CHECK(pdl_launch(s8tc_gemv_16r_splitk_fused_kernel<Fmt, true, true, Evict>, grid,
+                                dim3(128), 0, stream, use_pdl, w_bytes, q8_qs, q8_ds,
+                                split_partial, split_done, out, w.rows, w.cols, m));
+        } else {
+          CUDA_CHECK(pdl_launch(s8tc_gemv_16r_splitk_fused_kernel<Fmt, true, false, Evict>, grid,
+                                dim3(128), 0, stream, use_pdl, w_bytes, q8_qs, q8_ds,
+                                split_partial, split_done, out, w.rows, w.cols, m));
+        }
+      } else if (m == 1) {
+        CUDA_CHECK(pdl_launch(s8tc_gemv_16r_splitk_fused_kernel<Fmt, false, true, Evict>, grid,
+                              dim3(128), 0, stream, use_pdl, w_bytes, q8_qs, q8_ds, split_partial,
+                              split_done, out, w.rows, w.cols, m));
+      } else {
+        CUDA_CHECK(pdl_launch(s8tc_gemv_16r_splitk_fused_kernel<Fmt, false, false, Evict>, grid,
+                              dim3(128), 0, stream, use_pdl, w_bytes, q8_qs, q8_ds, split_partial,
+                              split_done, out, w.rows, w.cols, m));
+      }
       return;
     }
   }
