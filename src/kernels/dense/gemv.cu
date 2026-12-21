@@ -2542,6 +2542,18 @@ void head(const void* x_bf16, int m, const weights::Dense& w, float* out, const 
           const gpu::Paths& paths, Stream stream) {
     SEPPIA_CHECK(x_bf16 && out, "dense::head: null argument");
     validate_dense(w, k_h, true);
+    if (w.layout == weights::DenseLayout::s8tc_16x32) {
+        SEPPIA_CHECK(m >= 1 && m <= k_q8_max_m && (k_h % 256) == 0 &&
+                         s8tc_matrix_bytes(w.format, w.rows, w.cols) > 0,
+                     "dense::head: unsupported S8TC shape");
+        prepare_q8_1(x_bf16, m, k_h, q8_1_needs_sum(w.format), stream, 0);
+        const Q8ScratchDev q8 = slot_of(q8_scratch_for_current_device(), 0);
+        const bool use_pdl = (paths.pdl == gpu::PdlMode::on) && facts.has_pdl;
+        const bool use_l2 = (paths.l2_hints == gpu::L2HintMode::evict_first) && facts.has_l2_evict_first;
+        detail::s8tc_gemv_q8(w, m, q8.qs, q8.ds, nullptr, out, facts.sms, use_pdl, use_l2,
+                             stream, q8.split_partial, q8.split_done);
+        return;
+    }
     auto make = [&](auto mc) {
         constexpr int k_m = decltype(mc)::value;
         return HeadEpi<k_m>{static_cast<const __nv_bfloat16*>(x_bf16), w.rows, out};
