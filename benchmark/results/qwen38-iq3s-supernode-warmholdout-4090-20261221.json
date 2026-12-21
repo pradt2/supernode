@@ -1,0 +1,75 @@
+{
+  "label": "qwen38-iq3s-supernode-warmholdout",
+  "runtime": "Supernode source 397e3e1, CUDA sm_89",
+  "model": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6",
+    "expert_cache": "Q2 Hamlet route trace seed; 109/512 experts cached, 9.82 GiB across 47 layers",
+    "moe_profile": "qwen38-iq3s-route-training-trace-4090-20261221.csv",
+    "expert_cache_target": "qwen2-route baseline, 36 GiB host target"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 3.203880966990255
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.543278763012495,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound disillusionment and intense anger following her hasty marriage to his uncle Claudius. He views her actions as a moral betrayal that not only dishonors his late father’s memory but also compromises her own integrity and dignity. This sense of betrayal fuels his obsession with exposing the truth, leading to the violent confrontation in her private chambers where he accuses her of willful ignorance. Ultimately, their bond remains fractured",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 2.079,
+      "accepted_draft_tokens_per_round": 1.64
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.3413464490440674,
+      "text": "Hamlet uses the play-within-a-play, \"The Mousetrap,\" as a calculated experiment to test the Ghost’s claim that Claudius murdered his father. By staging a reenactment of the alleged crime, he creates a trap to observe Claudius’s reaction for signs of guilt. Claudius’s abrupt interruption of the performance and visible distress confirm Hamlet’s suspicions, providing the empirical proof he desperately sought. This reaction solidifies Hamlet’s confidence that Claudius is",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 1.895,
+      "accepted_draft_tokens_per_round": 1.44
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.4226050350116566,
+      "text": "The Ghost’s revelation of a murderous conspiracy transforms Hamlet’s abstract moral dilemma into a specific, urgent mandate for retribution against Claudius. By demanding vengeance for a \"foul and unnatural\" crime, the spirit validates Hamlet’s disgust with corruption but simultaneously imposes a burden that conflicts with his intellectual and religious sensibilities. This command forces Hamlet to grapple with the tension between duty and hesitation, as he questions the Ghost’s authenticity and fears the spiritual consequences of acting",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 2.053,
+      "accepted_draft_tokens_per_round": 0.98
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 7.307230247068219,
+    "api_wall_tokens_per_second": 39.413018375266105,
+    "engine_decode_seconds": 6.027,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 47.28720756595321,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "notes": [
+    "Each fresh process received the same unrelated 96-token warmup, then three independent 96-token Hamlet prompts.",
+    "All scored responses hit the 96-token cap. Throughput only; no output parity or quant-quality conclusion.",
+    "The host-memory target is an allocator target. The measured GPU cache slot count and VRAM use are recorded from the runtime log."
+  ],
+  "runtime_evidence": {
+    "log": "supernode-qwen38-iq3s-matched4096.log",
+    "moe_cache_slots_per_layer": "109/512",
+    "moe_cache_vram_gib": 9.82,
+    "pinned_host_gib": 46.24,
+    "moe_cache_hit_rate_percent": 79.8,
+    "profile_trace": "qwen38-iq3s-route-training-trace-4090-20261221.csv"
+  }
+}

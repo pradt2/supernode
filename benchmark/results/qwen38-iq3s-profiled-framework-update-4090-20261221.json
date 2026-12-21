@@ -1,0 +1,121 @@
+{
+  "label": "qwen38-iq3s-profiled-framework-update-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_source": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair; Adamant uses a Basalt pack converted from that source release.",
+  "workload": {
+    "context": 4096,
+    "same_unrelated_96_token_warmup_each_process": true,
+    "holdout_prompts": 3,
+    "completion_cap_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off"
+  },
+  "runtimes": {
+    "adamant": {
+      "runtime": "Adamant 0.2.1 / source 4a0d140e0953",
+      "kv": "int8",
+      "drafting": "spec 6 with suffix draft 3",
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 2.025434600072913,
+        "api_wall_tokens_per_second": 142.19170541948498,
+        "engine_decode_seconds": 1.7271507442067409,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 165.0116534158673,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    },
+    "strata": {
+      "runtime": "Strata Control 0.1.75.2 / engine 0.1.73",
+      "kv": "k8v4",
+      "drafting": "MTP4 suffix speculation, min p 0.7",
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 2.5729694070178084,
+        "api_wall_tokens_per_second": 111.93292824021776,
+        "engine_decode_seconds": 2.041,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 139.6374326310632,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    },
+    "supernode_initial": {
+      "runtime": "Supernode source 397e3e1; Q2 route trace seed; 18 GiB GPU budget / 36 GiB host target",
+      "aggregate": {
+        "api_completion_tokens": 288,
+        "api_wall_seconds": 7.30723,
+        "api_wall_tokens_per_second": 39.413,
+        "engine_decode_tokens": 285,
+        "engine_decode_seconds": 6.027,
+        "engine_decode_tokens_per_second": 47.287
+      }
+    },
+    "supernode_iq3_profile_36gb": {
+      "runtime": "Supernode source 397e3e1; IQ3_S-specific route trace; 18 GiB GPU budget / 36 GiB host target; two fresh-process runs",
+      "aggregate": {
+        "api_completion_tokens": 576,
+        "api_wall_seconds": 14.261304,
+        "api_wall_tokens_per_second": 40.389,
+        "engine_decode_tokens": 570,
+        "engine_decode_seconds": 11.817,
+        "engine_decode_tokens_per_second": 48.236
+      }
+    },
+    "supernode_iq3_profile_32gb": {
+      "runtime": "Supernode source 397e3e1; IQ3_S-specific route trace; 20 GiB GPU budget / 32 GiB host target; two fresh-process runs",
+      "aggregate": {
+        "api_completion_tokens": 576,
+        "api_wall_seconds": 11.834445,
+        "api_wall_tokens_per_second": 48.671,
+        "engine_decode_tokens": 570,
+        "engine_decode_seconds": 9.682,
+        "engine_decode_tokens_per_second": 58.872
+      }
+    },
+    "supernode_iq3_profile_31gb": {
+      "runtime": "Supernode source 397e3e1; IQ3_S-specific route trace; 20 GiB GPU budget / 31 GiB host target; two fresh-process runs",
+      "aggregate": {
+        "api_completion_tokens": 576,
+        "api_wall_seconds": 11.560024,
+        "api_wall_tokens_per_second": 49.827,
+        "engine_decode_tokens": 570,
+        "engine_decode_seconds": 9.5,
+        "engine_decode_tokens_per_second": 60.0
+      }
+    }
+  },
+  "current_best_working_profile": "Supernode IQ3-specific trace, 20 GiB GPU budget / 32 GiB host target. The 31 GiB target measured 2.4% faster on API rate, within the project pass* range for a tuning comparison, with less host/GPU memory headroom.",
+  "comparison_to_adamant": {
+    "supernode_32gb_api_percent_slower": 65.77,
+    "supernode_32gb_engine_percent_slower": 64.32
+  },
+  "comparison_to_strata": {
+    "supernode_32gb_api_percent_slower": 56.52,
+    "supernode_32gb_engine_percent_slower": 57.84
+  },
+  "comparison_to_initial_supernode": {
+    "api_throughput_percent_gain": 23.49,
+    "engine_throughput_percent_gain": 24.5
+  },
+  "ranking": [
+    "Adamant",
+    "Strata",
+    "Supernode"
+  ],
+  "compatibility_gate": "Supernode IQ3_S speed is not passed; the best working profile remains over 5% slower than the fastest measured framework. IQ3_S quality is not qualified.",
+  "notes": [
+    "All holdout responses hit the generation cap. Rates measure throughput and do not establish same-token output parity or quant quality.",
+    "Framework-specific KV and speculation settings are listed; engine settings differ.",
+    "Native route trace alone gave a small change. The larger expert cache accounts for most observed throughput gain.",
+    "The 32 GiB host target is selected for working headroom; more sustained-load checks are needed before treating cache size as stable."
+  ],
+  "evidence_files": [
+    "qwen38-iq3s-adamant-warmholdout-4090-20261221.json",
+    "qwen38-iq3s-strata-warmholdout-4090-20261221.json",
+    "qwen38-iq3s-supernode-warmholdout-4090-20261221.json",
+    "qwen38-iq3s-supernode-cache-profile-sweep-4090-20261221.json"
+  ]
+}

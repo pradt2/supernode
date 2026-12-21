@@ -1,0 +1,33 @@
+{
+  "label": "qwen38-iq3s-route-training-trace-4090-20261221",
+  "runtime": "Supernode 397e3e1, MTP6, IQ3_S, 4K",
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 94,
+    "wall_seconds": 2.862000727036502
+  },
+  "training_prompts": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.835832936980296,
+      "text": "William Shakespeare’s *Hamlet* centers on the Prince of Denmark’s agonizing quest for revenge against his uncle Claudius, who murdered his father to seize the throne. The play explores themes of moral ambiguity, existential dread, and the corrosive nature of indecision through Hamlet’s famous soliloquies and complex psychological turmoil. As the narrative unfolds, political intrigue and personal betrayal intertwine, leading to a tragic climax where nearly all major characters meet their demise. Ultimately,",
+      "prompt": "Write exactly one paragraph about Hamlet, 4 sentences."
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.510976182005834,
+      "text": "Hamlet’s hesitation defines the tragedy, as he struggles to reconcile moral duty with the violent act of revenge. This internal conflict paralyzes his ability to act decisively, turning him into a philosopher rather than a traditional hero. His delay allows the corrupt court of Denmark to fester, ultimately leading to widespread destruction. The play thus explores the psychological toll of inaction in the face of profound injustice.\n\nThe relationship between Hamlet and Ophelia illustrates the destructive power of",
+      "prompt": "Continue our Hamlet discussion. Write exactly 3 paragraphs about Hamlet, each 4 sentences."
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.471475919999648,
+      "text": "Hamlet stands as one of Shakespeare’s most complex and enduring tragic heroes. His internal struggle defines the play’s central conflict and drives the narrative forward. He is not merely a prince seeking revenge but a philosopher grappling with existential questions. This depth makes him a timeless figure in literary history.\n\nThe ghost of King Hamlet serves as the catalyst for the entire plot. It reveals the truth of the murder and demands immediate retribution. This supernatural element blurs the line between reality and",
+      "prompt": "Continue our Hamlet discussion. Write exactly 12 paragraphs about Hamlet, each 4 sentences."
+    }
+  ],
+  "trace": "qwen38-iq3s-route-training-trace-4090-20261221.csv"
+}

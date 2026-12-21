@@ -1,0 +1,68 @@
+{
+  "label": "qwen38-iq3s-adamant-warmholdout",
+  "runtime": "Adamant 0.2.1 / source 4a0d140e0953",
+  "model": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S v2 Basalt pack",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "int8",
+    "drafting": "spec 6 with suffix draft 3",
+    "expert_cache": "automatic resident expert cache; engine log reported 0% routed experts over PCIe"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 22.048707515001297
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.7567715390468948,
+      "text": "Hamlet is consumed by disgust and betrayal upon learning that his mother, Gertrude, hastily married his uncle Claudius shortly after his father's death. He views this union as an incestuous act that violates both moral and natural laws, leading him to direct much of his anger and grief toward her. This dynamic drives the central conflict of the play, as Hamlet demands Gertrude acknowledge her wrongdoing and reject her new husband. Ultimately, their relationship remains strained and tragic,",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 0.636604774535809,
+      "engine_decode_tok_s_from_log": 150.8,
+      "accepted_draft_percent": 56.0
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.6406596699962392,
+      "text": "Hamlet uses the play-within-the-play, known as \"The Mousetrap,\" as a deliberate trap to gauge Claudius's guilt by observing his reaction to a dramatization of the murder. When Claudius abruptly rises and exits the performance in visible distress, Hamlet interprets this physical response as definitive proof of the King's conscience and culpability. This public display of agitation transforms Hamlet's internal suspicion into concrete confidence, allowing him to proceed with his revenge plot without",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 0.5369127516778524,
+      "engine_decode_tok_s_from_log": 178.8,
+      "accepted_draft_percent": 59.0
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.6280033910297789,
+      "text": "The Ghost’s revelation of a foul murder transforms Hamlet’s grief into a specific mandate for vengeance, shifting his focus from general sorrow to targeted retribution against Claudius. By demanding that Hamlet \"avenger his foul and most unnatural murder,\" the spirit imposes a moral obligation that conflicts with Hamlet’s inherent hesitation and philosophical nature. This supernatural command complicates the concept of revenge by linking it to religious uncertainty, as Hamlet struggles to discern whether the Ghost is a truthful spirit",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 0.5536332179930795,
+      "engine_decode_tok_s_from_log": 173.4,
+      "accepted_draft_percent": 60.0
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 2.025434600072913,
+    "api_wall_tokens_per_second": 142.19170541948498,
+    "engine_decode_seconds": 1.7271507442067409,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 165.0116534158673,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "notes": [
+    "Each fresh process received the same unrelated 96-token warmup, then three independent 96-token Hamlet prompts.",
+    "This is a throughput comparison. It does not establish same-token output parity or quant quality.",
+    "Framework-specific KV formats and drafting paths are recorded as tested; the model source quant is the same ISTA-DAS IQ3_S."
+  ]
+}

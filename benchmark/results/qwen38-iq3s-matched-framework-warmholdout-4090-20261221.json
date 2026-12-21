@@ -1,0 +1,113 @@
+{
+  "label": "qwen38-iq3s-matched-framework-warmholdout-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_source": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S, same exact shard pair in Supernode and Strata; Adamant Basalt pack converted from the same source release.",
+  "workload": {
+    "context": 4096,
+    "warmup": "same unrelated 96-token prompt",
+    "holdout_prompts": 3,
+    "completion_tokens_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off"
+  },
+  "runtimes": {
+    "supernode": {
+      "settings": {
+        "context": 4096,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off",
+        "kv": "bf16",
+        "drafting": "shared Q8 MTP width 6",
+        "expert_cache": "Q2 Hamlet route trace seed; 109/512 experts cached, 9.82 GiB across 47 layers"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 7.307230247068219,
+        "api_wall_tokens_per_second": 39.413018375266105,
+        "engine_decode_seconds": 6.027,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 47.28720756595321,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    },
+    "strata": {
+      "settings": {
+        "context": 4096,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off",
+        "kv": "k8v4",
+        "drafting": "MTP4 suffix speculation, min p 0.7",
+        "expert_cache": "engine expert-profile.bin, 8732/24576 slots (35.5%), adaptive cache"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 2.5729694070178084,
+        "api_wall_tokens_per_second": 111.93292824021776,
+        "engine_decode_seconds": 2.041,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 139.6374326310632,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    },
+    "adamant": {
+      "settings": {
+        "context": 4096,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 40,
+        "seed": 42,
+        "max_tokens": 96,
+        "reasoning": "off",
+        "kv": "int8",
+        "drafting": "spec 6 with suffix draft 3",
+        "expert_cache": "automatic resident expert cache; engine log reported 0% routed experts over PCIe"
+      },
+      "aggregate": {
+        "completion_tokens": 288,
+        "api_wall_seconds": 2.025434600072913,
+        "api_wall_tokens_per_second": 142.19170541948498,
+        "engine_decode_seconds": 1.7271507442067409,
+        "engine_decode_tokens": 285,
+        "engine_decode_tokens_per_second": 165.0116534158673,
+        "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+      }
+    }
+  },
+  "ranking": [
+    "Adamant",
+    "Strata",
+    "Supernode"
+  ],
+  "comparison_to_fastest": {
+    "supernode": {
+      "api_wall_percent_slower_vs_adamant": 72.28177391993977,
+      "engine_decode_percent_slower_vs_adamant": 71.3431102670194
+    },
+    "strata": {
+      "api_wall_percent_slower_vs_adamant": 21.28026883846683,
+      "engine_decode_percent_slower_vs_adamant": 15.377229583207209
+    }
+  },
+  "compatibility_gate": "Supernode IQ3_S speed not passed; more than 5% below fastest measured framework.",
+  "notes": [
+    "All scored responses hit the 96-token cap. This measures throughput only and does not establish output parity or quant quality.",
+    "Supernode and Strata used the same GGUF shard pair; Adamant used the lab Basalt pack generated from the same ISTA-DAS IQ3_S release.",
+    "The engines used their selected KV and drafting options, listed per runtime. The workload and sampling parameters were held constant."
+  ],
+  "evidence_files": [
+    "qwen38-iq3s-supernode-warmholdout-4090-20261221.json",
+    "qwen38-iq3s-strata-warmholdout-4090-20261221.json",
+    "qwen38-iq3s-adamant-warmholdout-4090-20261221.json"
+  ]
+}

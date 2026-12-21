@@ -1,0 +1,68 @@
+{
+  "label": "qwen38-iq3s-strata-warmholdout",
+  "runtime": "Strata Control 0.1.75.2 / engine 0.1.73",
+  "model": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "k8v4",
+    "drafting": "MTP4 suffix speculation, min p 0.7",
+    "expert_cache": "engine expert-profile.bin, 8732/24576 slots (35.5%), adaptive cache"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 0.9362437319941819
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.9270251030102372,
+      "text": "Hamlet is consumed by disgust and betrayal upon learning that his mother, Gertrude, hastily married his uncle Claudius shortly after King Hamlet's death. He views her quick remarriage as a profound moral failing and a violation of their family bonds, which fuels his broader existential crisis. This disillusionment drives him to confront her aggressively in the closet scene, demanding she recognize her error and cease her relationship with Claudius. Ultimately, while he seeks her repentance, his actions",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 0.713,
+      "accepted_draft_tokens": 41,
+      "drafted_tokens": 59
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.8319789979723282,
+      "text": "Hamlet uses the play-within-the-play, titled \"The Mousetrap,\" as a deliberate psychological trap to observe Claudius's reaction to a dramatization of his alleged murder. By staging this reenactment, Hamlet seeks concrete evidence to validate the Ghost’s claims and dispel his own lingering doubts about the King's guilt. When Claudius visibly reacts with distress and abruptly halts the performance, his behavior serves as an undeniable confession that confirms Hamlet’s suspicions.",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 0.684,
+      "accepted_draft_tokens": 39,
+      "drafted_tokens": 74
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 0.813965306035243,
+      "text": "The Ghost’s revelation of a foul murder transforms Hamlet’s grief into a specific mandate for vengeance, shifting his focus from general existential despair to targeted retribution. By commanding Hamlet to avenge his death while sparing Gertrude, the spirit imposes a moral and religious framework that complicates Hamlet’s actions with guilt and hesitation. This supernatural directive isolates Hamlet, forcing him to weigh the legitimacy of the Ghost’s claims against his own conscience and fear of damnation.",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 0.644,
+      "accepted_draft_tokens": 38,
+      "drafted_tokens": 60
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 2.5729694070178084,
+    "api_wall_tokens_per_second": 111.93292824021776,
+    "engine_decode_seconds": 2.041,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 139.6374326310632,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "notes": [
+    "Each fresh process received the same unrelated 96-token warmup, then three independent 96-token Hamlet prompts.",
+    "This is a throughput comparison. It does not establish same-token output parity or quant quality.",
+    "Framework-specific KV formats and drafting paths are recorded as tested; the model source quant is the same ISTA-DAS IQ3_S."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "label": "qwen38-iq3s-supernode-cache32-holdout",
+  "runtime": "Supernode 397e3e1 MTP6, IQ3_S-native profile, 20gb VRAM/32gb host",
+  "model": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6",
+    "moe_profile": "qwen38-iq3s-route-training-trace-4090-20261221.csv",
+    "expert_cache_target": "native IQ3_S route trace, 32 GiB host target"
+  },
+  "warmup": {
+    "prompt": "Explain why the sky appears blue in four concise sentences.",
+    "completion_tokens": 96,
+    "wall_seconds": 2.1003262210288085
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.7375124899554066,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound disillusionment and intense anger following her hasty marriage to his uncle Claudius. He views her actions as a moral betrayal that not only dishonors his late father’s memory but also compromises her own integrity and virtue. This sense of betrayal drives Hamlet to confront her aggressively, culminating in the pivotal closet scene where he accuses her of lust and moral weakness. Ultimately, while he seeks her confession",
+      "prompt": "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+      "engine_decode_seconds": 1.373,
+      "accepted_draft_tokens_per_round": 1.64
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.924945213017054,
+      "text": "Hamlet stages \"The Mousetrap\" to recreate the specific details of his father’s murder, aiming to observe Claudius’s reaction as definitive proof of his guilt. By watching the King’s visible distress and abrupt departure during the performance, Hamlet confirms that his suspicions are grounded in reality rather than potentially corrupted by his own imagination. This external validation transforms Hamlet’s internal uncertainty into concrete certainty, allowing him to move past hesitation and commit to his role as an avenger.",
+      "prompt": "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+      "engine_decode_seconds": 1.58,
+      "accepted_draft_tokens_per_round": 1.32
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.9258670349954627,
+      "text": "The Ghost’s revelation of a murderous conspiracy transforms Hamlet’s vague grief into a specific, urgent moral imperative for vengeance. By demanding retribution while forbidding harm to Gertrude, the spirit imposes a complex ethical framework that forces Hamlet to distinguish between righteous justice and mere bloodlust. This supernatural command instills a profound sense of duty that clashes with Hamlet’s intellectual nature, causing him to obsessively question the Ghost’s authenticity and the morality of his actions. Ultimately",
+      "prompt": "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences.",
+      "engine_decode_seconds": 1.622,
+      "accepted_draft_tokens_per_round": 1.16
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 5.588324737967923,
+    "api_wall_tokens_per_second": 51.53601723308677,
+    "engine_decode_seconds": 4.575,
+    "engine_decode_tokens": 285,
+    "engine_decode_tokens_per_second": 62.295081967213115,
+    "engine_decode_rate_formula": "sum(completion_tokens - 1) / sum(engine_decode_seconds)"
+  },
+  "runtime_evidence": {
+    "log": "supernode-qwen38-iq3s-cache32-holdout.log",
+    "moe_cache_slots_per_layer": "154/512",
+    "moe_cache_vram_gib": 13.88,
+    "pinned_host_gib": 46.24,
+    "moe_cache_hit_rate_percent": 87.4,
+    "profile_trace": "qwen38-iq3s-route-training-trace-4090-20261221.csv"
+  },
+  "notes": [
+    "Each fresh process received the same unrelated 96-token warmup, then three independent 96-token Hamlet prompts.",
+    "All scored responses hit the 96-token cap. Throughput only; no output parity or quant-quality conclusion.",
+    "The host-memory target is an allocator target. The measured GPU cache slot count and VRAM use are recorded from the runtime log."
+  ]
+}

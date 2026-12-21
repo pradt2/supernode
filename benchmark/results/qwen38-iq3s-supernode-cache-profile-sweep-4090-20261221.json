@@ -1,0 +1,167 @@
+{
+  "label": "qwen38-iq3s-supernode-cache-profile-sweep-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model_source": "ISTA-DAS Qwen3.8-Flash-Next GSQ-RCO IQ3_S exact shard pair",
+  "workload": {
+    "context": 4096,
+    "warmup": "same unrelated 96-token prompt per fresh process",
+    "holdout_prompts": 3,
+    "completion_tokens_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6"
+  },
+  "trace_training": {
+    "file": "qwen38-iq3s-route-training-4090-20261221.json",
+    "route_trace": "qwen38-iq3s-route-training-trace-4090-20261221.csv",
+    "training_prompt_type": "unrelated non-Hamlet paragraphs; not scored holdouts",
+    "reported_cache_hit_rate_percent": 77.5
+  },
+  "cache_profiles": {
+    "q2_trace_seed_36gb_single_run": {
+      "runs": [
+        {
+          "file": "qwen38-iq3s-supernode-warmholdout-4090-20261221.json",
+          "api_wall_seconds": 7.30723,
+          "engine_decode_seconds": 6.027,
+          "api_wall_tokens_per_second": 39.413,
+          "engine_decode_tokens_per_second": 47.287,
+          "cache_slots_per_layer": "109/512",
+          "cache_vram_gib": 9.82,
+          "cache_hit_percent": 79.8
+        }
+      ],
+      "pooled": {
+        "api_completion_tokens": 288,
+        "api_wall_seconds": 7.30723,
+        "api_wall_tokens_per_second": 39.413,
+        "engine_decode_tokens": 285,
+        "engine_decode_seconds": 6.027,
+        "engine_decode_tokens_per_second": 47.287
+      }
+    },
+    "iq3_trace_36gb_two_runs": {
+      "runs": [
+        {
+          "file": "qwen38-iq3s-supernode-iq3-profile-holdout-4090-20261221.json",
+          "api_wall_seconds": 6.951681,
+          "engine_decode_seconds": 5.772,
+          "api_wall_tokens_per_second": 41.429,
+          "engine_decode_tokens_per_second": 49.376,
+          "cache_slots_per_layer": "109/512",
+          "cache_vram_gib": 9.82,
+          "cache_hit_percent": 79.2
+        },
+        {
+          "file": "qwen38-iq3s-supernode-iq3-profile-holdout2-4090-20261221.json",
+          "api_wall_seconds": 7.309623,
+          "engine_decode_seconds": 6.045,
+          "api_wall_tokens_per_second": 39.4,
+          "engine_decode_tokens_per_second": 47.146,
+          "cache_slots_per_layer": "109/512",
+          "cache_vram_gib": 9.82,
+          "cache_hit_percent": 79.7
+        }
+      ],
+      "pooled": {
+        "api_completion_tokens": 576,
+        "api_wall_seconds": 14.261304,
+        "api_wall_tokens_per_second": 40.389,
+        "engine_decode_tokens": 570,
+        "engine_decode_seconds": 11.817,
+        "engine_decode_tokens_per_second": 48.236
+      }
+    },
+    "iq3_trace_32gb_two_runs": {
+      "runs": [
+        {
+          "file": "qwen38-iq3s-supernode-cache32-holdout-4090-20261221.json",
+          "api_wall_seconds": 5.588325,
+          "engine_decode_seconds": 4.575,
+          "api_wall_tokens_per_second": 51.536,
+          "engine_decode_tokens_per_second": 62.295,
+          "cache_slots_per_layer": "154/512",
+          "cache_vram_gib": 13.88,
+          "cache_hit_percent": 87.4
+        },
+        {
+          "file": "qwen38-iq3s-supernode-cache32-holdout2-4090-20261221.json",
+          "api_wall_seconds": 6.24612,
+          "engine_decode_seconds": 5.107,
+          "api_wall_tokens_per_second": 46.109,
+          "engine_decode_tokens_per_second": 55.806,
+          "cache_slots_per_layer": "154/512",
+          "cache_vram_gib": 13.88,
+          "cache_hit_percent": 88.1
+        }
+      ],
+      "pooled": {
+        "api_completion_tokens": 576,
+        "api_wall_seconds": 11.834445,
+        "api_wall_tokens_per_second": 48.671,
+        "engine_decode_tokens": 570,
+        "engine_decode_seconds": 9.682,
+        "engine_decode_tokens_per_second": 58.872
+      }
+    },
+    "iq3_trace_31gb_two_runs": {
+      "runs": [
+        {
+          "file": "qwen38-iq3s-supernode-cache31-holdout-4090-20261221.json",
+          "api_wall_seconds": 5.50211,
+          "engine_decode_seconds": 4.543,
+          "api_wall_tokens_per_second": 52.344,
+          "engine_decode_tokens_per_second": 62.734,
+          "cache_slots_per_layer": "165/512",
+          "cache_vram_gib": 14.84,
+          "cache_hit_percent": 88.1
+        },
+        {
+          "file": "qwen38-iq3s-supernode-cache31-holdout2-4090-20261221.json",
+          "api_wall_seconds": 6.057914,
+          "engine_decode_seconds": 4.957,
+          "api_wall_tokens_per_second": 47.541,
+          "engine_decode_tokens_per_second": 57.494,
+          "cache_slots_per_layer": "165/512",
+          "cache_vram_gib": 14.84,
+          "cache_hit_percent": 89.2
+        }
+      ],
+      "pooled": {
+        "api_completion_tokens": 576,
+        "api_wall_seconds": 11.560024,
+        "api_wall_tokens_per_second": 49.827,
+        "engine_decode_tokens": 570,
+        "engine_decode_seconds": 9.5,
+        "engine_decode_tokens_per_second": 60.0
+      }
+    }
+  },
+  "framework_reference": {
+    "adamant_api_tok_s": 142.19170541948498,
+    "adamant_engine_tok_s": 165.0116534158673,
+    "strata_api_tok_s": 111.93292824021776,
+    "strata_engine_tok_s": 139.6374326310632
+  },
+  "notes": [
+    "Pooled rates are computed from summed tokens divided by summed wall/decode seconds, not the arithmetic mean of per-run rates.",
+    "The original Q2 route trace profile baseline is a single run; the native IQ3 trace and larger caches each have two independent fresh-process holdout runs.",
+    "All scored outputs reached the cap; this is a throughput result only and does not qualify IQ3_S quality.",
+    "The 31 GiB host target leaves less spare memory headroom than 32 GiB; do not treat it as a stable default until further sustained-load verification."
+  ],
+  "evidence_files": [
+    "qwen38-iq3s-supernode-warmholdout-4090-20261221.json",
+    "qwen38-iq3s-supernode-iq3-profile-holdout-4090-20261221.json",
+    "qwen38-iq3s-supernode-iq3-profile-holdout2-4090-20261221.json",
+    "qwen38-iq3s-supernode-cache32-holdout-4090-20261221.json",
+    "qwen38-iq3s-supernode-cache32-holdout2-4090-20261221.json",
+    "qwen38-iq3s-supernode-cache31-holdout-4090-20261221.json",
+    "qwen38-iq3s-supernode-cache31-holdout2-4090-20261221.json",
+    "qwen38-iq3s-route-training-4090-20261221.json",
+    "qwen38-iq3s-route-training-trace-4090-20261221.csv"
+  ]
+}
