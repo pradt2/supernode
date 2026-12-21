@@ -100,6 +100,12 @@ bool has_hf_linear(const checkpoint::Bundle& bundle, std::string_view weight_nam
     return has_exl3_module(bundle, strip_weight_suffix(weight_name));
 }
 
+bool use_s8tc_q8_m1(int rows, int cols) noexcept {
+    // The RTX 4090 shape sweep found S8TC neutral/slightly faster only at high K
+    // and large N; smaller Q8_0 matrices are faster through the split row-major path.
+    return rows >= 2048 && cols >= 8192 && (cols % 256) == 0;
+}
+
 
 
 class Loader {
@@ -572,7 +578,8 @@ class Loader {
                          "qwen4 load: unsupported quantized dense format for " + std::string(name));
             const std::array<std::pair<const checkpoint::TensorInfo*, int>, 1> part{
                 std::pair{&t, rows}};
-            if (allow_s8tc && *fmt == weights::DenseFormat::q8_0) {
+            if (allow_s8tc && *fmt == weights::DenseFormat::q8_0 &&
+                use_s8tc_q8_m1(rows, cols)) {
                 if (const auto packed = upload_s8tc(part, rows, cols, t.bytes, *fmt)) {
                     return *packed;
                 }
@@ -783,10 +790,12 @@ class Loader {
         const std::size_t total_bytes = t0.bytes + t1.bytes + t2.bytes;
         const std::array<std::pair<const checkpoint::TensorInfo*, int>, 3> parts{
             std::pair{&t0, r0}, std::pair{&t1, r1}, std::pair{&t2, r2}};
-        if (*fmt == weights::DenseFormat::q8_0) {
+        if (*fmt == weights::DenseFormat::q8_0 && use_s8tc_q8_m1(total_rows, cols)) {
             if (const auto packed = upload_s8tc(parts, total_rows, cols, total_bytes, *fmt)) {
                 return *packed;
             }
+        }
+        if (*fmt == weights::DenseFormat::q8_0) {
             if (const auto split = upload_q8_split(parts, total_rows, cols, total_bytes)) {
                 return *split;
             }
