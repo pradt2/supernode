@@ -8,7 +8,7 @@ Support Qwen4, Muse Glimmer 1.5, Inkling 2 Mini, and Qwen 3.8 Flash Next. Suppor
 
 ## Research and validation
 
-For each model, research likely frameworks and specialized branches, including Reddit discoveries. Benchmark up to five candidates on `workstation-01`, then port the best-performing useful techniques into Supernode. Keep the comparison tied to the same model, quant, and hardware.
+For each model and target quant, research likely frameworks and specialized branches, including Reddit discoveries, and benchmark up to five candidates on `workstation-01` under matched workloads. Study the strongest candidate's implementation and port its useful model-specific logic—such as execution plans, scheduling, cache policy, speculation, or kernels—into Supernode. Keep the port self-contained: builds and runs must not invoke or fetch the source framework. Use profiling to guide integration and verify the port, not as a substitute for studying and adapting strong existing implementations.
 
 Benchmark gate: a Supernode result matching or beating the fastest known framework passes. Up to 5% slower also passes with an asterisk (`pass*`); investigate that gap later if budget permits. More than 5% slower does not pass.
 
@@ -18,8 +18,8 @@ Work in this repository on this machine; use `workstation-01` over SSH for build
 
 Prioritise work in this order:
 
-1. Profile bottlenecks, then address the largest measured performance deficits with architectural or algorithmic changes that benefit multiple models.
-2. Keep CI green; resolve regressions before proceeding, and avoid speculative tuning without evidence.
+1. Address the largest measured performance deficits by studying and porting high-impact logic from the strongest candidate framework, favouring architectural or algorithmic improvements that benefit multiple models.
+2. Profile to guide integration and confirm gains; use local tuning when evidence shows it is useful. Avoid speculative tuning, and resolve CI regressions before proceeding.
 3. Automate benchmark workflows and consolidate evidence instead of repeatedly committing raw results.
 4. Qualify additional quants once their underlying backend is competitive.
 5. Periodically reassess priorities using measured progress, remaining bottlenecks, and expected return on engineering effort.
