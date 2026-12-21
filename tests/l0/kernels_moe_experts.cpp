@@ -1277,13 +1277,17 @@ void run_moe_bench(const GpuContext& ctx) {
     };
 
     auto bench_pair = [&](const char* tag, const moe::Shape& sh, weights::ExpertFormat f_up,
-                          weights::ExpertFormat f_dn, weights::GateUpLayout layout, int u8) {
+                          weights::ExpertFormat f_dn, weights::GateUpLayout layout, int u8,
+                          bool include_verify_shape = false) {
         auto row_bytes = [](weights::ExpertFormat fmt, int cols) -> std::size_t {
             if (fmt == weights::ExpertFormat::nvfp4) return static_cast<std::size_t>(cols) / 2;
             if (fmt == weights::ExpertFormat::mxfp8) return static_cast<std::size_t>(cols);
             if (fmt == weights::ExpertFormat::iq4_xs) return static_cast<std::size_t>(cols / 256) * 136;
+            if (fmt == weights::ExpertFormat::iq4_nl) return static_cast<std::size_t>(cols / 32) * 18;
             if (fmt == weights::ExpertFormat::q4_k) return static_cast<std::size_t>(cols / 256) * 144;
             if (fmt == weights::ExpertFormat::q2_0) return static_cast<std::size_t>(cols / 64) * 18;
+            if (fmt == weights::ExpertFormat::iq2_s) return static_cast<std::size_t>(cols / 256) * 82;
+            if (fmt == weights::ExpertFormat::iq3_xxs) return static_cast<std::size_t>(cols / 256) * 98;
             return static_cast<std::size_t>(cols) * 2;
         };
         auto scale_row_bytes = [](weights::ExpertFormat fmt, int cols) -> std::size_t {
@@ -1341,8 +1345,10 @@ void run_moe_bench(const GpuContext& ctx) {
             ex_pool.push_back(ex);
         }
 
-        for (int m : {1, 8}) {
-            const int u = m == 1 ? sh.top_k : u8;
+        const std::vector<int> m_values = include_verify_shape ? std::vector<int>{1, 2, 8}
+                                                               : std::vector<int>{1, 8};
+        for (int m : m_values) {
+            const int u = m == 1 ? sh.top_k : (m == 2 ? std::min(sh.experts, 2 * sh.top_k) : u8);
             const int sets_per_copy = std::max(1, sh.experts / u);
             const int total_slots = sets_per_copy * copies;
             std::vector<DeviceArray<int32_t>> didx_pool;
@@ -1401,6 +1407,10 @@ void run_moe_bench(const GpuContext& ctx) {
                                       .softcap_act = false};
     bench_pair("Qwen38 ISTA Q2_0", qwen38_shape, weights::ExpertFormat::q2_0,
                weights::ExpertFormat::q2_0, weights::GateUpLayout::split, 40);
+    bench_pair("Qwen38 ISTA IQ2_S/IQ4_NL", qwen38_shape, weights::ExpertFormat::iq2_s,
+               weights::ExpertFormat::iq4_nl, weights::GateUpLayout::split, 40, true);
+    bench_pair("Qwen38 ISTA IQ3_XXS/IQ4_NL", qwen38_shape, weights::ExpertFormat::iq3_xxs,
+               weights::ExpertFormat::iq4_nl, weights::GateUpLayout::split, 40, true);
 }
 
 void run_prefill_q8_bench(const GpuContext& ctx) {
