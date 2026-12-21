@@ -48,6 +48,37 @@
       "candidate_path": "/opt/inference-lab/results/profiling/qwen38-iq3s-moe-expert-fulltest-468b474-4090-20261221.txt",
       "candidate_sha256": "2de049e017d8e62c7d7ec4abe6a86982dc009cd22000bd32333a7aed01f272fe",
       "result": "Both full GPU test runs return 1 with the same 11 pre-existing NVFP4, MXFP8, BF16, and Qwen4 Q4_K up-oracle failures. The new Qwen38 IQ4_NL down cases pass at M=1,4,8."
+    },
+    "end_to_end_holdout": {
+      "settings": "Qwen38 ISTA-DAS IQ3_S, 4K context, 20 GiB VRAM target, 32 GiB host target, bf16 KV, shared Q8 MTP1, same route-profile cache, same three 96-token Hamlet prompts",
+      "baseline_revision": "91f45e8",
+      "baseline_runs_api_tok_s": [54.65539268826047, 64.7487328358028],
+      "baseline_pooled_api_tok_s": 59.27546311613641,
+      "baseline_evidence": [
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-holdout1-4090-20261221.json",
+          "sha256": "39494a7f56f8f2e18b6db4915c39baee5ede0ad872927b74596590fccca07435"
+        },
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-mtp1-decodeonly-clean-holdout2-4090-20261221.json",
+          "sha256": "d36b79040e98df33f0847ef30f658020679a9de46a660036ea076e2d69accdcd"
+        }
+      ],
+      "candidate_revision": "468b474",
+      "candidate_runs_api_tok_s": [61.76891683980558, 56.00008186090336],
+      "candidate_pooled_api_tok_s": 58.743208104861345,
+      "candidate_evidence": [
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-iq4nl-kernel-candidate-holdout1-4090-20261221.json",
+          "sha256": "7049d8dd97aa4e9b786356c2925c44bc4448412f5a047784b32cf8446cdc99b4"
+        },
+        {
+          "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-iq4nl-kernel-candidate-holdout2-4090-20261221.json",
+          "sha256": "19612906e1b114198eea6ccd994026f743abcd25beb3daa47f607b63a2bc204a"
+        }
+      ],
+      "pooled_change_percent": -0.90,
+      "gate": "Within the 5% pass* band versus prior Supernode, with no demonstrated end-to-end gain. The external framework speed gap remains open."
     }
   },
   "measurements": {
@@ -86,7 +117,7 @@
   "notes": [
     "The IQ4_NL down specialization lowers isolated kernel latency by 9.9-11.1% across M=1,2,8 in two repeats.",
     "The microbenchmark uses synthetic expert buffers and does not establish an end-to-end runtime gain.",
-    "The MTP1 profile attributes 6.8% of sampled GPU kernel time to IQ4_NL down, so end-to-end impact must be measured before ranking the optimization as a compatibility pass.",
+    "The MTP1 profile attributes 6.8% of sampled GPU kernel time to IQ4_NL down. Matched end-to-end holdouts pool at 58.74 vs 59.28 API tok/s (-0.9%, within pass* versus prior Supernode) and show no end-to-end gain in the observed variation.",
     "The broad GPU MoE test already failed at baseline revision 952ca49 with the same 11 oracle cases; focused Qwen38 Q2 and IQ4_NL tests pass."
   ]
 }
