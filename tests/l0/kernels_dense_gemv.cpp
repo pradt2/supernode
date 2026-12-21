@@ -683,6 +683,28 @@ bool test_dequant_and_quantize(const GpuContext& ctx, Rng& rng, weights::DenseFo
     return ok;
 }
 
+bool test_s8tc_q8_dequant(const GpuContext& ctx, Rng& rng) {
+    constexpr int k_rows = 32;
+    constexpr int k_cols = 512;
+    const DenseMat w = make_dense(rng, k_rows, k_cols, weights::DenseFormat::q8_0, 0.05);
+    const std::size_t packed_bytes = dense::s8tc_matrix_bytes(w.fmt, w.rows, w.cols);
+    DeviceArray<uint8_t> packed(packed_bytes);
+    dense::repack_to_s8tc(w.data->get(), w.fmt, w.rows, w.cols, packed.get(), ctx.stream.get());
+
+    weights::Dense desc = w.desc();
+    desc.data = packed.get();
+    desc.layout = weights::DenseLayout::s8tc_16x32;
+    DeviceArray<uint16_t> out(static_cast<std::size_t>(k_rows) * k_cols);
+    dense::dequant_rows(desc, out.get(), ctx.stream.get());
+    ctx.sync();
+
+    const auto got = bf16_download(out);
+    std::vector<double> rounded(w.ref_vals.size());
+    for (std::size_t i = 0; i < rounded.size(); ++i) rounded[i] = rbf(w.ref_vals[i]);
+    return OracleCheck{"S8TC Q8_0 dequant rows", 1.0 / 128.0, 1e-5, 0.01}(
+        got, w.ref_vals, &rounded);
+}
+
 bool test_dequant_rows_row_map(const GpuContext& ctx, Rng& rng, weights::DenseFormat fmt) {
     constexpr int k_rows = 128;
     constexpr int k_tokens = 7;
@@ -1964,6 +1986,7 @@ int main() {
             ok &= test_q8_split_plane(ctx, rng, m, 1, 2048);
             ok &= test_gemv_bf16_prepared(ctx, rng, m, 2048);
         }
+        ok &= test_s8tc_q8_dequant(ctx, rng);
         for (auto fmt : {weights::DenseFormat::q8_0, weights::DenseFormat::q4_k,
                          weights::DenseFormat::q5_k, weights::DenseFormat::q6_k,
                          weights::DenseFormat::iq4_xs}) {
