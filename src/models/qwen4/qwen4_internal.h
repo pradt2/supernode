@@ -30,6 +30,7 @@
 #include <cuda_bf16.h>
 #include <cuda_fp16.h>
 
+#include <algorithm>
 #include <array>
 #include <condition_variable>
 #include <exception>
@@ -52,6 +53,7 @@ struct MoeCachePlane {
     cuda::Heap heap;
     std::size_t stride_bytes = 0;
     std::size_t chunk_bytes = 0;
+    std::size_t layer_index = 0;
 };
 
 struct HcWeights {
@@ -143,6 +145,19 @@ struct Weights {
     std::size_t moe_host_bytes = 0;
 
     bool set_moe_cache_slots(int target_slots, Stream stream);
+    int moe_cache_layer_target(int average_slots, std::size_t layer_index) const noexcept {
+        if (layer_index >= layers.size()) return 0;
+        const auto& cache = layers[layer_index].moe.cache;
+        if (!cache.is_backed()) return 0;
+        const int capacity = cache.slots;
+        const int floor = std::min(moe_cache_floor_slots, capacity);
+        const int target = std::clamp(average_slots, floor, moe_cache_max_slots);
+        const int range = moe_cache_max_slots - floor;
+        if (range <= 0 || target == moe_cache_max_slots) return capacity;
+        if (target == floor) return floor;
+        const int layer_range = std::max(0, capacity - floor);
+        return floor + (layer_range * (target - floor) + range / 2) / range;
+    }
     weights::Dense embed{};
     bool embed_on_host = false;
 

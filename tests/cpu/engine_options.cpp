@@ -630,6 +630,39 @@ void test_vram_budget_and_moe_host() {
     }
     {
         namespace mh = models::qwen4::moe_host;
+        mh::Plan profiled{};
+        profiled.experts = 8;
+        profiled.slots = {4, 4, 4};
+        profiled.cache_layers = 3;
+        profiled.host_bytes = 900;
+        const std::vector<std::size_t> layer_bytes(3, 800);
+        const std::vector<std::vector<int32_t>> ranked{
+            {0, 1, 2, 3, 4, 5, 6, 7},
+            {0, 1, 2, 3, 4, 5, 6, 7},
+            {0, 1, 2, 3, 4, 5, 6, 7},
+        };
+        const std::vector<std::vector<unsigned long long>> routes{
+            {100, 90, 80, 70, 60, 50, 40, 30},
+            {40, 35, 30, 25, 20, 15, 10, 5},
+            {10, 9, 8, 7, 6, 5, 4, 3},
+        };
+        mh::apply_route_profile(profiled, layer_bytes, 8, 2, ranked, routes);
+        SEPPIA_TEST_EQ(profiled.slots[0] + profiled.slots[1] + profiled.slots[2], 12);
+        SEPPIA_TEST_CHECK(profiled.slots[0] > profiled.slots[1]);
+        SEPPIA_TEST_CHECK(profiled.slots[1] >= 2 && profiled.slots[2] >= 2);
+        const unsigned long long uniform_coverage = 100 + 90 + 80 + 70 + 40 + 35 + 30 + 25 +
+                                                    10 + 9 + 8 + 7;
+        unsigned long long profiled_coverage = 0;
+        for (std::size_t layer = 0; layer < routes.size(); ++layer) {
+            for (int slot = 0; slot < profiled.slots[layer]; ++slot) {
+                profiled_coverage += routes[layer][static_cast<std::size_t>(ranked[layer][slot])];
+            }
+        }
+        SEPPIA_TEST_CHECK(profiled_coverage > uniform_coverage);
+        SEPPIA_TEST_EQ(profiled.host_bytes, std::size_t{900});
+    }
+    {
+        namespace mh = models::qwen4::moe_host;
         constexpr std::size_t k_mib = std::size_t{1} << 20;
         const std::vector<std::size_t> layers(40, std::size_t{416} * k_mib);
         const std::size_t non_expert = std::size_t{1939} * k_mib;

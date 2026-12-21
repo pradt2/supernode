@@ -181,6 +181,11 @@ bool Weights::set_moe_cache_slots(int target_slots, Stream stream) {
     target_slots = std::clamp(target_slots, moe_cache_floor_slots, moe_cache_max_slots);
     if (target_slots == moe_cache_live_slots) return false;
 
+    std::vector<int> layer_targets(layers.size(), 0);
+    for (std::size_t il = 0; il < layers.size(); ++il) {
+        layer_targets[il] = moe_cache_layer_target(target_slots, il);
+    }
+
     auto any_active = [&]() noexcept {
         for (const LayerWeights& lw : layers) {
             if (lw.moe.cache.active()) return true;
@@ -190,14 +195,16 @@ bool Weights::set_moe_cache_slots(int target_slots, Stream stream) {
     const bool was_active = any_active();
 
     if (target_slots < moe_cache_live_slots) {
-        for (LayerWeights& lw : layers) {
-            if (lw.moe.cache.is_backed()) {
-                kernels::moe::cache::resize(lw.moe.cache, target_slots, stream);
+        for (std::size_t il = 0; il < layers.size(); ++il) {
+            LayerWeights& lw = layers[il];
+            if (lw.moe.cache.is_backed() && lw.moe.cache.live_slots > layer_targets[il]) {
+                kernels::moe::cache::resize(lw.moe.cache, layer_targets[il], stream);
             }
         }
         cuda::sync_setup(stream);
         for (MoeCachePlane& mp : moe_cache_planes) {
-            mp.heap.shrink(static_cast<std::size_t>(target_slots) * mp.stride_bytes);
+            mp.heap.shrink(static_cast<std::size_t>(layer_targets[mp.layer_index]) *
+                           mp.stride_bytes);
         }
         moe_cache_live_slots = target_slots;
     } else {
@@ -205,19 +212,24 @@ bool Weights::set_moe_cache_slots(int target_slots, Stream stream) {
         try {
             for (; grown < moe_cache_planes.size(); ++grown) {
                 MoeCachePlane& mp = moe_cache_planes[grown];
-                mp.heap.grow(static_cast<std::size_t>(target_slots) * mp.stride_bytes,
-                             mp.chunk_bytes);
+                const std::size_t target_bytes =
+                    static_cast<std::size_t>(layer_targets[mp.layer_index]) * mp.stride_bytes;
+                if (target_bytes > mp.heap.mapped_bytes()) {
+                    mp.heap.grow(target_bytes, mp.chunk_bytes);
+                }
             }
         } catch (...) {
             for (std::size_t i = 0; i < grown; ++i) {
                 MoeCachePlane& mp = moe_cache_planes[i];
-                mp.heap.shrink(static_cast<std::size_t>(moe_cache_live_slots) * mp.stride_bytes);
+                const int old_slots = moe_cache_layer_target(moe_cache_live_slots, mp.layer_index);
+                mp.heap.shrink(static_cast<std::size_t>(old_slots) * mp.stride_bytes);
             }
             return false;
         }
-        for (LayerWeights& lw : layers) {
-            if (lw.moe.cache.is_backed()) {
-                kernels::moe::cache::resize(lw.moe.cache, target_slots, stream);
+        for (std::size_t il = 0; il < layers.size(); ++il) {
+            LayerWeights& lw = layers[il];
+            if (lw.moe.cache.is_backed() && lw.moe.cache.live_slots < layer_targets[il]) {
+                kernels::moe::cache::resize(lw.moe.cache, layer_targets[il], stream);
             }
         }
         moe_cache_live_slots = target_slots;
@@ -927,8 +939,9 @@ void Qwen4Runtime::shrink_kv_mapped(int target_tokens) {
     while (next_slots > weights_->moe_cache_live_slots) {
         std::size_t regrow_bytes = 0;
         for (const MoeCachePlane& mp : weights_->moe_cache_planes) {
-            regrow_bytes +=
-                heap_grow_delta(mp.heap, static_cast<std::size_t>(next_slots) * mp.stride_bytes);
+            const int layer_slots = weights_->moe_cache_layer_target(next_slots, mp.layer_index);
+            regrow_bytes += heap_grow_delta(
+                mp.heap, static_cast<std::size_t>(layer_slots) * mp.stride_bytes);
         }
         if (regrow_bytes <= avail) break;
         --next_slots;

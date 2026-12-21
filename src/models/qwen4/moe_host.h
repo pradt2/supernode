@@ -46,4 +46,10 @@ Plan plan(std::span<const std::size_t> expert_bytes, int experts, int min_slots,
           std::optional<std::size_t> host_request_bytes,
           std::size_t max_host_pin_bytes = std::numeric_limits<std::size_t>::max());
 
+// Rebalance the existing GPU cache budget toward layers with more traced route traffic.
+void apply_route_profile(Plan& plan, std::span<const std::size_t> expert_bytes, int experts,
+                         int min_slots,
+                         std::span<const std::vector<int32_t>> ranked_experts,
+                         std::span<const std::vector<unsigned long long>> route_counts);
+
 }  // namespace seppia::models::qwen4::moe_host

@@ -115,4 +115,73 @@ Plan plan(std::span<const std::size_t> expert_bytes, int experts, int min_slots,
     return p;
 }
 
+void apply_route_profile(Plan& p, std::span<const std::size_t> expert_bytes, int experts,
+                         int min_slots,
+                         std::span<const std::vector<int32_t>> ranked_experts,
+                         std::span<const std::vector<unsigned long long>> route_counts) {
+    if (p.infeasible || experts <= 1 || expert_bytes.size() != p.slots.size() ||
+        ranked_experts.size() != p.slots.size() || route_counts.size() != p.slots.size()) {
+        return;
+    }
+    const std::size_t layers = p.slots.size();
+    const int floor_slots = std::clamp(min_slots, 1, experts - 1);
+    std::vector<int> slots = p.slots;
+    std::size_t slot_budget = 0;
+    std::size_t total_routes = 0;
+    bool has_partial_cache = false;
+    for (std::size_t i = 0; i < layers; ++i) {
+        const int current = p.slots[i];
+        if (current <= 0 || current >= experts) continue;
+        if (current < floor_slots || ranked_experts[i].size() != static_cast<std::size_t>(experts) ||
+            route_counts[i].size() != static_cast<std::size_t>(experts)) {
+            return;
+        }
+        has_partial_cache = true;
+        slot_budget += static_cast<std::size_t>(current) * per_expert(expert_bytes[i], experts);
+        total_routes = std::accumulate(route_counts[i].begin(), route_counts[i].end(), total_routes);
+        slots[i] = floor_slots;
+    }
+    if (!has_partial_cache || total_routes == 0) return;
+
+    std::size_t used = 0;
+    for (std::size_t i = 0; i < layers; ++i) {
+        if (p.slots[i] <= 0 || p.slots[i] >= experts) continue;
+        used += static_cast<std::size_t>(slots[i]) * per_expert(expert_bytes[i], experts);
+    }
+    if (used > slot_budget) return;
+
+    while (true) {
+        std::size_t best_layer = layers;
+        std::size_t best_cost = 0;
+        unsigned long long best_count = 0;
+        for (std::size_t i = 0; i < layers; ++i) {
+            if (p.slots[i] <= 0 || p.slots[i] >= experts || slots[i] >= experts - 1) continue;
+            const std::size_t cost = per_expert(expert_bytes[i], experts);
+            if (cost == 0 || cost > slot_budget - used) continue;
+            const int expert = ranked_experts[i][static_cast<std::size_t>(slots[i])];
+            if (expert < 0 || expert >= experts) return;
+            const unsigned long long count = route_counts[i][static_cast<std::size_t>(expert)];
+            if (best_layer == layers ||
+                static_cast<long double>(count) / static_cast<long double>(cost) >
+                    static_cast<long double>(best_count) / static_cast<long double>(best_cost)) {
+                best_layer = i;
+                best_cost = cost;
+                best_count = count;
+            }
+        }
+        if (best_layer == layers || best_count == 0) break;
+        ++slots[best_layer];
+        used += best_cost;
+    }
+
+    std::size_t new_cost = 0;
+    for (std::size_t i = 0; i < layers; ++i) {
+        if (p.slots[i] > 0 && p.slots[i] < experts) {
+            new_cost += static_cast<std::size_t>(slots[i]) * per_expert(expert_bytes[i], experts);
+        }
+    }
+    p.slots = std::move(slots);
+    if (new_cost < slot_budget) p.host_bytes += slot_budget - new_cost;
+}
+
 }  // namespace seppia::models::qwen4::moe_host
