@@ -616,12 +616,14 @@ __device__ __forceinline__ void decode_row_chunk32(const uint8_t* row_data, cons
                                         (static_cast<int>(q1) - 1) * d);
         }
     } else if constexpr (k_fmt == ExpertFormat::q2_k) {
-        const int super = chunk32 >> 2;
-        const int sub = chunk32 & 3;
+        const int super = chunk32 >> 3;
+        const int sub = chunk32 & 7;
         const auto* blk = reinterpret_cast<const BlockQ2_K*>(row_data) + super;
-        const uint8_t* q = blk->qs;
-        const int shift = sub * 2;
-        const int scale_idx = sub * 2;
+        const int half = sub >> 2;
+        const int group = sub & 3;
+        const uint8_t* q = blk->qs + half * 32;
+        const int shift = group * 2;
+        const int scale_idx = half * 8 + group * 2;
         const float d = quant_f16_to_f32(load_u16_unaligned(&blk->d));
         const float dmin = quant_f16_to_f32(load_u16_unaligned(&blk->dmin));
         const uint8_t sc0 = blk->scales[scale_idx];
