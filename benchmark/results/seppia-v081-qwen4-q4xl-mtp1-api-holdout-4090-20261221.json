@@ -1,0 +1,202 @@
+{
+  "label": "seppia-v081-qwen4-q4xl-mtp1",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.8.1",
+  "revision": "ea46446",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q4_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.9543441190035082,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 403.284267,
+          "prompt_per_token_ms": 11.522407628571429,
+          "prompt_per_second": 86.78741737276847,
+          "predicted_n": 96,
+          "predicted_ms": 496.70685199999997,
+          "predicted_per_token_ms": 5.228493178947368,
+          "predicted_per_second": 191.25969295064206,
+          "spec_rounds": 57,
+          "draft_n_accepted": 38
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with nitrogen and oxygen molecules, shorter wavelengths—particularly blue and violet—scatter in every direction far more efficiently than longer wavelengths like red and yellow, a phenomenon known as Rayleigh scattering. Although violet scatters even more than blue, our eyes are far more sensitive to blue light and the sun emits less violet, so we perceive the sky as blue. The scattered blue light reaches our eyes from"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.5197398790041916,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 67.793092,
+            "prompt_per_token_ms": 1.614121238095238,
+            "prompt_per_second": 619.5321493818278,
+            "predicted_n": 96,
+            "predicted_ms": 450.900916,
+            "predicted_per_token_ms": 4.746325431578947,
+            "predicted_per_second": 210.68930363406048,
+            "spec_rounds": 64,
+            "draft_n_accepted": 31
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by profound disillusionment, as her swift remarriage to Clauder—his uncle and father's killer—fills him with visceral disgust and betrayal. He channels the grief and moral outrage of her hasty union into a scathing campaign of verbal cruelty, most violently during their confrontational scene in her closet. In that charged encounter, he hurls accusations of \"frailty\" and \"increduous\" nature at her,"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4369469890370965,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 59.893862,
+            "prompt_per_token_ms": 1.330974711111111,
+            "prompt_per_second": 751.329076091303,
+            "predicted_n": 96,
+            "predicted_ms": 376.231154,
+            "predicted_per_token_ms": 3.960327936842105,
+            "predicted_per_second": 252.5043420513762,
+            "spec_rounds": 56,
+            "draft_n_accepted": 39
+          },
+          "text": "Hamlet devises the play-within-the-play—\"The Mousetrap\"—precisely because he lacks certainty about the ghost's claim and needs external confirmation before acting. When the play reenacts the poisoning of Hamlet's father and Claudius reacts with visible agitation, fleeing the scene, Hamlet takes this as definitive proof that the ghost was truthful and that Claudius is indeed a murderer. This momentary vindication bolsters Hamlet's confidence enough to declare, \""
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4506153680267744,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 53.749016,
+            "prompt_per_token_ms": 1.3781798974358974,
+            "prompt_per_second": 725.5946787937477,
+            "predicted_n": 96,
+            "predicted_ms": 396.13842900000003,
+            "predicted_per_token_ms": 4.1698782,
+            "predicted_per_second": 239.8151581501829,
+            "spec_rounds": 60,
+            "draft_n_accepted": 35
+          },
+          "text": "The Ghost's demand that Hamlet kill Claudius thrusts revenge upon him as a sacred, inescapable duty, shattering Hamlet's previously contemplative and philosophical nature. Yet this supernatural command introduces doubt, as the Ghost's claim to speak from purgatory might itself be a diabolical deception designed to manipulate Hamlet into murder. The Ghost's vivid descriptions of hellfire and its insistence on immediate action clash with Hamlet's instinct to think, question,"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.421904751972761,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 51.10287,
+          "prompt_per_token_ms": 1.460082,
+          "prompt_per_second": 684.8930402539036,
+          "predicted_n": 96,
+          "predicted_ms": 370.087278,
+          "predicted_per_token_ms": 3.895655557894737,
+          "predicted_per_second": 256.6962055907255,
+          "spec_rounds": 57,
+          "draft_n_accepted": 38
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with nitrogen and oxygen molecules, shorter wavelengths—particularly blue and violet—scatter in every direction far more efficiently than longer wavelengths like red and yellow, a phenomenon known as Rayleigh scattering. Although violet scatters even more than blue, our eyes are far more sensitive to blue light and the sun emits less violet, so we perceive the sky as blue. The scattered blue light reaches our eyes from"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4692303250194527,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 53.572318,
+            "prompt_per_token_ms": 1.275531380952381,
+            "prompt_per_second": 783.9869837254382,
+            "predicted_n": 96,
+            "predicted_ms": 414.876714,
+            "predicted_per_token_ms": 4.367123305263158,
+            "predicted_per_second": 228.98368791071752,
+            "spec_rounds": 64,
+            "draft_n_accepted": 31
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by profound disillusionment, as her swift remarriage to Clauder—his uncle and father's killer—fills him with visceral disgust and betrayal. He channels the grief and moral outrage of her hasty union into a scathing campaign of verbal cruelty, most violently during their confrontational scene in her closet. In that charged encounter, he hurls accusations of \"frailty\" and \"increduous\" nature at her,"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.41838935302803293,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 54.228562000000004,
+            "prompt_per_token_ms": 1.2050791555555556,
+            "prompt_per_second": 829.8210083461184,
+            "predicted_n": 96,
+            "predicted_ms": 363.402387,
+            "predicted_per_token_ms": 3.8252882842105262,
+            "predicted_per_second": 261.418205819325,
+            "spec_rounds": 56,
+            "draft_n_accepted": 39
+          },
+          "text": "Hamlet devises the play-within-the-play—\"The Mousetrap\"—precisely because he lacks certainty about the ghost's claim and needs external confirmation before acting. When the play reenacts the poisoning of Hamlet's father and Claudius reacts with visible agitation, fleeing the scene, Hamlet takes this as definitive proof that the ghost was truthful and that Claudius is indeed a murderer. This momentary vindication bolsters Hamlet's confidence enough to declare, \""
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.44116143096471205,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 51.515416,
+            "prompt_per_token_ms": 1.3209081025641025,
+            "prompt_per_second": 757.0549367203014,
+            "predicted_n": 96,
+            "predicted_ms": 388.964131,
+            "predicted_per_token_ms": 4.09435927368421,
+            "predicted_per_second": 244.23845909843035,
+            "spec_rounds": 60,
+            "draft_n_accepted": 35
+          },
+          "text": "The Ghost's demand that Hamlet kill Claudius thrusts revenge upon him as a sacred, inescapable duty, shattering Hamlet's previously contemplative and philosophical nature. Yet this supernatural command introduces doubt, as the Ghost's claim to speak from purgatory might itself be a diabolical deception designed to manipulate Hamlet into murder. The Ghost's vivid descriptions of hellfire and its insistence on immediate action clash with Hamlet's instinct to think, question,"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.73608334508026,
+    "api_wall_tokens_per_second": 210.51990285153525
+  }
+}

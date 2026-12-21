@@ -1,0 +1,202 @@
+{
+  "label": "seppia-v081-qwen4-q4xl-mtp2",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.8.1",
+  "revision": "ea46446",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q4_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 2",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.5068728729966097,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 83.834471,
+          "prompt_per_token_ms": 2.3952706,
+          "prompt_per_second": 417.4893642497011,
+          "predicted_n": 96,
+          "predicted_ms": 419.895729,
+          "predicted_per_token_ms": 4.419955042105263,
+          "predicted_per_second": 226.24664515223017,
+          "spec_rounds": 46,
+          "draft_n_accepted": 49
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with nitrogen and oxygen molecules, shorter wavelengths—particularly blue and violet—scatter in every direction far more effectively than longer wavelengths like red and yellow. This phenomenon, known as Rayleigh scattering, fills the sky with diffused blue light that reaches our eyes from all directions. Although violet actually scatters even more than blue, the sky appears blue rather than violet because human eyes are more sensitive to"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.46284637099597603,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 67.02963000000001,
+            "prompt_per_token_ms": 1.5959435714285717,
+            "prompt_per_second": 626.5885698608212,
+            "predicted_n": 96,
+            "predicted_ms": 394.68110099999996,
+            "predicted_per_token_ms": 4.154537905263157,
+            "predicted_per_second": 240.70065619888905,
+            "spec_rounds": 51,
+            "draft_n_accepted": 44
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and fury at her swift marriage to Claudius—his father's brother—whom he considers a parasite and a murderer. He channels this revulsion into brutal confrontations, calling her a \"stronger than the multiplication of moons\" and accusing her of virtue's apostasy. Yet beneath the venom, Hamlet's anguish betrays a deeper wound: he cannot reconcile the mother he"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4262997829937376,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 59.426276,
+            "prompt_per_token_ms": 1.320583911111111,
+            "prompt_per_second": 757.2407868869319,
+            "predicted_n": 96,
+            "predicted_ms": 365.811596,
+            "predicted_per_token_ms": 3.8506483789473687,
+            "predicted_per_second": 259.6965242184395,
+            "spec_rounds": 49,
+            "draft_n_accepted": 46
+          },
+          "text": "Hamlet devises the \"Mousetrap\" play specifically to observe Claudius's reaction and determine whether the ghost's accusation of murder is true. Before the play, Hamlet's confidence in the ghost's story is shaken by his philosophical doubts and his inability to be certain that a ghost might not be a devil tempting him to damnation. When Claudius abruptly rises and flees the scene of the play, Hamlet interprets this as irrefutable confirmation of his"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4081337630050257,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 52.912583,
+            "prompt_per_token_ms": 1.3567328974358974,
+            "prompt_per_second": 737.064754521623,
+            "predicted_n": 96,
+            "predicted_ms": 354.376317,
+            "predicted_per_token_ms": 3.7302770210526313,
+            "predicted_per_second": 268.0766051304721,
+            "spec_rounds": 49,
+            "draft_n_accepted": 46
+          },
+          "text": "The Ghost's demand that Hamlet kill Claudius introduces revenge as a sacred but terrifying obligation, plunging Hamlet into an ethical crisis he cannot easily resolve. Yet because the Ghost claims to suffer in purgatory, Hamlet questions whether it might be a demonic apparition manipulating him toward damnation, making the very source of his revenge unreliable. This uncertainty transforms revenge from a simple act of filial duty into an elaborate problem of epistemology—Hamlet must first know"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.3818434349959716,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 51.738262999999996,
+          "prompt_per_token_ms": 1.4782360857142856,
+          "prompt_per_second": 676.4819298243546,
+          "predicted_n": 96,
+          "predicted_ms": 329.213469,
+          "predicted_per_token_ms": 3.465404936842105,
+          "predicted_per_second": 288.56656530052237,
+          "spec_rounds": 46,
+          "draft_n_accepted": 49
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with nitrogen and oxygen molecules, shorter wavelengths—particularly blue and violet—scatter in every direction far more effectively than longer wavelengths like red and yellow. This phenomenon, known as Rayleigh scattering, fills the sky with diffused blue light that reaches our eyes from all directions. Although violet actually scatters even more than blue, the sky appears blue rather than violet because human eyes are more sensitive to"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4150364919914864,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 54.189932000000006,
+            "prompt_per_token_ms": 1.2902364761904763,
+            "prompt_per_second": 775.051719939416,
+            "predicted_n": 96,
+            "predicted_ms": 360.090016,
+            "predicted_per_token_ms": 3.7904212210526316,
+            "predicted_per_second": 263.82292143306745,
+            "spec_rounds": 51,
+            "draft_n_accepted": 44
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a volatile mixture of grief, disgust, and fury at her swift marriage to Claudius—his father's brother—whom he considers a parasite and a murderer. He channels this revulsion into brutal confrontations, calling her a \"stronger than the multiplication of moons\" and accusing her of virtue's apostasy. Yet beneath the venom, Hamlet's anguish betrays a deeper wound: he cannot reconcile the mother he"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4042266379692592,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 54.895316,
+            "prompt_per_token_ms": 1.2198959111111112,
+            "prompt_per_second": 819.7420705256528,
+            "predicted_n": 96,
+            "predicted_ms": 348.533819,
+            "predicted_per_token_ms": 3.6687770421052632,
+            "predicted_per_second": 272.5703929465737,
+            "spec_rounds": 49,
+            "draft_n_accepted": 46
+          },
+          "text": "Hamlet devises the \"Mousetrap\" play specifically to observe Claudius's reaction and determine whether the ghost's accusation of murder is true. Before the play, Hamlet's confidence in the ghost's story is shaken by his philosophical doubts and his inability to be certain that a ghost might not be a devil tempting him to damnation. When Claudius abruptly rises and flees the scene of the play, Hamlet interprets this as irrefutable confirmation of his"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.400164162972942,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 51.969682000000006,
+            "prompt_per_token_ms": 1.3325559487179488,
+            "prompt_per_second": 750.4375339452721,
+            "predicted_n": 96,
+            "predicted_ms": 347.340378,
+            "predicted_per_token_ms": 3.656214505263158,
+            "predicted_per_second": 273.5069286992024,
+            "spec_rounds": 49,
+            "draft_n_accepted": 46
+          },
+          "text": "The Ghost's demand that Hamlet kill Claudius introduces revenge as a sacred but terrifying obligation, plunging Hamlet into an ethical crisis he cannot easily resolve. Yet because the Ghost claims to suffer in purgatory, Hamlet questions whether it might be a demonic apparition manipulating him toward damnation, making the very source of his revenge unreliable. This uncertainty transforms revenge from a simple act of filial duty into an elaborate problem of epistemology—Hamlet must first know"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.516707209928427,
+    "api_wall_tokens_per_second": 228.87048510358142
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "label": "qwen4-unsloth-q4-k-xl-seppia-v081-mtp-4k-holdout-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q4_K_XL",
+  "model_source": "unsloth/Qwen4-35B-A3B-GGUF",
+  "model_files": [
+    "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+    "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+    "mtp-Qwen4-35B-A3B-Q8_0.gguf"
+  ],
+  "supernode_source": {
+    "engine_commit": "0113614",
+    "repository_commit": "cb05005"
+  },
+  "external_runtime": {
+    "name": "Seppia",
+    "version": "v0.8.1",
+    "source_commit": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
+    "release_asset_sha256": "7c745d81f18604c3ae18b57c35e70a52590305c2539743a3f8d47326e1464074",
+    "release_url": "https://github.com/sfumato-ai/seppia/releases/tag/v0.8.1",
+    "release_asset_url": "https://github.com/sfumato-ai/seppia/releases/download/v0.8.1/seppia-linux-x86_64-cu134.tar.gz"
+  },
+  "generation_workload": {
+    "prompts": "three fixed Hamlet prompts; two measured repetitions per process",
+    "warmup": "one fixed four-sentence request per repetition, excluded from aggregate",
+    "context_tokens": 4096,
+    "max_completion_tokens": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "completion_tokens_per_runtime": 576,
+    "metric": "completion tokens / aggregate API wall seconds"
+  },
+  "generation_results": {
+    "Supernode": {
+      "kv": "fp8",
+      "vram_budget": "21 GiB, automatic expert placement",
+      "api_wall_tokens_per_second_by_mtp_width": {
+        "1": 116.658096,
+        "2": 216.661013,
+        "4": 239.591858
+      },
+      "best": "MTP width 4",
+      "best_api_wall_tokens_per_second": 239.591858,
+      "note": "The first MTP1 repetition incurred cold expert-cache misses; width 4 was stable across both repetitions and is the best measured setting."
+    },
+    "Seppia_v0.8.1": {
+      "kv": "fp8",
+      "vram_budget": "21 GiB",
+      "api_wall_tokens_per_second_by_mtp_width": {
+        "1": 210.519903,
+        "2": 228.870485,
+        "4": 214.211226
+      },
+      "best": "MTP width 2",
+      "best_api_wall_tokens_per_second": 228.870485
+    }
+  },
+  "speed_comparison": {
+    "supernode_best_vs_seppia_best_percent": 4.685,
+    "gate": "pass",
+    "note": "Supernode MTP4 is 4.685% faster than the fastest tested Seppia v0.8.1 setting, MTP2. This matched 4K holdout is separate from the existing 262K short+code suite."
+  },
+  "quality_results": {
+    "corpus": "WikiText-2 raw test split, rows 0-511",
+    "corpus_sha256": "db424fcfe3564037b4d9f538533a6ebffabddba862979520ef1b0f9ff2a62176",
+    "corpus_token_ids_fnv1a64": "3f3d1796be15e70e",
+    "scored_tokens": 40057,
+    "window": 4096,
+    "stride": 2048,
+    "mode": "teacher-forced decode",
+    "Supernode": {
+      "mean_nll": 1.8477363726,
+      "ppl": 6.3454395426
+    },
+    "Seppia_v0.8.1": {
+      "mean_nll": 1.846448609647491,
+      "ppl": 6.3372733797
+    },
+    "ppl_difference_percent": 0.129,
+    "gate": "pass*",
+    "note": "Same GGUF shards, corpus/token IDs, window and stride. The 40,057-token PPL difference is below the 5% quality tolerance."
+  },
+  "evidence_files": [
+    "supernode-qwen4-q4xl-mtp1-autocache-api-holdout-4090-20261221.json",
+    "supernode-qwen4-q4xl-mtp1-autocache-api-server-4090-20261221.log",
+    "supernode-qwen4-q4xl-mtp2-autocache-api-holdout-4090-20261221.json",
+    "supernode-qwen4-q4xl-mtp2-autocache-api-server-4090-20261221.log",
+    "supernode-qwen4-q4xl-mtp4-autocache-api-holdout-4090-20261221.json",
+    "supernode-qwen4-q4xl-mtp4-autocache-api-server-4090-20261221.log",
+    "seppia-v081-qwen4-q4xl-mtp1-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q4xl-mtp1-server-4090-20261221.log",
+    "seppia-v081-qwen4-q4xl-mtp2-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q4xl-mtp2-server-4090-20261221.log",
+    "seppia-v081-qwen4-q4xl-mtp4-api-holdout-4090-20261221.json",
+    "seppia-v081-qwen4-q4xl-mtp4-server-4090-20261221.log",
+    "supernode-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.json",
+    "supernode-qwen4-q4xl-wikitext2-512rows-ppl-4090-20261221.log",
+    "seppia-v081-qwen4-q4xl-wikitext2-40057tokens-ppl-4090-20261221.json",
+    "seppia-v081-qwen4-q4xl-wikitext2-40057tokens-ppl-4090-20261221.log"
+  ]
+}

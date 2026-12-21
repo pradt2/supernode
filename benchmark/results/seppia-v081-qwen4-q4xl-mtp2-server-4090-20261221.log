@@ -1,0 +1,54 @@
+[09:49:47.801] [info] qwen4: moe-host 40/40 layers backed in pinned host RAM
+[09:50:02.111] [info] qwen4: moe-cache 192/256 slots x 40 layers (16.05 GiB VRAM), 20.31 GiB pinned host
+[09:50:13.696] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)
+[09:50:13.953] [info] qwen4: clamped prefill_chunk 4096 -> 2048 to fit VRAM (scratch 217 MiB)
+[09:50:13.954] [info] engine: batch pool slots=12 ckpt=1 verify_rows=48 neural=12 suffix=12 kv_pages=128/256 (free=4539 MiB floor=2675 MiB reserve=889 MiB)
+  . : = +###   sfumato - seppia v0.8.1  ready in 30.9 s
+   : = +####   model      seppia-v081-qwen4-q4xl-mtp2 | dense=q8_0 expert=q4_k/q5_k | kv fp8
+  . : = +###   gpu        RTX 4090 (sm_89, 23.6 GB) | 4,096 tok
+   : = +####   drafter    Qwen4 MTP drafter | parking 15.6 GB
+  . : = +###   listen     http://127.0.0.1:8232
+               license    BUSL-1.1 (free < $1M) | enterprise@scrapegraphai.com
+[09:50:17.913] [info] seppia serve: ready model=seppia-v081-qwen4-q4xl-mtp2 url=http://127.0.0.1:8232 ready_s=30.909527
+[09:50:17.913] [info] sampling defaults (gguf general.sampling): temperature=1.00 top_p=0.95 top_k=20 min_p=0.00 presence_penalty=0.00 frequency_penalty=0.00 repeat_penalty=1.00 repeat_last_n=0
+start id=chatcmpl-604826155e17b8a5ce1004ef67a88981 prompt=35
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=46) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=35 generated=96 accept=1.07/rnd prefill=0.084s decode=0.420s ttft=0.084s total=0.504s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-604826155e17b8a5ce1004ef67a88981 reuse=none reused=0 prefilled=35 generated=96 prefill_s=0.084 decode_s=0.420
+chat id=chatcmpl-604826155e17b8a5ce1004ef67a88981 prompt=35 completion=96 finish=length queued_s=0.000 ttft_s=0.084 tok_s=226.1
+start id=chatcmpl-3ef9001abf516bb02e94dac6d1fa88f6 prompt=42
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=50) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=42 generated=96 accept=0.86/rnd prefill=0.067s decode=0.395s ttft=0.067s total=0.462s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-3ef9001abf516bb02e94dac6d1fa88f6 reuse=none reused=0 prefilled=42 generated=96 prefill_s=0.067 decode_s=0.395
+chat id=chatcmpl-3ef9001abf516bb02e94dac6d1fa88f6 prompt=42 completion=96 finish=length queued_s=0.000 ttft_s=0.067 tok_s=240.6
+start id=chatcmpl-ae12da9cf3dcbfddccef5a75aba4ea95 prompt=45
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=48) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=45 generated=96 accept=0.94/rnd prefill=0.059s decode=0.366s ttft=0.059s total=0.425s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-ae12da9cf3dcbfddccef5a75aba4ea95 reuse=none reused=0 prefilled=45 generated=96 prefill_s=0.059 decode_s=0.366
+chat id=chatcmpl-ae12da9cf3dcbfddccef5a75aba4ea95 prompt=45 completion=96 finish=length queued_s=0.000 ttft_s=0.060 tok_s=259.6
+start id=chatcmpl-e10b7ef3291f0c9eb258fe86595033ee prompt=39
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=48) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=39 generated=96 accept=0.94/rnd prefill=0.053s decode=0.354s ttft=0.053s total=0.407s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-e10b7ef3291f0c9eb258fe86595033ee reuse=none reused=0 prefilled=39 generated=96 prefill_s=0.053 decode_s=0.354
+chat id=chatcmpl-e10b7ef3291f0c9eb258fe86595033ee prompt=39 completion=96 finish=length queued_s=0.000 ttft_s=0.053 tok_s=268.0
+start id=chatcmpl-bbf964be2fe33845fb24e6dc507591ce prompt=35
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=46) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=35 generated=96 accept=1.07/rnd prefill=0.052s decode=0.329s ttft=0.052s total=0.381s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-bbf964be2fe33845fb24e6dc507591ce reuse=none reused=0 prefilled=35 generated=96 prefill_s=0.052 decode_s=0.329
+chat id=chatcmpl-bbf964be2fe33845fb24e6dc507591ce prompt=35 completion=96 finish=length queued_s=0.000 ttft_s=0.052 tok_s=288.4
+start id=chatcmpl-8fed8cb9339b5223cf4afa8de184cad5 prompt=42
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=50) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=42 generated=96 accept=0.86/rnd prefill=0.054s decode=0.360s ttft=0.054s total=0.414s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-8fed8cb9339b5223cf4afa8de184cad5 reuse=none reused=0 prefilled=42 generated=96 prefill_s=0.054 decode_s=0.360
+chat id=chatcmpl-8fed8cb9339b5223cf4afa8de184cad5 prompt=42 completion=96 finish=length queued_s=0.000 ttft_s=0.054 tok_s=263.7
+start id=chatcmpl-b84c8337d96f16910f09f205a3331fd4 prompt=45
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=48) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=45 generated=96 accept=0.94/rnd prefill=0.055s decode=0.349s ttft=0.055s total=0.403s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-b84c8337d96f16910f09f205a3331fd4 reuse=none reused=0 prefilled=45 generated=96 prefill_s=0.055 decode_s=0.349
+chat id=chatcmpl-b84c8337d96f16910f09f205a3331fd4 prompt=45 completion=96 finish=length queued_s=0.000 ttft_s=0.055 tok_s=272.5
+start id=chatcmpl-0a628d5e89ab39817d27a1c031082d94 prompt=39
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=48) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=ON l2_persist=ON prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=39 generated=96 accept=0.94/rnd prefill=0.052s decode=0.347s ttft=0.052s total=0.399s vram=21.00/23.57GiB
+[seppia:perf:warn] auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)
+request id=chatcmpl-0a628d5e89ab39817d27a1c031082d94 reuse=none reused=0 prefilled=39 generated=96 prefill_s=0.052 decode_s=0.347
+chat id=chatcmpl-0a628d5e89ab39817d27a1c031082d94 prompt=39 completion=96 finish=length queued_s=0.000 ttft_s=0.052 tok_s=273.4
+[09:50:22.503] [info] qwen4: moe-cache hit rate 98.0% (252618 hits, 5214 misses, 40 layers)

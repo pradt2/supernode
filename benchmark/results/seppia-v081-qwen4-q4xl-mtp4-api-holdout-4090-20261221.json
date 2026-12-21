@@ -1,0 +1,202 @@
+{
+  "label": "seppia-v081-qwen4-q4xl-mtp4",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Seppia v0.8.1",
+  "revision": "ea46446",
+  "model": "Qwen4-35B-A3B Unsloth UD-Q4_K_XL",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "vram_budget": "21gb",
+    "drafter": "shared Q8 MTP; width 4",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.5314142170245759,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 83.680182,
+          "prompt_per_token_ms": 2.390862342857143,
+          "prompt_per_second": 418.25912854730643,
+          "predicted_n": 96,
+          "predicted_ms": 444.301604,
+          "predicted_per_token_ms": 4.6768589894736845,
+          "predicted_per_second": 213.81871941205054,
+          "spec_rounds": 44,
+          "draft_n_accepted": 51
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with nitrogen and oxygen molecules, shorter wavelengths (blue and violet) scatter far more efficiently than longer ones—a phenomenon called Rayleigh scattering. Although violet scatters even more than blue, our eyes are more sensitive to blue and the sun emits less violet, so we perceive the sky as blue. This scattered blue light reaches us from all directions, giving the sky its characteristic color on a clear day"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4592489330098033,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 67.093709,
+            "prompt_per_token_ms": 1.597469261904762,
+            "prompt_per_second": 625.990135677251,
+            "predicted_n": 96,
+            "predicted_ms": 391.050183,
+            "predicted_per_token_ms": 4.1163177157894735,
+            "predicted_per_second": 242.93557228689497,
+            "spec_rounds": 45,
+            "draft_n_accepted": 50
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a seething mixture of grief, betrayal, and disgust—she married Claudius, his uncle and murderer, within months of his father's death. He channels the Oedipal anxieties of his era onto her, fixating on the supposed corruption of her sexuality and calling her \"a beast that wants discourse of reason.\" Yet beneath the venom lies a deeper wound: Hamlet's fury stems partly from love, as"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.44777650403557345,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 58.519594,
+            "prompt_per_token_ms": 1.300435422222222,
+            "prompt_per_second": 768.9732092126271,
+            "predicted_n": 96,
+            "predicted_ms": 388.39067700000004,
+            "predicted_per_token_ms": 4.088322915789474,
+            "predicted_per_second": 244.5990741430696,
+            "spec_rounds": 47,
+            "draft_n_accepted": 48
+          },
+          "text": "Hamlet stages \"The Mousetrap\" specifically to test whether the ghost's claim about Claudius's murder is true, using the play's reenactment of a poisoning as a kind of trap for the king's conscience. When Claudius abruptly rises and exits during the poisoning scene, Hamlet takes this as near-certain confirmation of his guilt, declaring \"the king rises\" and feeling vindicated that the ghost was not a lying spirit. This confirmation temporarily strengthens Hamlet"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.48210344096878543,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 51.551866000000004,
+            "prompt_per_token_ms": 1.321842717948718,
+            "prompt_per_second": 756.5196573097858,
+            "predicted_n": 96,
+            "predicted_ms": 429.743432,
+            "predicted_per_token_ms": 4.52361507368421,
+            "predicted_per_second": 221.0621336500147,
+            "spec_rounds": 54,
+            "draft_n_accepted": 41
+          },
+          "text": "The Ghost's demand that Hamlet slay Claudius initially propels him toward a straightforward mission of vengeance, yet its insistence that he damn the condemned in Hell immediately complicates the moral certainty of that task. Hamlet's obedience to the apparition places him in an agonizing bind, since he must trust a being who may himself be a demonic deception designed to corrupt his soul. The Ghost's specific instructions—to spare Gertrude and to execute Claudius without confession—reveal"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.4031496169627644,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 49.773241000000006,
+          "prompt_per_token_ms": 1.4220926000000003,
+          "prompt_per_second": 703.1890890930731,
+          "predicted_n": 96,
+          "predicted_ms": 352.57716300000004,
+          "predicted_per_token_ms": 3.711338557894737,
+          "predicted_per_second": 269.44456411092057,
+          "spec_rounds": 43,
+          "draft_n_accepted": 52
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum. As it collides with nitrogen and oxygen molecules, shorter wavelengths (blue and violet) scatter far more efficiently than longer ones—a phenomenon called Rayleigh scattering. Although violet scatters even more than blue, our eyes are far more sensitive to blue light and the sun emits less violet, so we perceive the sky as blue. This scattered blue light reaches us from all directions, giving the sky its characteristic color on a"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.40698408300522715,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 51.599615,
+            "prompt_per_token_ms": 1.2285622619047618,
+            "prompt_per_second": 813.9595615199842,
+            "predicted_n": 96,
+            "predicted_ms": 354.601175,
+            "predicted_per_token_ms": 3.732643947368421,
+            "predicted_per_second": 267.9066136766185,
+            "spec_rounds": 45,
+            "draft_n_accepted": 50
+          },
+          "text": "Hamlet's relationship with Gertrude is defined by a seething mixture of grief, betrayal, and disgust—she married Claudius, his uncle and murderer, within months of his father's death. He channels the Oedipal anxieties of his era onto her, fixating on the supposed corruption of her sexuality and calling her \"a beast that wants discourse of reason.\" Yet beneath the venom lies a deeper wound: Hamlet's fury stems partly from love, as"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4226276450208388,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 52.11258,
+            "prompt_per_token_ms": 1.1580573333333333,
+            "prompt_per_second": 863.5151051818966,
+            "predicted_n": 96,
+            "predicted_ms": 369.746622,
+            "predicted_per_token_ms": 3.892069705263158,
+            "predicted_per_second": 256.9327056624198,
+            "spec_rounds": 47,
+            "draft_n_accepted": 48
+          },
+          "text": "Hamlet stages \"The Mousetrap\" specifically to test whether the ghost's claim about Claudius's murder is true, using the play's reenactment of a poisoning as a kind of trap for the king's conscience. When Claudius abruptly rises and exits during the poisoning scene, Hamlet takes this as near-certain confirmation of his guilt, declaring \"the king rises\" and feeling vindicated that the ghost was not a lying spirit. This confirmation temporarily strengthens Hamlet"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.47019410599023104,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 49.200747,
+            "prompt_per_token_ms": 1.2615576153846153,
+            "prompt_per_second": 792.6708917651189,
+            "predicted_n": 96,
+            "predicted_ms": 420.03608799999995,
+            "predicted_per_token_ms": 4.421432505263158,
+            "predicted_per_second": 226.17104271288235,
+            "spec_rounds": 54,
+            "draft_n_accepted": 41
+          },
+          "text": "The Ghost's demand that Hamlet slay Claudius initially propels him toward a straightforward mission of vengeance, yet its insistence that he damn the condemned in Hell immediately complicates the moral certainty of that task. Hamlet's obedience to the apparition places him in an agonizing bind, since he must trust a being who may himself be a demonic deception designed to corrupt his soul. The Ghost's specific instructions—to spare Gertrude and to execute Claudius without confession—reveal"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.688934712030459,
+    "api_wall_tokens_per_second": 214.21122551728035
+  }
+}

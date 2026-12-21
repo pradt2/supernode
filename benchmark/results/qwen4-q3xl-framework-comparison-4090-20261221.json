@@ -137,7 +137,7 @@
       "elapsed_seconds": 232.2715
     },
     "Seppia_v0.8.1": {
-      "mean_nll": 1.811139061,
+      "mean_nll": 1.8111390609672327,
       "ppl": 6.1174115699,
       "elapsed_seconds": 231.770574
     },
@@ -178,6 +178,8 @@
     "version": "v0.8.1",
     "source_commit": "ea46446f1e239e5931cb046fa5f3a0f3d2488dd6",
     "release_asset": "seppia-linux-x86_64-cu134.tar.gz",
-    "release_asset_sha256": "7c745d81f18604c3ae18b57c35e70a52590305c2539743a3f8d47326e1464074"
+    "release_asset_sha256": "7c745d81f18604c3ae18b57c35e70a52590305c2539743a3f8d47326e1464074",
+    "release_url": "https://github.com/sfumato-ai/seppia/releases/tag/v0.8.1",
+    "release_asset_url": "https://github.com/sfumato-ai/seppia/releases/download/v0.8.1/seppia-linux-x86_64-cu134.tar.gz"
   }
 }
