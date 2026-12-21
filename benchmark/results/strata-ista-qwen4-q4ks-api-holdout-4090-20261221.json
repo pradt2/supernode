@@ -1,0 +1,201 @@
+{
+  "label": "strata-ista-qwen4-q4ks-v0236",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Strata 0.2.36 / Q4-lite engine 0.1.79",
+  "revision": "Control 0.1.87; engine 0.1.79; Qwen4 MTP on + spec 2",
+  "model": "Qwen4-35B-A3B ISTA-DAS GSQ-RCO Q4_K_S",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "int8",
+    "drafter": "embedded MTP, Strata setup MTP on, --spec 2",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.3601113029872067,
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 35,
+          "prompt_ms": 59.5,
+          "prompt_per_token_ms": 1.7,
+          "prompt_per_second": 588.2,
+          "predicted_n": 96,
+          "predicted_ms": 294.7,
+          "predicted_per_token_ms": 3.07,
+          "predicted_per_second": 325.8,
+          "draft_n": 74,
+          "draft_n_accepted": 47
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet are scattered more efficiently than longer ones by gas molecules in the air. This phenomenon, called Rayleigh scattering, causes blue light to bounce around in every direction rather than traveling in a straight line. Although violet actually scatters even more than blue, human eyes are far more sensitive to blue wavelengths, so we perceive the sky as blue rather than violet. The result is that no"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.39057146600680426,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 42,
+            "prompt_ms": 67.1,
+            "prompt_per_token_ms": 1.598,
+            "prompt_per_second": 625.9,
+            "predicted_n": 96,
+            "predicted_ms": 321.9,
+            "predicted_per_token_ms": 3.353,
+            "predicted_per_second": 298.2,
+            "draft_n": 73,
+            "draft_n_accepted": 41
+          },
+          "text": "Hamlet's relationship with Gertrude is poisoned by his conviction that her hasty marriage to Claudius—less than two months after his father's burial—is both a betrayal of loyalty and a degradation of the sacred bond between mother and son. He channels his grief into furious reproach, calling her a \"frailty, thy name is woman\" and accusing her of virtue's \"grace\" sat upon a \"seemingly dead body.\" In the closet scene ("
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3810457790386863,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 45,
+            "prompt_ms": 67.4,
+            "prompt_per_token_ms": 1.498,
+            "prompt_per_second": 667.7,
+            "predicted_n": 96,
+            "predicted_ms": 312.1,
+            "predicted_per_token_ms": 3.251,
+            "predicted_per_second": 307.6,
+            "draft_n": 73,
+            "draft_n_accepted": 43
+          },
+          "text": "When Hamlet stages \"The Mousetrap\" before the court, he explicitly states that the play will \"catch the conscience of the king,\" using it as a test to confirm whether Claudius is truly guilty of his father's murder. Before the performance, Hamlet still harbors doubts about the Ghost's credibility and worries that the spirit might be a devil luring him into damnation. However, when Claudius reacts with visible horror and abruptly exits the playhouse, Ham"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.38966367399552837,
+          "timings": {
+            "cache_n": 0,
+            "prompt_n": 39,
+            "prompt_ms": 76.2,
+            "prompt_per_token_ms": 1.954,
+            "prompt_per_second": 511.8,
+            "predicted_n": 96,
+            "predicted_ms": 312.1,
+            "predicted_per_token_ms": 3.251,
+            "predicted_per_second": 307.6,
+            "draft_n": 78,
+            "draft_n_accepted": 44
+          },
+          "text": "The Ghost initially commands Hamlet to avenge his murder with absolute certainty, appearing as an authoritative voice from the afterlife who demands immediate action against Claudius. However, this supernatural encounter paradoxically deepens Hamlet's philosophical uncertainty rather than clarifying his path, since he questions whether the Ghost is truly his father or a demon exploiting his gullibility to damn him. The Ghost's insistence on revenge becomes entangled with Hamlet's emerging moral and intellectual scruples, transforming"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.33926342497579753,
+        "timings": {
+          "cache_n": 30,
+          "prompt_n": 5,
+          "prompt_ms": 42.8,
+          "prompt_per_token_ms": 8.56,
+          "prompt_per_second": 116.8,
+          "predicted_n": 96,
+          "predicted_ms": 294.3,
+          "predicted_per_token_ms": 3.066,
+          "predicted_per_second": 326.2,
+          "draft_n": 74,
+          "draft_n_accepted": 47
+        },
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet are scattered more efficiently than longer ones by gas molecules in the air. This phenomenon, called Rayleigh scattering, causes blue light to bounce around in every direction rather than traveling in a straight line. Although violet actually scatters even more than blue, human eyes are far more sensitive to blue wavelengths, so we perceive the sky as blue rather than violet. The result is that no"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.3649331609485671,
+          "timings": {
+            "cache_n": 37,
+            "prompt_n": 5,
+            "prompt_ms": 41.8,
+            "prompt_per_token_ms": 8.36,
+            "prompt_per_second": 119.6,
+            "predicted_n": 96,
+            "predicted_ms": 321.9,
+            "predicted_per_token_ms": 3.353,
+            "predicted_per_second": 298.2,
+            "draft_n": 73,
+            "draft_n_accepted": 41
+          },
+          "text": "Hamlet's relationship with Gertrude is poisoned by his conviction that her hasty marriage to Claudius—less than two months after his father's burial—is both a betrayal of loyalty and a degradation of the sacred bond between mother and son. He channels his grief into furious reproach, calling her a \"frailty, thy name is woman\" and accusing her of virtue's \"grace\" sat upon a \"seemingly dead body.\" In the closet scene ("
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.35624730703420937,
+          "timings": {
+            "cache_n": 40,
+            "prompt_n": 5,
+            "prompt_ms": 42.7,
+            "prompt_per_token_ms": 8.54,
+            "prompt_per_second": 117.1,
+            "predicted_n": 96,
+            "predicted_ms": 312.1,
+            "predicted_per_token_ms": 3.251,
+            "predicted_per_second": 307.6,
+            "draft_n": 73,
+            "draft_n_accepted": 43
+          },
+          "text": "When Hamlet stages \"The Mousetrap\" before the court, he explicitly states that the play will \"catch the conscience of the king,\" using it as a test to confirm whether Claudius is truly guilty of his father's murder. Before the performance, Hamlet still harbors doubts about the Ghost's credibility and worries that the spirit might be a devil luring him into damnation. However, when Claudius reacts with visible horror and abruptly exits the playhouse, Ham"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.35617185704177245,
+          "timings": {
+            "cache_n": 34,
+            "prompt_n": 5,
+            "prompt_ms": 42.6,
+            "prompt_per_token_ms": 8.52,
+            "prompt_per_second": 117.4,
+            "predicted_n": 96,
+            "predicted_ms": 312.2,
+            "predicted_per_token_ms": 3.252,
+            "predicted_per_second": 307.5,
+            "draft_n": 78,
+            "draft_n_accepted": 44
+          },
+          "text": "The Ghost initially commands Hamlet to avenge his murder with absolute certainty, appearing as an authoritative voice from the afterlife who demands immediate action against Claudius. However, this supernatural encounter paradoxically deepens Hamlet's philosophical uncertainty rather than clarifying his path, since he questions whether the Ghost is truly his father or a demon exploiting his gullibility to damn him. The Ghost's insistence on revenge becomes entangled with Hamlet's emerging moral and intellectual scruples, transforming"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.238633244065568,
+    "api_wall_tokens_per_second": 257.2998509366947
+  }
+}

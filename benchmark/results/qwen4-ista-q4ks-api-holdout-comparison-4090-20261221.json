@@ -1,0 +1,156 @@
+{
+  "label": "qwen4-ista-q4ks-api-holdout-comparison-4090-20261221",
+  "hardware": "workstation-01 / single RTX 4090",
+  "model": "Qwen4-35B-A3B ISTA-DAS GSQ-RCO Q4_K_S",
+  "workload": {
+    "prompts": "three fixed Hamlet prompts, repeated twice per run",
+    "warmup": "one fixed four-sentence answer request per repetition; excluded from aggregate",
+    "context_tokens": 4096,
+    "max_completion_tokens": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "measured_completion_tokens_per_run": 576,
+    "comparison_metric": "API wall completion tokens / sum of request wall seconds"
+  },
+  "frameworks": {
+    "Strata": {
+      "version": "0.2.36 Control 0.1.87 / Q4-lite engine 0.1.79",
+      "kv": "int8",
+      "expert_cache": "auto",
+      "mtp": "embedded Qwen4 MTP; setup MTP on; spec 2",
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.238633244065568,
+      "api_wall_tokens_per_second": 257.2998509366947,
+      "evidence": "strata-ista-qwen4-q4ks-api-holdout-4090-20261221.json"
+    },
+    "Supernode_best": {
+      "revision": "6f346bb engine source; benchmark harness 60e3b51",
+      "kv": "fp8",
+      "vram_budget": "21gb",
+      "mtp": "native Qwen4 MTP; draft tokens 2",
+      "runs": [
+        {
+          "id": "run1",
+          "api_wall_tokens_per_second": 266.71609497486475,
+          "api_wall_seconds": 2.1595997049007565,
+          "evidence": "supernode-ista-qwen4-q4ks-vram21-mtp2-api-holdout-4090-20261221.json"
+        },
+        {
+          "id": "run2",
+          "api_wall_tokens_per_second": 266.67222073773934,
+          "api_wall_seconds": 2.1599550129612908,
+          "evidence": "supernode-ista-qwen4-q4ks-vram21-mtp2-rerun2-api-holdout-4090-20261221.json"
+        }
+      ],
+      "combined_completion_tokens": 1152,
+      "combined_api_wall_seconds": 4.319554717862047,
+      "combined_api_wall_tokens_per_second": 266.69415605184867
+    }
+  },
+  "supernode_tuning": [
+    {
+      "id": "supernode_no_draft",
+      "runtime": "Supernode",
+      "revision": "6f346bb",
+      "drafter": "none",
+      "vram_budget": "16gb",
+      "kv": "fp8",
+      "completion_tokens": 576,
+      "api_wall_seconds": 3.040878643048927,
+      "api_wall_tokens_per_second": 189.41893696305993,
+      "evidence": "supernode-ista-qwen4-q4ks-api-holdout-4090-20261221.json"
+    },
+    {
+      "id": "supernode_mtp_default",
+      "runtime": "Supernode",
+      "revision": "6f346bb",
+      "drafter": "native Qwen4 MTP adaptive",
+      "vram_budget": "16gb",
+      "kv": "seal2",
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.6026846429449506,
+      "api_wall_tokens_per_second": 221.3099468509766,
+      "evidence": "supernode-ista-qwen4-q4ks-mtp-api-holdout-4090-20261221.json"
+    },
+    {
+      "id": "supernode_mtp1",
+      "runtime": "Supernode",
+      "revision": "6f346bb",
+      "drafter": "native Qwen4 MTP, --draft-tokens 1",
+      "vram_budget": "16gb",
+      "kv": "seal2",
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.5566090550273657,
+      "api_wall_tokens_per_second": 225.2984275665231,
+      "evidence": "supernode-ista-qwen4-q4ks-mtp1-api-holdout-4090-20261221.json"
+    },
+    {
+      "id": "supernode_mtp2_16gb",
+      "runtime": "Supernode",
+      "revision": "6f346bb",
+      "drafter": "native Qwen4 MTP, --draft-tokens 2",
+      "vram_budget": "16gb",
+      "kv": "seal2",
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.5046839279821143,
+      "api_wall_tokens_per_second": 229.96913645070236,
+      "evidence": "supernode-ista-qwen4-q4ks-mtp2-api-holdout-4090-20261221.json"
+    },
+    {
+      "id": "supernode_mtp2_21gb_run1",
+      "runtime": "Supernode",
+      "revision": "6f346bb",
+      "drafter": "native Qwen4 MTP, --draft-tokens 2",
+      "vram_budget": "21gb",
+      "kv": "fp8",
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.1595997049007565,
+      "api_wall_tokens_per_second": 266.71609497486475,
+      "evidence": "supernode-ista-qwen4-q4ks-vram21-mtp2-api-holdout-4090-20261221.json"
+    },
+    {
+      "id": "supernode_mtp2_21gb_run2",
+      "runtime": "Supernode",
+      "revision": "6f346bb",
+      "drafter": "native Qwen4 MTP, --draft-tokens 2",
+      "vram_budget": "16gb",
+      "kv": "fp8",
+      "completion_tokens": 576,
+      "api_wall_seconds": 2.1599550129612908,
+      "api_wall_tokens_per_second": 266.67222073773934,
+      "evidence": "supernode-ista-qwen4-q4ks-vram21-mtp2-rerun2-api-holdout-4090-20261221.json"
+    }
+  ],
+  "comparison": {
+    "supernode_best_percent_vs_strata": 3.651111759666459,
+    "speed_gate": "pass* (3.65% faster by pooled API wall rate; within the user 5% threshold)",
+    "quality_gate": "pending same-quant PPL or an equivalent scored quality comparison",
+    "status": "4K speed pass*; full compatibility not yet qualified"
+  },
+  "quality_smoke": {
+    "supernode_wikitext2_ppl": 6.352075241904036,
+    "scored_tokens": 4096,
+    "context_tokens": 4096,
+    "token_ids_fnv1a64": "3f3d1796be15e70e",
+    "evidence": "supernode-istaqwen4-q4ks-wikitext2-ppl4096-4090-20261221.json",
+    "note": "No directly comparable Strata PPL was obtained; this does not establish cross-runtime quality parity."
+  },
+  "notes": [
+    "The compared server runs used the same six request prompts and all generated 96 tokens per request. Outputs were semantically coherent, but the holdout is a speed measurement, not a scored quality test.",
+    "The matched Strata run measured 257.30 API wall tok/s. Two Supernode 21 GiB/MTP2 runs pooled to 266.69 tok/s (+3.65%, pass*).",
+    "At a 16 GiB budget, Supernode MTP2 measured 229.97 API wall tok/s; raising the budget to 21 GiB measured 266.72 tok/s on the first repeated run."
+  ],
+  "evidence_files": [
+    "strata-ista-qwen4-q4ks-api-holdout-4090-20261221.json",
+    "supernode-ista-qwen4-q4ks-api-holdout-4090-20261221.json",
+    "supernode-ista-qwen4-q4ks-mtp-api-holdout-4090-20261221.json",
+    "supernode-ista-qwen4-q4ks-mtp1-api-holdout-4090-20261221.json",
+    "supernode-ista-qwen4-q4ks-mtp2-api-holdout-4090-20261221.json",
+    "supernode-ista-qwen4-q4ks-vram21-mtp2-api-holdout-4090-20261221.json",
+    "supernode-ista-qwen4-q4ks-vram21-mtp2-rerun2-api-holdout-4090-20261221.json",
+    "supernode-istaqwen4-q4ks-wikitext2-ppl4096-4090-20261221.json"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "label": "supernode-ista-qwen4-q4ks-native-mtp1",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode",
+  "revision": "6f346bb",
+  "model": "Qwen4-35B-A3B ISTA-DAS GSQ-RCO Q4_K_S",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "seal2",
+    "drafter": "native Qwen4 MTP, --draft-tokens 1",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.8207306460244581,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet are scattered much more strongly than longer wavelengths like red and yellow. This phenomenon, called Rayleigh scattering, occurs because tiny gas molecules in the atmosphere deflect shorter wavelengths in all directions far more efficiently. Although violet actually scatters even more than blue, our eyes are far more sensitive to blue light and our brains filter out much of the violet, so we perceive the sky as blue"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4620532509870827,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by fury and disillusionment, as he views her hasty marriage to Claudius—his uncle and murderer—as both a betrayal of his father's memory and a corruption of her womanhood. His disgust manifests in cruel language and aggressive confrontations, most notably in the closet scene where he hurls at her accusations of sexual impropriety and moral weakness. Yet beneath the vitriol lies a desperate dependence; Hamlet's obsessive"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4250098650227301,
+          "timings": {},
+          "text": "Hamlet stages \"The Murder of Gonzago\" specifically to observe Claudius's reaction and determine whether the ghost's accusation is true. Before the play, Hamlet doubts the ghost's credibility, wondering whether it might be a devil tempting him to damnation. When Claudius abruptly rises in guilt and exits during the play's reenactment of a murder, Hamlet takes this as definitive proof that Claudius is indeed the killer. This momentary confirmation bolsters Hamlet's"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4275265739997849,
+          "timings": {},
+          "text": "The ghost's demand for vengeance initially propels Hamlet into a certainty about his duty, giving him a clear target and a supernatural mandate to act. However, the ghost's unverifiable authority also plants seeds of doubt, forcing Hamlet to question whether the apparition might be a demon tempting him into damnation. This tension between obedience and skepticism deepens Hamlet's understanding of revenge as a morally complex act rather than a simple obligation, one requiring rational confirmation before blood is shed"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.42097526096040383,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, but shorter wavelengths like blue and violet are scattered much more strongly than longer wavelengths like red and yellow. This phenomenon, called Rayleigh scattering, occurs because tiny gas molecules in the atmosphere deflect shorter wavelengths in all directions far more efficiently. Although violet actually scatters even more than blue, our eyes are far more sensitive to blue light and our brains filter out much of the violet, so we perceive the sky as blue"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4165152700152248,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by fury and disillusionment, as he views her hasty marriage to Claudius—his uncle and murderer—as both a betrayal of his father's memory and a corruption of her womanhood. His disgust manifests in cruel language and aggressive confrontations, most notably in the closet scene where he hurls at her accusations of sexual impropriety and moral weakness. Yet beneath the vitriol lies a desperate dependence; Hamlet's obsessive"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4058254130068235,
+          "timings": {},
+          "text": "Hamlet stages \"The Murder of Gonzago\" specifically to observe Claudius's reaction and determine whether the ghost's accusation is true. Before the play, Hamlet doubts the ghost's credibility, wondering whether it might be a devil tempting him to damnation. When Claudius abruptly rises in guilt and exits during the play's reenactment of a murder, Hamlet takes this as definitive proof that Claudius is indeed the killer. This momentary confirmation bolsters Hamlet's"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.41967868199571967,
+          "timings": {},
+          "text": "The ghost's demand for vengeance initially propels Hamlet into a certainty about his duty, giving him a clear target and a supernatural mandate to act. However, the ghost's unverifiable authority also plants seeds of doubt, forcing Hamlet to question whether the apparition might be a demon tempting him into damnation. This tension between obedience and skepticism deepens Hamlet's understanding of revenge as a morally complex act rather than a simple obligation, one requiring rational confirmation before blood is shed"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 2.5566090550273657,
+    "api_wall_tokens_per_second": 225.2984275665231
+  }
+}

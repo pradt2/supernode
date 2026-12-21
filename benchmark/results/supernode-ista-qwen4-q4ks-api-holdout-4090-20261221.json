@@ -1,0 +1,105 @@
+{
+  "label": "supernode-ista-qwen4-q4ks",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode",
+  "revision": "6f346bb",
+  "model": "Qwen4-35B-A3B ISTA-DAS GSQ-RCO Q4_K_S",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "kv": "fp8",
+    "drafter": "none",
+    "repetitions": 2
+  },
+  "prompts": [
+    "In four concise sentences, discuss Hamlet's relationship with his mother after his father's death.",
+    "Explain how the play-within-the-play affects Hamlet's confidence about Claudius, in four sentences.",
+    "Describe the ghost's influence on Hamlet's understanding of revenge in four sentences."
+  ],
+  "repetitions": [
+    {
+      "repetition": 1,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 1.0911690029897727,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, each traveling in waves of different lengths. When this light collides with nitrogen and oxygen molecules, shorter wavelengths—particularly blue and violet—scatter far more efficiently than longer wavelengths like red and yellow, a phenomenon known as Rayleigh scattering. Although violet actually scatters even more than blue, the sky doesn't appear violet because the sun emits less violet light and human eyes are far more sensitive to blue. The result"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.5410087219788693,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by profound grief curdling into disgust, as he cannot reconcile her swift remarriage to Clauder with his idealized memory of his father. His hostility manifests in cruel reproaches and a desperate need to interrogate her loyalty, treating her marriage not as a personal choice but as a moral betrayal. The ghost's condemnation of her \"impious stribble\" deepens Hamlet's alienation, transforming his filial duty into"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.51078014500672,
+          "timings": {},
+          "text": "Before the play-within-the-play, Hamlet suspects the ghost's claims might be a trick, and he needs empirical proof before he can act with certainty. When the play \"The Mousetrap\" reenacts the poisoning of Hamlet's father, Claudius's explosive reaction—abandoning his seat, calling for lights—provides Hamlet with the confirmation he has been seeking. This moment transforms Hamlet's uncertainty into near-absolute confidence, as he tells Hor"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4995999230304733,
+          "timings": {},
+          "text": "The ghost's demand that Hamlet avenge his murder imposes a singular, filial obligation that initially frames revenge as a sacred duty rather than a moral choice. Yet this very authority unsettles Hamlet, because the ghost's claims about his own damnation and the truth of his murder remain unverifiable, plunging Hamlet into epistemological doubt about whether this spectral command is genuinely divine or demonic deception. The ghost thus paradoxically both anchors and destabilizes Hamlet's understanding"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "warmup": {
+        "finish_reason": "length",
+        "prompt_tokens": 35,
+        "completion_tokens": 96,
+        "wall_seconds": 0.4931788200046867,
+        "timings": {},
+        "text": "Sunlight entering Earth's atmosphere contains all colors of the visible spectrum, each traveling in waves of different lengths. When this light collides with nitrogen and oxygen molecules, shorter wavelengths—particularly blue and violet—scatter far more efficiently than longer wavelengths like red and yellow, a phenomenon known as Rayleigh scattering. Although violet actually scatters even more than blue, the sky doesn't appear violet because the sun emits less violet light and human eyes are far more sensitive to blue. The result"
+      },
+      "requests": [
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 42,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4970055670128204,
+          "timings": {},
+          "text": "Hamlet's relationship with Gertrude is defined by profound grief curdling into disgust, as he cannot reconcile her swift remarriage to Clauder with his idealized memory of his father. His hostility manifests in cruel reproaches and a desperate need to interrogate her loyalty, treating her marriage not as a personal choice but as a moral betrayal. The ghost's condemnation of her \"impious stribble\" deepens Hamlet's alienation, transforming his filial duty into"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 45,
+          "completion_tokens": 96,
+          "wall_seconds": 0.49783858901355416,
+          "timings": {},
+          "text": "Before the play-within-the-play, Hamlet suspects the ghost's claims might be a trick, and he needs empirical proof before he can act with certainty. When the play \"The Mousetrap\" reenacts the poisoning of Hamlet's father, Claudius's explosive reaction—abandoning his seat, calling for lights—provides Hamlet with the confirmation he has been seeking. This moment transforms Hamlet's uncertainty into near-absolute confidence, as he tells Hor"
+        },
+        {
+          "finish_reason": "length",
+          "prompt_tokens": 39,
+          "completion_tokens": 96,
+          "wall_seconds": 0.4946456970064901,
+          "timings": {},
+          "text": "The ghost's demand that Hamlet avenge his murder imposes a singular, filial obligation that initially frames revenge as a sacred duty rather than a moral choice. Yet this very authority unsettles Hamlet, because the ghost's claims about his own damnation and the truth of his murder remain unverifiable, plunging Hamlet into epistemological doubt about whether this spectral command is genuinely divine or demonic deception. The ghost thus paradoxically both anchors and destabilizes Hamlet's understanding"
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 576,
+    "api_wall_seconds": 3.040878643048927,
+    "api_wall_tokens_per_second": 189.41893696305993
+  }
+}
