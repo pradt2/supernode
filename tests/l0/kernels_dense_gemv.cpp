@@ -1801,11 +1801,24 @@ void run_gemv_bench(const GpuContext& ctx) {
         });
         report(tag, m, db + sb, us);
     };
+    auto s8tc_q8_case = [&](const char* tag, int rows, int cols, int m) {
+        const std::size_t db = dense::s8tc_matrix_bytes(F::q8_0, rows, cols);
+        BenchPool pool(db, 0);
+        dense::prepare_q8_1(x.get(), m, cols, false, s, 0);
+        const double us = graph_avg_us(s, pool.slots * 4, [&](int it) {
+            weights::Dense w = pool.desc(it, rows, cols, F::q8_0);
+            w.layout = weights::DenseLayout::s8tc_16x32;
+            dense::gemv_bf16_prepared(x.get(), m, cols, w, out.get(), ctx.facts, ctx.paths, s, 0);
+        });
+        report(tag, m, db, us);
+    };
 
     for (int m : {8, 1}) {
         gemv_case("q8_0 [2048,4096]", F::q8_0, 2048, 4096, m);
         gemv_case("q8_0 [2048,512]", F::q8_0, 2048, 512, m);
         gemv_case("q8_0 [9216,2048]", F::q8_0, 9216, 2048, m);
+        s8tc_q8_case("s8tc q8_0 [512,2048]", 512, 2048, m);
+        s8tc_q8_case("s8tc q8_0 [9216,2048]", 9216, 2048, m);
         gemv_case("q5_k [12288,2048]", F::q5_k, 12288, 2048, m);
         gemv_case("q6_k [248320,2048]", F::q6_k, 248320, 2048, m);
         {
