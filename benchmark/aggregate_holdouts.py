@@ -5,6 +5,9 @@ Example:
   python3 benchmark/aggregate_holdouts.py --label qwen38-vram-sweep \
       --output benchmark/results/qwen38-vram-sweep.json run20a.json run20b.json run21a.json run21b.json
 
+To compare revisions of the same model, add --compare-revisions and pass an
+explicit --model label if server-side API model IDs differ between runs.
+
 Runs are grouped by their full settings object. The output keeps each run's
 rate and source hash while calculating pooled throughput from total tokens and
 total wall time, so individual raw files can stay in the lab.
@@ -62,7 +65,12 @@ def load_run(path: Path) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", required=True, help="name for the consolidated record")
-    parser.add_argument("--model", default="unknown", help="model family or source release")
+    parser.add_argument("--model", help="normalized model/source label (overrides per-run API model ID)")
+    parser.add_argument(
+        "--compare-revisions",
+        action="store_true",
+        help="keep different source revisions as separate candidates instead of rejecting them",
+    )
     parser.add_argument("--note", action="append", default=[], help="append a measurement note")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("runs", nargs="+", type=Path, help="raw qwen38_iq3s_holdout.py JSON files")
@@ -71,20 +79,25 @@ def main() -> None:
     records = [(path, load_run(path)) for path in args.runs]
     first = records[0][1]
     for path, run in records[1:]:
-        for key in ("runtime", "revision", "model"):
+        for key in ("runtime",):
             if run.get(key) != first.get(key):
                 raise ValueError(f"{path}: {key} differs from {records[0][0]}")
+        if not args.compare_revisions and run.get("revision") != first.get("revision"):
+            raise ValueError(f"{path}: revision differs; pass --compare-revisions to compare builds")
+        if args.model is None and run.get("model") != first.get("model"):
+            raise ValueError(f"{path}: model differs; pass --model with a shared model/source label")
         for key in WORKLOAD_KEYS:
             if run["settings"].get(key) != first["settings"].get(key):
                 raise ValueError(f"{path}: workload setting {key!r} differs from {records[0][0]}")
 
-    grouped: dict[str, list[tuple[Path, dict[str, Any]]]] = defaultdict(list)
+    grouped: dict[tuple[str, str], list[tuple[Path, dict[str, Any]]]] = defaultdict(list)
     for path, run in records:
         settings_key = json.dumps(run["settings"], sort_keys=True, separators=(",", ":"))
-        grouped[settings_key].append((path, run))
+        revision_key = str(run.get("revision", "unknown")) if args.compare_revisions else ""
+        grouped[(revision_key, settings_key)].append((path, run))
 
     candidates = []
-    for settings_key, group in sorted(grouped.items()):
+    for (revision_key, settings_key), group in sorted(grouped.items()):
         settings = json.loads(settings_key)
         total_tokens = sum(int(run["aggregate"]["completion_tokens"]) for _, run in group)
         total_seconds = sum(float(run["aggregate"]["api_wall_seconds"]) for _, run in group)
@@ -96,6 +109,7 @@ def main() -> None:
         )
         candidates.append(
             {
+                "revision": revision_key if args.compare_revisions else group[0][1].get("revision"),
                 "settings": settings,
                 "repeats": len(group),
                 "completion_tokens": total_tokens,
@@ -123,13 +137,15 @@ def main() -> None:
         "label": args.label,
         "hardware": "workstation-01 / single RTX 4090",
         "runtime": first.get("runtime"),
-        "revision": first.get("revision"),
-        "model": first.get("model", args.model),
+        "revision": first.get("revision") if not args.compare_revisions else None,
+        "revisions": sorted({str(run.get("revision", "unknown")) for _, run in records}),
+        "model": args.model if args.model is not None else first.get("model", "unknown"),
         "workload": {key: first["settings"].get(key) for key in WORKLOAD_KEYS},
         "candidates": candidates,
         "pooling": "sum completion tokens divided by sum API wall seconds",
         "notes": [
-            "All inputs must share runtime, revision, model, and workload settings; complete settings define candidate groups.",
+            "All inputs must share runtime and workload settings; complete settings define candidate groups.",
+            "Source revision is part of the candidate key when --compare-revisions is enabled.",
             "Per-run raw JSON is retained in the workstation lab and identified here by filename and SHA-256.",
             *args.note,
         ],
