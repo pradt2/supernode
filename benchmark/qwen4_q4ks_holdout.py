@@ -16,11 +16,11 @@ PROMPTS = [
 WARMUP = "Explain why the sky appears blue in four concise sentences."
 
 
-def request(base_url: str, model: str, prompt: str, *, seed: int) -> dict:
+def request(base_url: str, model: str, prompt: str, *, seed: int, max_tokens: int) -> dict:
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 96,
+        "max_tokens": max_tokens,
         "temperature": 0.6,
         "top_p": 0.95,
         "top_k": 40,
@@ -58,17 +58,20 @@ def main() -> None:
     parser.add_argument("--revision", default="unknown")
     parser.add_argument("--drafter", default="unknown")
     parser.add_argument("--kv", default="int8")
+    parser.add_argument("--vram-budget", default="auto")
     parser.add_argument("--context", type=int, default=4096)
+    parser.add_argument("--max-tokens", type=int, default=96)
     parser.add_argument("--repeat", type=int, default=2)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    if args.repeat < 1:
-        parser.error("--repeat must be positive")
+    if args.repeat < 1 or args.max_tokens < 1:
+        parser.error("--repeat and --max-tokens must be positive")
 
     rows = []
     for repetition in range(args.repeat):
-        warmup = request(args.base_url, args.model, WARMUP, seed=args.seed)
-        measured = [request(args.base_url, args.model, prompt, seed=args.seed) for prompt in PROMPTS]
+        warmup = request(args.base_url, args.model, WARMUP, seed=args.seed, max_tokens=args.max_tokens)
+        measured = [request(args.base_url, args.model, prompt, seed=args.seed, max_tokens=args.max_tokens)
+                    for prompt in PROMPTS]
         rows.append({"repetition": repetition + 1, "warmup": warmup, "requests": measured})
 
     measured = [request_row for repetition in rows for request_row in repetition["requests"]]
@@ -86,9 +89,10 @@ def main() -> None:
             "top_p": 0.95,
             "top_k": 40,
             "seed": args.seed,
-            "max_tokens": 96,
+            "max_tokens": args.max_tokens,
             "reasoning": "off",
             "kv": args.kv,
+            "vram_budget": args.vram_budget,
             "drafter": args.drafter,
             "repetitions": args.repeat,
         },
