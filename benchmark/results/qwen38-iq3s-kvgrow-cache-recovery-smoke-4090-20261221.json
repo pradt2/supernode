@@ -1,0 +1,20 @@
+{
+  "label": "qwen38-iq3s-kv-grow-cache-resize-smoke",
+  "settings": {
+    "context": 32768,
+    "kv": "bf16",
+    "max_tokens_long": 1
+  },
+  "long_request": {
+    "wall_seconds": 9.222808103018906,
+    "prompt_tokens": 18018,
+    "completion_tokens": 1,
+    "finish_reason": "length"
+  },
+  "short_request_after_reset": {
+    "wall_seconds": 0.25926957302726805,
+    "prompt_tokens": 17,
+    "completion_tokens": 2,
+    "finish_reason": "stop"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "label": "qwen38-iq3s-kvgrow-cache-resize",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode Qwen4Exp IQ3_S cache code from 23685f9, no drafter",
+  "settings": {
+    "context_limit": 32768,
+    "kv": "bf16",
+    "initial_kv_mapping": "16384 tokens / 408 MiB of 780 MiB maximum",
+    "cache_profile": "trace-derived, 157 average slots, 80-258 slots per layer, 13.87 GiB"
+  },
+  "memory_pressure_cycle": {
+    "temporary_gpu_reservation_mib": 3776,
+    "long_request": "18018 prompt tokens, 1 completion token; succeeded",
+    "kv_grow": "16384 -> 24576 tokens",
+    "moe_cache_shrink": "157 -> 150 average slots per layer",
+    "reset": "KV shrank 24576 -> 16384; MoE cache partially restored 150 -> 154 while external GPU memory remained reserved",
+    "short_request_after_reset": "17 prompt tokens, 2 completion tokens; succeeded"
+  },
+  "released_memory_recovery_cycle": {
+    "long_request": "18018 prompt tokens, 1 completion token; succeeded",
+    "kv_grow": "16384 -> 24576 tokens",
+    "reset": "KV shrank 24576 -> 16384; MoE cache restored 154 -> 157 after external GPU reservation was released",
+    "short_request_after_reset": "17 prompt tokens, 2 completion tokens; succeeded"
+  },
+  "result": "Dynamic KV expansion, nonuniform MoE cache shrink, and cache restoration passed on the RTX 4090.",
+  "evidence": [
+    "qwen38-iq3s-kvgrow-cache-resize-smoke-4090-20261221.json",
+    "qwen38-iq3s-kvgrow-cache-recovery-smoke-4090-20261221.json",
+    "supernode-qwen38-iq3s-kvgrow-smoke.log"
+  ],
+  "notes": [
+    "The temporary CUDA reservation was an isolated test process and was released after the pressured run.",
+    "This is an allocation-path smoke test, not a throughput or quant-quality result."
+  ]
+}
