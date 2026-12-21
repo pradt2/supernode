@@ -77,6 +77,11 @@
           "sha256": "19612906e1b114198eea6ccd994026f743abcd25beb3daa47f607b63a2bc204a"
         }
       ],
+      "automated_aggregate": {
+        "path": "/opt/inference-lab/results/profiling/qwen38-iq3s-iq4nl-matched-holdouts-4090-20261221.json",
+        "sha256": "850d7cbc732adfcfb90ed5ce6b76f75dc9cc78c469931f44b704d36b0a29b7fa",
+        "aggregator_revision": "79faa9f"
+      },
       "pooled_change_percent": -0.90,
       "gate": "Within the 5% pass* band versus prior Supernode, with no demonstrated end-to-end gain. The external framework speed gap remains open."
     }
