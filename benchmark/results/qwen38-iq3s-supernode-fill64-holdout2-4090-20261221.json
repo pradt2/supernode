@@ -1,0 +1,45 @@
+{
+  "label": "qwen38-iq3s-fill64-holdout2",
+  "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "drafter": "shared Q8 MTP width 6 (server setting)"
+  },
+  "warmup": {
+    "finish_reason": "length",
+    "completion_tokens": 96,
+    "wall_seconds": 2.929532581998501,
+    "text": "Sunlight contains all colors of the visible spectrum, but shorter wavelengths like blue and violet scatter more easily than longer wavelengths like red. This phenomenon, known as Rayleigh scattering, causes sunlight to bounce off gas molecules in the atmosphere in all directions. Although violet light scatters even more than blue, our eyes are more sensitive to blue, and some violet is absorbed by the upper atmosphere. Consequently, the scattered blue light reaches our eyes from all parts of the sky, making it appear"
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.808362763025798,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound betrayal and disillusionment following her hasty marriage to his uncle Claudius. He views her actions as a moral failure that undermines his father’s memory and distorts his perception of femininity and loyalty. This conflict fuels his intense disgust and drives his obsessive desire to confront her about her complicity in the usurpation of the throne. Ultimately, their dynamic remains fractured by his inability to reconcile her affection"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.051679048978258,
+      "text": "Hamlet stages \"The Mousetrap\" as a deliberate test to verify the Ghost's claim that Claudius murdered his father, seeking concrete proof before taking action. By observing Claudius's visible distress and abrupt departure during the reenactment of the murder, Hamlet interprets this reaction as undeniable evidence of the King's guilt. This public confirmation transforms Hamlet's lingering doubt into a firm conviction, validating the supernatural testimony he previously questioned. Consequently, the play empowers Ham"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.7916587669751607,
+      "text": "The Ghost’s revelation of a murder committed by Claudius transforms Hamlet’s abstract moral dilemma into a specific, urgent mandate for retribution. By demanding vengeance, the spirit imposes a divine duty on Hamlet, forcing him to reconcile Christian ethics with the brutal demands of feudal honor. This supernatural command introduces a paralyzing ambiguity, as Hamlet struggles to verify the Ghost’s truthfulness before committing an act that could damn his soul. Consequently, the Ghost’s influence shifts the play"
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 5.6517005789792165,
+    "api_wall_tokens_per_second": 50.95811357579336
+  }
+}

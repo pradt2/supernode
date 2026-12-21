@@ -1,0 +1,66 @@
+{
+  "label": "qwen38-iq3s-cache-fill-grid-sweep",
+  "hardware": "workstation-01 / single RTX 4090",
+  "runtime": "Supernode commit 51b1727, Qwen4Exp IQ3_S, MTP6",
+  "workload": {
+    "context": 4096,
+    "warmup": 1,
+    "holdout_prompts": 3,
+    "completion_tokens_each": 96,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "reasoning": "off",
+    "kv": "bf16",
+    "drafting": "shared Q8 MTP width 6"
+  },
+  "candidate": {
+    "cache_fill_grid_cap": 64,
+    "build": "passed on workstation-01",
+    "runs": [
+      {
+        "result": "qwen38-iq3s-supernode-fill64-holdout1-4090-20261221.json",
+        "log": "supernode-qwen38-iq3s-fill64-holdout1.log",
+        "api_wall_seconds": 6.118494229915086,
+        "api_wall_tokens_per_second": 47.070404772449535,
+        "engine_decode_tokens": 285,
+        "engine_decode_seconds": 5.071,
+        "engine_decode_tokens_per_second": 56.213,
+        "cache_hit_rate_percent": 89.7
+      },
+      {
+        "result": "qwen38-iq3s-supernode-fill64-holdout2-4090-20261221.json",
+        "log": "supernode-qwen38-iq3s-fill64-holdout2.log",
+        "api_wall_seconds": 5.6517005789792165,
+        "api_wall_tokens_per_second": 50.95811357579336,
+        "engine_decode_tokens": 285,
+        "engine_decode_seconds": 4.621,
+        "engine_decode_tokens_per_second": 61.675,
+        "cache_hit_rate_percent": 89.7
+      }
+    ],
+    "pooled": {
+      "api_completion_tokens": 576,
+      "api_wall_seconds": 11.770194808894303,
+      "api_wall_tokens_per_second": 48.937167935804936,
+      "engine_decode_tokens": 570,
+      "engine_decode_seconds": 9.692,
+      "engine_decode_tokens_per_second": 58.811
+    }
+  },
+  "reference": {
+    "cache_fill_grid_cap": 16,
+    "result": "qwen38-iq3s-supernode-nonuniform32-profile-eval-4090-20261221.json",
+    "pooled_api_wall_tokens_per_second": 49.083055198699896,
+    "pooled_engine_decode_tokens_per_second": 58.169,
+    "api_change_percent": -0.30,
+    "decode_change_percent": 1.10
+  },
+  "decision": "No material throughput gain; keep the 16-block cap.",
+  "notes": [
+    "The same trace-derived nonuniform 32 GiB cache and model settings were used for both candidate runs.",
+    "All six scored requests reached 96 tokens; cache hit rate was 89.7% in both processes.",
+    "Throughput change is within observed run-to-run variation."
+  ]
+}

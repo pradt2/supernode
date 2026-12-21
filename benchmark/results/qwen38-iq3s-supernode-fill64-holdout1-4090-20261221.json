@@ -1,0 +1,45 @@
+{
+  "label": "qwen38-iq3s-fill64-holdout1",
+  "runtime": "Supernode Qwen4Exp / Qwen 3.8 IQ3_S",
+  "settings": {
+    "context": 4096,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 40,
+    "seed": 42,
+    "max_tokens": 96,
+    "reasoning": "off",
+    "drafter": "shared Q8 MTP width 6 (server setting)"
+  },
+  "warmup": {
+    "finish_reason": "length",
+    "completion_tokens": 96,
+    "wall_seconds": 2.088725850044284,
+    "text": "Sunlight contains all colors of the visible spectrum, but shorter blue wavelengths scatter much more efficiently than longer red wavelengths when they interact with gas molecules in the Earth's atmosphere. This phenomenon, known as Rayleigh scattering, causes blue light to be dispersed in all directions across the sky. As a result, when you look up away from the sun, your eyes perceive this scattered blue light coming from every direction. Although violet light scatters even more than blue, our eyes are less sensitive"
+  },
+  "rows": [
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.1531921649584547,
+      "text": "Hamlet’s relationship with his mother, Gertrude, is defined by profound disillusionment and moral outrage following her hasty marriage to his uncle Claudius. He views her actions as a betrayal of his late father’s memory, interpreting her sensuality and lack of mourning as evidence of deep moral corruption. This rift drives much of the play’s emotional conflict, as Hamlet seeks to confront her conscience rather than simply seek revenge against Claudius. Ultimately, their dynamic remains strained and"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 2.0773719269782305,
+      "text": "Hamlet stages \"The Mousetrap\" as a deliberate trap to verify the Ghost’s claims, seeking concrete evidence before committing to revenge. By observing Claudius’s visceral reaction of guilt and panic during the performance, Hamlet confirms the king’s complicity in his father’s murder. This public display of conscience transforms Hamlet’s lingering doubt into absolute certainty regarding Claudius’s guilt. Consequently, the play-within-the-play solidifies his resolve and provides the moral justification he needs"
+    },
+    {
+      "finish_reason": "length",
+      "completion_tokens": 96,
+      "wall_seconds": 1.887930137978401,
+      "text": "The Ghost’s revelation of a murder committed by Claudius transforms Hamlet’s abstract moral hesitation into a specific, urgent duty to avenge his father’s death. By demanding that Hamlet punish the king while sparing his mother, the spirit imposes a complex ethical framework that complicates Hamlet’s pursuit of justice. This supernatural command isolates Hamlet, forcing him to question the validity of the Ghost’s claims and whether it might be a demonic trick rather than a true spirit. Consequently"
+    }
+  ],
+  "aggregate": {
+    "completion_tokens": 288,
+    "api_wall_seconds": 6.118494229915086,
+    "api_wall_tokens_per_second": 47.070404772449535
+  }
+}
