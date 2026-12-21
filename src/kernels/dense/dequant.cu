@@ -287,6 +287,13 @@ void dequant_rows(const weights::Dense& w, void* out_bf16, Stream stream) {
         return;
     }
 
+    if (w.layout == weights::DenseLayout::s8tc_16x32) {
+        detail::s8tc_dequant_rows(w, out_bf16, stream);
+        return;
+    }
+    SEPPIA_CHECK(w.layout == weights::DenseLayout::row_major,
+                 "dense::dequant_rows: unsupported dense layout");
+
     if (w.format == weights::DenseFormat::fp8 || w.format == weights::DenseFormat::int8) {
         SEPPIA_CHECK(w.scales != nullptr && (w.cols % 16 == 0), "dense::dequant_rows 8bit: bad layout");
         const int64_t total16 = static_cast<int64_t>(w.rows) * (w.cols / 16);

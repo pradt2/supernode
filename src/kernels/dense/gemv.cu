@@ -983,6 +983,7 @@ inline Q8ScratchDev slot_of(const Q8ScratchDev& q8, int slot) {
 
 bool dp4a_eligible(const weights::Dense& w) noexcept {
     if (w.data == nullptr || w.rows <= 0 || w.cols <= 0) return false;
+    if (w.layout != weights::DenseLayout::row_major) return false;
     if (!supports_dp4a_format(w.format) || ((w.cols & 255) != 0)) return false;
     if ((w.cols >> 5) > k_q8_max_blocks) return false;
     if (w.format == weights::DenseFormat::q8_0) {
@@ -2550,6 +2551,12 @@ void head(const void* x_bf16, int m, const weights::Dense& w, float* out, const 
 }
 
 bool supports_gemv(const weights::Dense& w, int rows) noexcept {
+    if (w.layout == weights::DenseLayout::s8tc_16x32) {
+        return rows >= 1 && rows <= k_q8_max_m && w.row_map == nullptr &&
+               w.cols <= k_q8_max_blocks * 32 && (w.cols % 256) == 0 &&
+               s8tc_matrix_bytes(w.format, w.rows, w.cols) > 0;
+    }
+    if (w.layout != weights::DenseLayout::row_major) return false;
     if (w.format == weights::DenseFormat::exl3) {
         return exl3_supports_gemv(w, rows);
     }
@@ -3637,6 +3644,21 @@ void run_gemv(const void* x_bf16, int m, int k, const weights::Dense& w, float* 
     validate_dense(w, k, true);
     SEPPIA_CHECK(w.format != weights::DenseFormat::exl3,
                  "dense::gemv: call exl3_gemv with caller-owned scratch");
+    if (w.layout == weights::DenseLayout::s8tc_16x32) {
+        SEPPIA_CHECK(m >= 1 && m <= k_q8_max_m && (k % 256) == 0 &&
+                         (k >> 5) <= k_q8_max_blocks &&
+                         s8tc_matrix_bytes(w.format, w.rows, w.cols) > 0,
+                     "dense::gemv: unsupported S8TC shape");
+        prepare_q8_1(x_bf16, m, k, q8_1_needs_sum(w.format), stream, 0);
+        const Q8ScratchDev q8 = slot_of(q8_scratch_for_current_device(), 0);
+        const bool use_pdl = (paths.pdl == gpu::PdlMode::on) && facts.has_pdl;
+        const bool use_l2 = (paths.l2_hints == gpu::L2HintMode::evict_first) && facts.has_l2_evict_first;
+        detail::s8tc_gemv_q8(w, m, q8.qs, q8.ds, out_bf16, out_f32, facts.sms, use_pdl, use_l2,
+                             stream, q8.split_partial, q8.split_done);
+        return;
+    }
+    SEPPIA_CHECK(w.layout == weights::DenseLayout::row_major,
+                 "dense::gemv: unsupported dense layout");
     auto make = [&](auto mc) {
         constexpr int k_m = std::decay_t<decltype(mc)>::value;
         return GemvEpi<k_m>{static_cast<const __nv_bfloat16*>(x_bf16), w.rows, out_f32, out_bf16};

@@ -174,13 +174,18 @@ class Loader {
             uploader_.read_host_batch(pending_host_reads_);
             pending_host_reads_.clear();
         }
-        if (!pending_q8_.empty()) {
+        if (!pending_q8_.empty() || !pending_s8tc_.empty()) {
             const auto* base = static_cast<const std::byte*>(q8_stage_.data());
             for (const Q8SplitJob& j : pending_q8_) {
                 kernels::dense::split_q8_0(base + j.src_off, j.num_blocks, j.dst_qs, j.dst_ds,
                                            stream_);
             }
+            for (const S8tcRepackJob& j : pending_s8tc_) {
+                kernels::dense::repack_to_s8tc(base + j.src_off, j.format, j.rows, j.cols,
+                                               j.dst, stream_);
+            }
             pending_q8_.clear();
+            pending_s8tc_.clear();
             q8_stage_used_ = 0;
         }
         if (!pending_exl3_repack_.empty() || !pending_exl3_transcode_.empty()) {
@@ -542,7 +547,7 @@ class Loader {
 
     weights::Dense dense(std::string_view name, int rows, int cols,
                          std::optional<weights::DenseFormat> force_fmt = std::nullopt,
-                         bool allow_exl3_transcode = true) {
+                         bool allow_exl3_transcode = true, bool allow_s8tc = true) {
         if (!is_gguf_ && !bundle_.contains(name)) {
             const std::string_view stem = strip_weight_suffix(name);
             if (has_exl3_module(bundle_, stem)) {
@@ -565,9 +570,14 @@ class Loader {
             const auto fmt = model::storage_to_dense(t.storage);
             SEPPIA_CHECK(fmt.has_value(),
                          "qwen4 load: unsupported quantized dense format for " + std::string(name));
+            const std::array<std::pair<const checkpoint::TensorInfo*, int>, 1> part{
+                std::pair{&t, rows}};
+            if (allow_s8tc) {
+                if (const auto packed = upload_s8tc(part, rows, cols, t.bytes, *fmt)) {
+                    return *packed;
+                }
+            }
             if (*fmt == weights::DenseFormat::q8_0) {
-                const std::array<std::pair<const checkpoint::TensorInfo*, int>, 1> part{
-                    std::pair{&t, rows}};
                 if (const auto split = upload_q8_split(part, rows, cols, t.bytes)) {
                     return *split;
                 }
@@ -640,6 +650,68 @@ class Loader {
         return weights::Dense{q_dev, sc_dev, nullptr, nullptr, rows, cols, 0, req};
     }
 
+    std::optional<weights::Dense> upload_s8tc(
+        std::span<const std::pair<const checkpoint::TensorInfo*, int>> parts, int total_rows,
+        int cols, std::size_t total_bytes, weights::DenseFormat fmt) {
+        if (!kernels::dense::s8tc_supports_format(fmt) || total_rows < 1 || cols <= 0 ||
+            parts.empty() || kernels::dense::s8tc_matrix_bytes(fmt, total_rows, cols) == 0) {
+            return std::nullopt;
+        }
+        std::size_t expected_bytes = 0;
+        for (const auto& [tp, rp] : parts) {
+            if (tp == nullptr || (tp->mapped == nullptr && tp->data == nullptr) || rp <= 0 ||
+                tp->storage != parts.front().first->storage) {
+                return std::nullopt;
+            }
+            const auto part_bytes = weights::storage_bytes(
+                tp->storage, static_cast<std::size_t>(cols), static_cast<std::size_t>(rp));
+            if (!part_bytes || *part_bytes != tp->bytes ||
+                tp->bytes > std::numeric_limits<std::size_t>::max() - expected_bytes) {
+                return std::nullopt;
+            }
+            expected_bytes += tp->bytes;
+        }
+        if (expected_bytes != total_bytes) return std::nullopt;
+
+        const std::size_t packed_bytes = kernels::dense::s8tc_matrix_bytes(fmt, total_rows, cols);
+        void* d = heap_.alloc(packed_bytes, 256);
+        const std::size_t aligned_need = math::align_up(total_bytes, std::size_t{256});
+        if (aligned_need > k_q8_batch_bytes) {
+            cuda::DeviceBuffer temp_stage(aligned_need);
+            auto* dst_base = static_cast<std::byte*>(temp_stage.data());
+            std::vector<cuda::UploadSlice> slices;
+            slices.reserve(parts.size());
+            std::size_t part_off = 0;
+            for (const auto& [tp, rp] : parts) {
+                slices.push_back(cuda::UploadSlice{tp->mapped, tp->file_offset, tp->bytes,
+                                                   dst_base + part_off,
+                                                   tp->mapped ? nullptr : tp->data});
+                part_off += tp->bytes;
+            }
+            uploader_.upload(slices, stream_);
+            kernels::dense::repack_to_s8tc(temp_stage.data(), fmt, total_rows, cols, d, stream_);
+            cuda::sync_setup(stream_);
+        } else {
+            if (!q8_stage_) {
+                q8_stage_ = cuda::DeviceBuffer(k_q8_batch_bytes);
+            } else if (q8_stage_used_ + aligned_need > q8_stage_.bytes()) {
+                flush();
+            }
+            auto* dst_base = static_cast<std::byte*>(q8_stage_.data()) + q8_stage_used_;
+            std::size_t part_off = 0;
+            for (const auto& [tp, rp] : parts) {
+                queue_slice(*tp, dst_base + part_off);
+                part_off += tp->bytes;
+            }
+            pending_s8tc_.push_back(S8tcRepackJob{q8_stage_used_, d, fmt, total_rows, cols});
+            q8_stage_used_ += aligned_need;
+        }
+
+        weights::Dense packed{d, nullptr, nullptr, nullptr, total_rows, cols, 0, fmt};
+        packed.layout = weights::DenseLayout::s8tc_16x32;
+        return packed;
+    }
+
     std::optional<weights::Dense> upload_q8_split(
         std::span<const std::pair<const checkpoint::TensorInfo*, int>> parts, int total_rows,
         int cols, std::size_t total_bytes) {
@@ -709,9 +781,12 @@ class Loader {
         if (!fmt.has_value()) return {};
         const int total_rows = r0 + r1 + r2;
         const std::size_t total_bytes = t0.bytes + t1.bytes + t2.bytes;
+        const std::array<std::pair<const checkpoint::TensorInfo*, int>, 3> parts{
+            std::pair{&t0, r0}, std::pair{&t1, r1}, std::pair{&t2, r2}};
+        if (const auto packed = upload_s8tc(parts, total_rows, cols, total_bytes, *fmt)) {
+            return *packed;
+        }
         if (*fmt == weights::DenseFormat::q8_0) {
-            const std::array<std::pair<const checkpoint::TensorInfo*, int>, 3> parts{
-                std::pair{&t0, r0}, std::pair{&t1, r1}, std::pair{&t2, r2}};
             if (const auto split = upload_q8_split(parts, total_rows, cols, total_bytes)) {
                 return *split;
             }
@@ -1115,6 +1190,14 @@ class Loader {
         void* dst_ds = nullptr;
     };
 
+    struct S8tcRepackJob {
+        std::size_t src_off = 0;
+        void* dst = nullptr;
+        weights::DenseFormat format = weights::DenseFormat::q8_0;
+        int rows = 0;
+        int cols = 0;
+    };
+
     struct Exl3RepackJob {
         std::size_t src_off = 0;
         void* dst = nullptr;
@@ -1143,6 +1226,7 @@ class Loader {
     cuda::DeviceBuffer q8_stage_;
     std::size_t q8_stage_used_ = 0;
     std::vector<Q8SplitJob> pending_q8_;
+    std::vector<S8tcRepackJob> pending_s8tc_;
     cuda::DeviceBuffer exl3_stage_;
     std::size_t exl3_stage_used_ = 0;
     std::vector<Exl3RepackJob> pending_exl3_repack_;
@@ -1754,7 +1838,8 @@ std::unique_ptr<Weights> load_weights(const RuntimeConfig& cfg, const ModelConfi
             w->embed_on_host = true;
         }
     } else {
-        w->embed = ld.dense(embed_name, vocab, hidden, weights::DenseFormat::bf16);
+        w->embed = ld.dense(embed_name, vocab, hidden, weights::DenseFormat::bf16,
+                            /*allow_exl3_transcode=*/true, /*allow_s8tc=*/false);
         w->embed_on_host = false;
     }
 

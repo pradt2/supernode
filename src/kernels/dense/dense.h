@@ -151,6 +151,59 @@ void quantize_int8_rows(const void* w_bf16, int rows, int cols, void* out_int8, 
 void split_q8_0(const void* src_raw, std::size_t num_blocks, void* dst_qs, void* dst_ds,
                 Stream stream);
 
+constexpr bool s8tc_supports_format(weights::DenseFormat fmt) noexcept {
+    switch (fmt) {
+        case weights::DenseFormat::q4_0:
+        case weights::DenseFormat::q5_0:
+        case weights::DenseFormat::q8_0:
+        case weights::DenseFormat::q4_k:
+        case weights::DenseFormat::q5_k:
+        case weights::DenseFormat::q6_k:
+        case weights::DenseFormat::iq4_nl:
+        case weights::DenseFormat::iq4_xs:
+            return true;
+        default:
+            return false;
+    }
+}
+
+constexpr std::size_t s8tc_tile_bytes(weights::DenseFormat fmt) noexcept {
+    switch (fmt) {
+        case weights::DenseFormat::q4_0: return 288;
+        case weights::DenseFormat::q5_0: return 352;
+        case weights::DenseFormat::q8_0: return 544;
+        case weights::DenseFormat::q4_k: return 320;
+        case weights::DenseFormat::q5_k: return 384;
+        case weights::DenseFormat::q6_k: return 448;
+        case weights::DenseFormat::iq4_nl: return 288;
+        case weights::DenseFormat::iq4_xs: return 320;
+        default: return 0;
+    }
+}
+
+constexpr std::size_t s8tc_matrix_bytes(weights::DenseFormat fmt, int rows, int cols) noexcept {
+    const std::size_t tb = s8tc_tile_bytes(fmt);
+    if (tb == 0 || rows <= 0 || cols <= 0 || (cols % 32) != 0) return 0;
+    if ((fmt == weights::DenseFormat::q4_k || fmt == weights::DenseFormat::q5_k ||
+         fmt == weights::DenseFormat::q6_k || fmt == weights::DenseFormat::iq4_xs) &&
+        (cols % 256) != 0) {
+        return 0;
+    }
+    return static_cast<std::size_t>((rows + 15) / 16) * static_cast<std::size_t>(cols / 32) * tb;
+}
+
+void repack_to_s8tc(const void* src_raw, weights::DenseFormat fmt, int rows, int cols,
+                    void* dst_tiles, Stream stream);
+
+namespace detail {
+
+void s8tc_dequant_rows(const weights::Dense& w, void* out_bf16, Stream stream);
+void s8tc_gemv_q8(const weights::Dense& w, int m, const int32_t* q8_qs, const void* q8_ds,
+                  void* out_bf16, float* out_f32, int sms, bool use_pdl, bool use_l2,
+                  Stream stream, float* split_partial, uint32_t* split_done);
+
+}  // namespace detail
+
 bool exl3_supports_gemv(const weights::Dense& w, int rows) noexcept;
 
 constexpr int exl3_gemv_topk_blocks(const weights::Dense& w, int valid_rows) noexcept {
