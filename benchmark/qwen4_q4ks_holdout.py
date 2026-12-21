@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a fixed Qwen4 ISTA Q4_K_S generation holdout against an OpenAI API."""
+"""Run a fixed Qwen4 generation holdout against an OpenAI-compatible API."""
 
 import argparse
 import json
@@ -55,6 +55,9 @@ def main() -> None:
     parser.add_argument("model")
     parser.add_argument("output", type=Path)
     parser.add_argument("--runtime", required=True)
+    parser.add_argument(
+        "--model-label", default="Qwen4-35B-A3B ISTA-DAS GSQ-RCO Q4_K_S"
+    )
     parser.add_argument("--revision", default="unknown")
     parser.add_argument("--drafter", default="unknown")
     parser.add_argument("--kv", default="int8")
@@ -82,7 +85,7 @@ def main() -> None:
         "hardware": "workstation-01 / single RTX 4090",
         "runtime": args.runtime,
         "revision": args.revision,
-        "model": "Qwen4-35B-A3B ISTA-DAS GSQ-RCO Q4_K_S",
+        "model": args.model_label,
         "settings": {
             "context": args.context,
             "temperature": 0.6,
